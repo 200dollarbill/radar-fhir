@@ -9,6 +9,7 @@ Spec: `docs/design/specs/2026-12-01-roles-and-app-shell-design.md`.
 |---|---|---|
 | 1 | copy of `data/fhir_server.db` (scratch) | `added 3` |
 | 2 | same copy, again | `added 0` (idempotent) |
+| 1b | fresh copy, after the final-review fix that lists pairs | `assigned Patient/P60342657282 Practitioner/N10000000` (*Sesi INSPECT1*), `assigned Patient/P56980644891 Practitioner/N10000000` (*Sesi EVAL-RADAR-1*), `assigned Patient/P10000000001 Practitioner/N10000000` (*Budi Santoso*), `added 3`. *Sesi HELLO001* has no visit with a doctor, so it stays unassigned |
 | 3 | `data/fhir_server.db` (real) | **not run yet**: needs the owner's go-ahead with the server stopped (RUN-GUIDE Step 4 gives the commands, with a backup first) |
 
 ## 2. Local browser walk

@@ -297,7 +297,12 @@ def cmd_migrate_assignments(args):
         FhirService(conn, Settings.from_env(db_path=args.db)))
     for line in problems:
         print(f"skipped {line}", file=sys.stderr)
-    print(f"added {added}")
+    # Any doctor may open a visit for any patient (care link, 2026-09-29
+    # spec), so list every pair for the owner to review: each one now
+    # reads that patient's whole history.
+    for patient_ref, prac_ref in added:
+        print(f"assigned {patient_ref} {prac_ref}")
+    print(f"added {len(added)}")
 
 
 def cmd_serve(args):

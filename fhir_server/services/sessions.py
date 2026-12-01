@@ -272,10 +272,13 @@ class SessionService:
         patient = res.get(self.conn, "Patient", patient_id) or {}
         prac = res.get(self.conn, "Practitioner", _id(prac_ref)) or {}
         device = res.get(self.conn, "Device", device_id) or {}
-        if patient.get("active") is False:
+        disabled = {a["subject_ref"] for a in self.conn.execute(
+            "SELECT subject_ref FROM accounts WHERE active=0"
+            " AND subject_ref IS NOT NULL")}
+        if patient.get("active") is False or f"Patient/{patient_id}" in disabled:
             raise _err(409, "Pasien ini tidak aktif; sesi tidak dapat dibuka",
                        "business-rule")
-        if prac.get("active") is False:
+        if prac.get("active") is False or prac_ref in disabled:
             raise _err(409, "Dokter ini tidak aktif; sesi tidak dapat dibuka",
                        "business-rule")
         if device.get("status") == "inactive":
@@ -330,8 +333,8 @@ def set_assignment(svc: FhirService, principal, patient_ref, practitioner_ref,
 
 def migrate_assignments(svc: FhirService):
     """Spec D14: every doctor who took part in a patient's Encounter becomes
-    assigned to that patient. Idempotent. Returns (added, problems)."""
-    added, problems = 0, []
+    assigned to that patient. Idempotent. Returns (added pairs, problems)."""
+    added, problems = [], []
     for enc in res.list(svc.conn, "Encounter"):
         patient_ref = (enc.get("subject") or {}).get("reference") or ""
         if not patient_ref.startswith("Patient/") or \
@@ -344,7 +347,7 @@ def migrate_assignments(svc: FhirService):
                 continue
             try:
                 if set_assignment(svc, ADMIN, patient_ref, prac_ref, True):
-                    added += 1
+                    added.append((patient_ref, prac_ref))
             except FhirError as exc:
                 problems.append(f"{patient_ref} {prac_ref}: {exc}")
     return added, problems

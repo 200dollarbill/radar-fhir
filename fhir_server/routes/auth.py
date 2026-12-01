@@ -6,12 +6,22 @@ from fastapi.responses import JSONResponse
 
 from ..auth import jwt as auth_jwt
 from ..auth import policy
-from ..auth.passwords import verify_password
+from ..auth.passwords import hash_password, verify_password
 from ..repositories import accounts, audit, logins
 from ..validation.issues import Issue
 from ..validation.outcome import to_outcome
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+_dummy = []
+
+
+def _dummy_hash():
+    """A hash to check unknown usernames against, so a wrong username takes as
+    long as a wrong password (the timing must not reveal who exists)."""
+    if not _dummy:
+        _dummy.append(hash_password("prata-no-such-account"))
+    return _dummy[0]
 
 
 @router.post("/token")
@@ -35,8 +45,8 @@ async def token(request: Request):
             conn, username, policy.now() - policy.WINDOW) >= policy.MAX_FAILURES:
         log("login_locked")
         return _refused()
-    if not acct or not verify_password(str(body.get("password") or ""),
-                                       acct["password_hash"]):
+    stored = acct["password_hash"] if acct else _dummy_hash()
+    if not verify_password(str(body.get("password") or ""), stored) or not acct:
         if public:
             logins.add_failure(conn, username, policy.now())
         log("login_failed")

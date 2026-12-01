@@ -181,7 +181,7 @@ def test_migrate_assignments_idempotent(api, admin, seeded):  # noqa: F811
     rec = recorded(api, admin)
     p = run_cli(["migrate-assignments"], seeded["env"])
     assert p.returncode == 0, p.stderr
-    assert p.stdout.strip() == "added 1"
+    assert p.stdout.splitlines()[-1] == "added 1"
     doc = res.get(api.conn, "Patient", rec["patient"].split("/")[1])
     assert {"reference": "Practitioner/N10000000"} in doc["generalPractitioner"]
     p = run_cli(["migrate-assignments"], seeded["env"])
