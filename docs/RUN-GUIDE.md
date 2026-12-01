@@ -174,8 +174,9 @@ As admin, on the dashboard:
 2. **Sesi** → *Buka sesi*: pick the patient, then the doctor (only that patient's
    assigned, active doctors are listed), a free board and a label → **Buka sesi**.
 
-As doctor, on **Sesi** (`sessions.html`): pick one of your patients, a free board and a
-label → **Open session**.
+As doctor: **Pasien saya** → click the patient → under *Kunjungan* pick a free board and a
+label → **Buka sesi**. The session joins your open visit with that patient (or opens one).
+The doctor's **Sesi** page lists and ends sessions only.
 
 A board can have only one open session. Labels are 1 to 32 letters, digits or hyphens.
 
@@ -194,8 +195,9 @@ A board can have only one open session. Labels are 1 to 32 letters, digits or hy
 ### Step 8. End the session (Sessions page)
 
 Only after the Capture page shows **✓ Saved**: click **End**, then **Confirm end**.
-The visit (Encounter) is finished, the board is free again, and the board can no longer
-upload into that session. Ended sessions are listed at the bottom.
+The board is free again and can no longer upload into that session. Ended sessions are
+listed at the bottom. **The visit stays open**: the doctor finishes it on the patient page
+(*Selesaikan kunjungan*), which is refused while a session on it is still open.
 
 ### Step 9. Read the movement waveform (Capture, Display panel)
 
@@ -227,6 +229,28 @@ curl -s -H "Authorization: Bearer $ADM" \
 Each `raw-capture` Observation holds up to 10 s: 8 channels (I, Q, accel x/y/z, gyro x/y/z)
 as space-separated numbers in `component[].valueSampledData.data`. An `E` in the data means
 a missing sample. Load `capture.json` on the Review page to see it.
+
+## Writing the medical record (doctor)
+
+On **Pasien saya** click a patient. The patient page (`/capture/dokter/pasien.html?id=…`):
+
+1. **Buka kunjungan**, with the chief complaint. Only a doctor assigned to the patient can
+   open a visit, and only one visit per doctor and patient can be open.
+2. Tab **Kunjungan**: one form each for *Diagnosis* (search the ICD-10 list by code or
+   name; *Sementara* or *Pasti*), *Tanda vital*, *Resep*, *Saran dokter* (the patient sees
+   it) and *Catatan klinis* (doctors only). **Ubah** edits an entry while the visit is
+   open; if someone changed it meanwhile, the page says *Data sudah berubah* and offers
+   *Muat ulang*.
+3. **Selesaikan kunjungan**, clicked twice. Afterwards the visit's entries are locked.
+4. Tab **Riwayat**: finished visits. **Salah input** (twice) strikes an entry through;
+   **Koreksi** adds the corrected entry to the same visit. Every version is kept.
+5. Tabs *Sesi dan rekaman* (the patient's sessions and recordings), *EKG* and *Tampilan
+   terpadu* (placeholders until project 5).
+
+Stated gaps: prescriptions are free text (no KFA code); the chief complaint is text (no
+SNOMED code); the SpO₂ code LOINC 59408-5 is our choice (none in the SATUSEHAT pages); the
+ICD-10 list (`fhir_server/data/icd10-prata.json`, 56 codes) is a draft awaiting the
+supervisor. After editing it, run `.venv/bin/python -m fhir_server reload-icd10`.
 
 ## No board? Use the simulated board
 

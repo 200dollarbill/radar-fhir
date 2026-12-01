@@ -134,7 +134,7 @@ function entryRowEl(r, actions) {
   tr.append(el("td", row.kind), el("td", row.text + (row.error ? " (salah input)" : "")
     + (row.correctionOf ? " (koreksi)" : "")), el("td", when(row.when)));
   const td = el("td");
-  if (!row.error) for (const a of actions) td.append(a(r), " ");
+  for (const a of actions) td.append(a(r), " ");
   tr.append(td);
   return tr;
 }
@@ -156,7 +156,7 @@ function render() {
     for (const v of byVisit([open], state.resources)) {
       for (const row of v.entries) {
         const r = state.resources.find((x) => `${x.resourceType}/${x.id}` === row.ref);
-        tbody.append(entryRowEl(r, [(res) => button("Ubah", () => startEdit(res))]));
+        tbody.append(entryRowEl(r, entryRow(r).error ? [] : [(res) => button("Ubah", () => startEdit(res))]));
       }
     }
     if (!tbody.children.length) tbody.append(emptyRow("Belum ada entri.", 4));
@@ -178,7 +178,9 @@ function renderHistory() {
     const tb = el("tbody");
     for (const row of v.entries) {
       const r = state.resources.find((x) => `${x.resourceType}/${x.id}` === row.ref);
-      tb.append(entryRowEl(r, mine ? [(res) => errorButton(res), (res) => button("Koreksi", () => startCorrection(res))] : []));
+      // a salah input row keeps Koreksi: mark the wrong entry, then add the right one
+      const fix = (res) => button("Koreksi", () => startCorrection(res));
+      tb.append(entryRowEl(r, !mine ? [] : row.error ? [fix] : [(res) => errorButton(res), fix]));
     }
     if (!v.entries.length) tb.append(emptyRow("Tidak ada entri.", 4));
     table.append(tb);
