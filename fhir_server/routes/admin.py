@@ -1,25 +1,27 @@
+"""Account management and the audit log, for admins (spec D9, D10, D11).
+
+Allowed from the internet since 2026-12-01 (roadmap R2): the server decides
+who may. Admin accounts are made and changed only on the laptop CLI; over HTTP
+an admin manages doctor and patient accounts."""
 import sqlite3
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
+from ..auth import policy
 from ..auth.passwords import hash_password
 from ..authz import AuthzError
-from ..repositories import accounts
+from ..repositories import accounts, audit
 from ..repositories import resources as res
 from ..services.fhir_service import FhirError
+from ..services.sessions import make_test_practitioner, set_assignment
 from ..validation.issues import Issue
 from ..validation.outcome import to_outcome
-from .deps import get_principal
+from .deps import audit_actor, get_principal, get_service
 
 router = APIRouter(prefix="/fhir-r4/v1/admin", tags=["admin"])
 
-
-def _laptop_only(request: Request):
-    """The Cloudflare Worker sets X-PRATA-Public on everything it forwards.
-    Account management is refused for those, whatever the path looked like."""
-    if request.headers.get("X-PRATA-Public"):
-        raise AuthzError("Account management is only available on the PRATA laptop.")
+ROLE_TYPE = {"doctor": "Practitioner", "patient": "Patient"}
 
 
 def _err(exc):
@@ -27,55 +29,91 @@ def _err(exc):
                         media_type="application/fhir+json")
 
 
+def _ok(content, status=200):
+    return JSONResponse(status_code=status, content=content,
+                        media_type="application/fhir+json")
+
+
+def _bad(text, status=400, code="value"):
+    return FhirError([Issue(code=code, details_text=text)], status)
+
+
+def _admin(request: Request):
+    principal = get_principal(request)
+    if principal.kind != "admin":
+        raise AuthzError("Only admins may manage accounts")
+    return principal
+
+
+async def _json_object(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except Exception:
+        raise _bad("Body must be valid JSON", code="format") from None
+    if not isinstance(body, dict):
+        raise _bad("Body must be a JSON object", code="format")
+    return body
+
+
+def _log(request, principal, action, target, detail=None):
+    audit.record(request.app.state.conn, action=action, target=target,
+                 detail=detail, **audit_actor(request, principal))
+
+
+def _managed(conn, username):
+    """The doctor or patient account an admin may change over HTTP."""
+    acct = next((a for a in accounts.list_all(conn)
+                 if a["username"] == username), None)
+    if acct is None:
+        raise _bad(f"Akun {username} tidak ditemukan", 404, "not-found")
+    if acct["role"] == "admin":
+        raise AuthzError("Akun admin hanya diubah di laptop")
+    return acct
+
+
 @router.post("/accounts")
 async def create_account(request: Request):
     try:
-        _laptop_only(request)
-        principal = get_principal(request)
-        if principal.kind != "admin":
-            raise AuthzError("Only admins may manage accounts")
-        try:
-            body = await request.json()
-        except Exception:
-            raise FhirError([Issue(code="format",
-                                   details_text="Body must be valid JSON")], 400)
-        if not isinstance(body, dict):
-            raise FhirError([Issue(code="format",
-                                   details_text="Body must be a JSON object")], 400)
+        principal = _admin(request)
+        body = await _json_object(request)
+        conn = request.app.state.conn
         username, password = body.get("username"), body.get("password")
-        role, ref = body.get("role"), body.get("ref")
-        if not username or not password or role not in ("admin", "doctor",
-                                                        "patient"):
-            raise FhirError([Issue(code="value",
-                                   details_text="username, password, role"
-                                                " (admin|doctor|patient)"
-                                                " required")], 400)
+        role, ref, name = body.get("role"), body.get("ref"), body.get("name")
+        if role == "admin":
+            raise AuthzError("Akun admin hanya dibuat di laptop")
+        if not isinstance(username, str) or not isinstance(password, str) \
+                or role not in ROLE_TYPE:
+            raise _bad("username, password and role (doctor|patient) required")
+        if not policy.USERNAME.fullmatch(username):
+            raise _bad("Nama pengguna 3 sampai 32 huruf, angka, titik,"
+                       " garis bawah atau tanda hubung")
+        problem = policy.check_password(username, password)
+        if problem:
+            raise _bad(problem)
+        if any(a["username"] == username for a in accounts.list_all(conn)):
+            raise _bad(f"Found duplicate resource: Account {username}", 409,
+                       "duplicate")
+        rtype = ROLE_TYPE[role]
         if ref is not None:
-            if "/" not in str(ref):
-                raise FhirError([Issue(code="value",
-                                       details_text="ref must be Type/id")], 400)
-            rtype, _, rid = str(ref).partition("/")
-            if not res.exists(request.app.state.conn, rtype, rid):
+            if not isinstance(ref, str) or not ref.startswith(rtype + "/"):
+                raise _bad(f"ref must be {rtype}/<id>")
+            if not res.exists(conn, rtype, ref.split("/", 1)[1]):
                 raise FhirError([Issue(
-                    code="value",
-                    details_text=f"Unresolvable reference: {ref}",
-                    expression="Account.ref",
-                    rule_number=20002)], 400)
-        if accounts.get_by_username(request.app.state.conn, username):
-            raise FhirError([Issue(
-                code="duplicate",
-                details_text=f"Found duplicate resource: Account {username}")],
-                409)
+                    code="value", details_text=f"Unresolvable reference: {ref}",
+                    expression="Account.ref", rule_number=20002)], 400)
+        elif role == "doctor" and isinstance(name, str) and name.strip():
+            prac = make_test_practitioner(get_service(request), name.strip())
+            ref = f"Practitioner/{prac['id']}"
+        else:
+            raise _bad("doctor needs ref or name; patient needs ref")
         try:
-            accounts.create(request.app.state.conn, username,
-                            hash_password(password), role, ref)
+            accounts.create(conn, username, hash_password(password), role, ref)
         except sqlite3.IntegrityError:
-            raise FhirError([Issue(
-                code="duplicate",
-                details_text=f"Found duplicate resource: Account {username}")],
-                409) from None
-        return JSONResponse(status_code=201, content={"created": username},
-                            media_type="application/fhir+json")
+            raise _bad(f"Found duplicate resource: Account {username}", 409,
+                       "duplicate") from None
+        _log(request, principal, "account_create", username,
+             {"role": role, "ref": ref})
+        return _ok({"username": username, "role": role, "ref": ref}, 201)
     except (FhirError, AuthzError) as exc:
         return _err(exc)
 
@@ -83,14 +121,89 @@ async def create_account(request: Request):
 @router.get("/accounts")
 async def list_accounts(request: Request):
     try:
-        _laptop_only(request)
-        principal = get_principal(request)
-        if principal.kind != "admin":
-            raise AuthzError("Only admins may manage accounts")
-        rows = accounts.list(request.app.state.conn)
-        return JSONResponse(
-            content=[{"username": r["username"], "role": r["role"],
-                      "ref": r["subject_ref"]} for r in rows],
-            media_type="application/fhir+json")
+        _admin(request)
+        return _ok([{"username": r["username"], "role": r["role"],
+                     "ref": r["subject_ref"], "active": bool(r["active"])}
+                    for r in accounts.list_all(request.app.state.conn)])
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
+async def _set_active(request, username, active):
+    try:
+        principal = _admin(request)
+        conn = request.app.state.conn
+        own = accounts.get(conn, principal.account_id)
+        if not active and own and own["username"] == username:
+            raise AuthzError("Admin tidak dapat menonaktifkan akunnya sendiri")
+        _managed(conn, username)
+        accounts.set_active(conn, username, active)
+        _log(request, principal,
+             "account_enable" if active else "account_disable", username)
+        return _ok({"username": username, "active": active})
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
+@router.post("/accounts/{username}/disable")
+async def disable_account(username: str, request: Request):
+    return await _set_active(request, username, False)
+
+
+@router.post("/accounts/{username}/enable")
+async def enable_account(username: str, request: Request):
+    return await _set_active(request, username, True)
+
+
+@router.post("/accounts/{username}/password")
+async def reset_password(username: str, request: Request):
+    try:
+        principal = _admin(request)
+        conn = request.app.state.conn
+        _managed(conn, username)
+        password = (await _json_object(request)).get("password")
+        if not isinstance(password, str):
+            raise _bad("password required")
+        problem = policy.check_password(username, password)
+        if problem:
+            raise _bad(problem)
+        if not accounts.set_password(conn, username, hash_password(password)):
+            raise _bad(f"Akun {username} tidak aktif", 409, "business-rule")
+        _log(request, principal, "account_password", username)
+        return _ok({"username": username})
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
+@router.get("/audit")
+async def audit_log(request: Request):
+    try:
+        _admin(request)
+        q = request.query_params
+        try:
+            limit = min(max(int(q.get("limit", 50)), 1), 200)
+            before = int(q["before"]) if q.get("before") else None
+        except ValueError:
+            raise _bad("limit and before must be whole numbers") from None
+        return _ok(audit.list(request.app.state.conn, limit=limit,
+                              before_id=before, actor=q.get("actor") or None,
+                              action=q.get("action") or None))
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
+@router.post("/assignments")
+async def assignment(request: Request):
+    """Assign a patient to a doctor, or remove that (spec D5)."""
+    try:
+        principal = _admin(request)
+        body = await _json_object(request)
+        assigned = body.get("assigned", True)
+        set_assignment(get_service(request), principal, body.get("patient"),
+                       body.get("practitioner"), assigned)
+        _log(request, principal, "assign" if assigned else "unassign",
+             body["patient"], {"practitioner": body["practitioner"]})
+        return _ok({"patient": body["patient"],
+                    "practitioner": body["practitioner"], "assigned": assigned})
     except (FhirError, AuthzError) as exc:
         return _err(exc)

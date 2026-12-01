@@ -88,30 +88,60 @@ Step by step:
 
 ## 3. Logging in and roles
 
-People log in on the Sessions page. The page posts the username and password to
-`/auth/token` (`fhir_server/routes/auth.py`). The server checks the password against
-its stored hash (PBKDF2, `fhir_server/auth/passwords.py`) and returns a signed login
-token (a JWT, `fhir_server/auth/jwt.py`). The token:
+Everyone logs in on one page, `/capture/login.html` (the hosted address `/` opens it).
+The page posts the username and password to `/auth/token` (`fhir_server/routes/auth.py`).
+The server checks the password against its stored hash (PBKDF2,
+`fhir_server/auth/passwords.py`) and returns a signed login token (a JWT,
+`fhir_server/auth/jwt.py`). The token:
 
 - lasts **one hour** (`FHIR_JWT_TTL`, default 3600 s);
 - carries the account ID, the role (admin, doctor or patient) and the linked record
   (`Practitioner/...` for a doctor, `Patient/...` for a patient);
 - is kept in the browser's `localStorage` as `prata-auth`, so every tab shares it.
 
+After login each role lands on its own home: admin `/capture/admin/` (*Ringkasan*),
+doctor `/capture/dokter/` (*Pasien saya*, the patients assigned to them), patient
+`/capture/pasien/` (*Rekam saya*). Every page first runs `website/src/roles.js`: no
+login sends you to the login page, another role's page sends you to your own home. That
+check is only convenience; the server decides every access. The admin and patient homes
+say *Halaman ini sedang dibangun* until projects 2 and 4.
+
 Every later request sends the token. The server also checks that the account is still
 active, so a disabled account is refused on its next request.
+
+**Assignment.** A patient is assigned to one or more doctors through
+`Patient.generalPractitioner` (admin: `POST /fhir-r4/v1/admin/assignments`). An assigned
+doctor reads the patient's **whole history**, including visits with other doctors. An
+unassigned doctor reads only the Encounters they took part in and their Observations.
 
 Who may do what (`fhir_server/authz.py`, `fhir_server/services/sessions.py`):
 
 | | admin | doctor | patient | board (its key) |
 |---|---|---|---|---|
 | Register boards, create test patients | yes | no | no | no |
-| Open and end sessions | any session, for any doctor | only for patients they already take part in; ends only their own | no | no |
-| Read patients | all | only patients in their own Encounters | only their own | no |
-| Read Encounters and Observations | all | only their own Encounters and those Encounters' Observations | only their own | no |
+| Open and end sessions | any session, for any doctor | for patients assigned to them or whose visits they took part in; ends only their own | no | no |
+| Read patients | all | assigned patients and patients in their own Encounters | only their own | no |
+| Read Encounters and Observations | all | everything of an assigned patient; otherwise only their own Encounters and those Encounters' Observations | only their own | no |
 | Write Observations | yes | no | no | only into its open session |
 | Delete anything | yes | no | no | no |
-| Manage accounts | on the laptop only (`add-account`, see `docs/accounts/README.md`) | no | no | no |
+| Manage doctor and patient accounts, assignments, read the audit log | yes, also from the hosted site | no | no | no |
+| Create or change admin accounts | laptop CLI only | no | no | no |
+
+No session opens for an inactive patient (`Patient.active` false), an inactive doctor
+(`Practitioner.active` false) or a retired board (`Device.status` inactive).
+
+**Login protection.** After 5 wrong passwords for one username within 15 minutes
+**through the hosted site**, that username is refused for 15 minutes, with the same answer
+as a wrong password. Logins on the laptop are never locked, so nobody on the internet can
+lock you out of your own machine; `unlock-account --username U` clears a lockout. New
+passwords (API or CLI) need at least 10 characters and must differ from the username.
+
+**Audit log.** The table `audit_log` records logins (success, failure, locked), every
+create, update and delete through the FHIR API, account and assignment changes, board
+registration, test patients, and session open and end: time, who, role, action, target,
+and whether it came through the hosted site. It never holds a password or token. Admins
+read it at `GET /fhir-r4/v1/admin/audit` (newest first; `limit`, `before`, `actor`,
+`action`).
 
 ## 4. Boards and sessions
 
@@ -175,7 +205,9 @@ flowchart LR
 - **Local:** `make server`, open `http://127.0.0.1:8000/capture/`. Only this laptop can
   reach it.
 - **Hosted:** `make server` **and** `make tunnel` on the laptop. Anyone can open the
-  address; only accounts you create can log in. The board is still plugged into the
+  address; only accounts you create can log in. Since 2026-12-01 admins may manage
+  doctor and patient accounts from here too; the Worker marks every forwarded request
+  `X-PRATA-Public: 1`, which the server uses for the login lockout and the audit log. The board is still plugged into the
   computer whose Chrome has the Capture page open. The pages are copied to Cloudflare by
   `make deploy` (needed only when pages or the Worker change). The data never leaves the
   laptop's database.
@@ -185,8 +217,10 @@ flowchart LR
 - **The doctor's integrated view:** RME, RADAR JVP and 12-lead ECG together in one view,
   the thesis goal. The website architecture for it is not designed yet. See the
   placeholder in `docs/accounts/doctor.md`.
-- **The patient's own-record page.** The server already lets a patient read their own
-  records through the API; there is no page for it. See `docs/accounts/patient.md`.
+- **The admin dashboard** (project 2): pages for patients, doctors, accounts, boards,
+  sessions and the audit log. The API under `/fhir-r4/v1/admin/` exists; the pages do not.
+- **The patient's own-record page** (project 4). `/capture/pasien/` is a placeholder; the
+  server already lets a patient read their own records through the API.
 - **ECG input.** Nothing reads 12-lead ECG data yet.
 - **Radar-derived measurements.** The firmware's heart-rate values (WiFi path) are
   placeholders, and the movement waveform is display processing only.

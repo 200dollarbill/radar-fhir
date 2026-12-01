@@ -2,6 +2,11 @@
 import { login, saveAuth, loadAuth, clearAuth, authHeaders } from "./src/auth.js";
 import { renderNav } from "./src/nav.js";
 import { patientOptions, practitionerOptions, freeBoards, fmtTime, apiError } from "./src/sessions-view.js";
+import { enforceRole, LOGIN } from "./src/roles.js";
+
+// Role check first (spec Goal 3): no login goes to the login page, another
+// role's login goes to its own home. The server still decides every access.
+enforceRole(location, localStorage);
 
 const $ = (id) => document.getElementById(id);
 const auth = () => loadAuth(localStorage);
@@ -10,11 +15,9 @@ function nav() {
   renderNav($("topnav"), { path: location.pathname, auth: auth(), onLogout: logout });
 }
 
-function logout(message = "") {
+function logout() {
   clearAuth(localStorage);
-  nav();
-  show();
-  $("login-error").textContent = message;
+  location.replace(LOGIN);
 }
 
 window.addEventListener("storage", () => { nav(); show(); });
@@ -22,12 +25,12 @@ window.addEventListener("storage", () => { nav(); show(); });
 // fetch with the login; an expired or refused login sends the user back to the form.
 async function api(path, init = {}) {
   const a = auth();
-  if (!a) { logout("Logged out: session expired."); throw new Error("logged out"); }
+  if (!a) { logout(); throw new Error("logged out"); }
   const res = await fetch(path, {
     ...init,
     headers: { ...authHeaders(a), ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.headers ?? {}) },
   });
-  if (res.status === 401) { logout("Logged out: session expired."); throw new Error("logged out"); }
+  if (res.status === 401) { logout(); throw new Error("logged out"); }
   return res;
 }
 

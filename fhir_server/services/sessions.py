@@ -238,8 +238,9 @@ class SessionService:
         if not pid or not res.exists(self.conn, "Patient", pid):
             raise _err(404, f"Patient {patient_ref} not found", "not-found")
         if principal.kind == "doctor":
-            if not authz.participates_in_patient(self.conn, principal.ref, pid):
-                raise authz.AuthzError("Doctor is not a participant for this patient")
+            if not authz.doctor_sees_patient(self.conn, principal.ref, pid):
+                raise authz.AuthzError("Doctor is not assigned to or a"
+                                       " participant for this patient")
             prac_ref = principal.ref
         else:
             if practitioner:
@@ -251,6 +252,7 @@ class SessionService:
                 prac_ref = f"Practitioner/{first['id']}"
             if not res.exists(self.conn, "Practitioner", _id(prac_ref)):
                 raise _err(404, f"{prac_ref} not found", "not-found")
+        self._in_use(pid, prac_ref, board["device_id"])
         if boards_repo.open_session(self.conn, serial):
             raise _err(409, f"Board {serial} already has an open session", "conflict")
         enc_id = open_visit(self.fhir, principal, pid, prac_ref, label)
@@ -265,6 +267,24 @@ class SessionService:
                        "conflict") from None
         return self._view(boards_repo.get_session(self.conn, sid))
 
+    def _in_use(self, patient_id, prac_ref, device_id):
+        """Spec D15: disabled means out of use."""
+        patient = res.get(self.conn, "Patient", patient_id) or {}
+        prac = res.get(self.conn, "Practitioner", _id(prac_ref)) or {}
+        device = res.get(self.conn, "Device", device_id) or {}
+        disabled = {a["subject_ref"] for a in self.conn.execute(
+            "SELECT subject_ref FROM accounts WHERE active=0"
+            " AND subject_ref IS NOT NULL")}
+        if patient.get("active") is False or f"Patient/{patient_id}" in disabled:
+            raise _err(409, "Pasien ini tidak aktif; sesi tidak dapat dibuka",
+                       "business-rule")
+        if prac.get("active") is False or prac_ref in disabled:
+            raise _err(409, "Dokter ini tidak aktif; sesi tidak dapat dibuka",
+                       "business-rule")
+        if device.get("status") == "inactive":
+            raise _err(409, "Papan ini sudah tidak dipakai; sesi tidak dapat"
+                            " dibuka", "business-rule")
+
     def end_session(self, principal, session_id):
         self._staff(principal)
         s = boards_repo.get_session(self.conn, session_id)
@@ -277,3 +297,57 @@ class SessionService:
         finish_visit(self.fhir, principal, _id(s["encounter_ref"]))
         boards_repo.end_session(self.conn, session_id)
         return self._view(boards_repo.get_session(self.conn, session_id))
+
+
+def set_assignment(svc: FhirService, principal, patient_ref, practitioner_ref,
+                   assigned) -> bool:
+    """Add or remove a doctor in Patient.generalPractitioner (spec D5),
+    through the FHIR service so the change is validated and versioned.
+    Returns whether anything changed."""
+    def ref_of(value, rtype, field):
+        if not isinstance(value, str) or not value.startswith(rtype + "/") \
+                or not _id(value):
+            raise _err(400, f"{field} must be {rtype}/<id>")
+        if not res.exists(svc.conn, rtype, _id(value)):
+            raise _err(404, f"{value} not found", "not-found")
+        return value
+
+    patient_ref = ref_of(patient_ref, "Patient", "patient")
+    practitioner_ref = ref_of(practitioner_ref, "Practitioner", "practitioner")
+    if not isinstance(assigned, bool):
+        raise _err(400, "assigned must be true or false")
+    if assigned == authz.assigned(svc.conn, practitioner_ref, _id(patient_ref)):
+        return False
+    doc = dict(res.get(svc.conn, "Patient", _id(patient_ref)))
+    gps = [g for g in doc.get("generalPractitioner") or []
+           if (g or {}).get("reference") != practitioner_ref]
+    if assigned:
+        gps.append({"reference": practitioner_ref})
+    if gps:
+        doc["generalPractitioner"] = gps
+    else:
+        doc.pop("generalPractitioner", None)
+    svc.update(principal, "Patient", _id(patient_ref), doc)
+    return True
+
+
+def migrate_assignments(svc: FhirService):
+    """Spec D14: every doctor who took part in a patient's Encounter becomes
+    assigned to that patient. Idempotent. Returns (added pairs, problems)."""
+    added, problems = [], []
+    for enc in res.list(svc.conn, "Encounter"):
+        patient_ref = (enc.get("subject") or {}).get("reference") or ""
+        if not patient_ref.startswith("Patient/") or \
+                not res.exists(svc.conn, "Patient", _id(patient_ref)):
+            continue
+        for p in enc.get("participant") or []:
+            prac_ref = (p.get("individual") or {}).get("reference") or ""
+            if not prac_ref.startswith("Practitioner/") or \
+                    not res.exists(svc.conn, "Practitioner", _id(prac_ref)):
+                continue
+            try:
+                if set_assignment(svc, ADMIN, patient_ref, prac_ref, True):
+                    added.append((patient_ref, prac_ref))
+            except FhirError as exc:
+                problems.append(f"{patient_ref} {prac_ref}: {exc}")
+    return added, problems

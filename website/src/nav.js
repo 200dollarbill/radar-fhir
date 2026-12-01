@@ -1,18 +1,27 @@
 // The top bar shared by every page.
 
-const PAGES = [
-  { href: "sessions.html", label: "Sessions", files: ["sessions.html"] },
-  { href: "./", label: "Capture", files: ["", "index.html"] },
-  { href: "review.html", label: "Review", files: ["review.html"] },
-];
+import { LOGIN, norm } from "./roles.js";
 
-// Cloudflare's static assets serve sessions.html at /capture/sessions, so the
-// match ignores a trailing .html.
-const bare = (f) => f.replace(/\.html$/, "");
+// Items per role (spec D3). Project 2 adds the admin dashboard pages here.
+const ITEMS = {
+  admin: [
+    { href: "/capture/admin/", label: "Ringkasan" },
+    { href: "/capture/sessions.html", label: "Sesi" },
+    { href: "/capture/", label: "Capture" },
+    { href: "/capture/review.html", label: "Review" },
+  ],
+  doctor: [
+    { href: "/capture/dokter/", label: "Pasien saya" },
+    { href: "/capture/sessions.html", label: "Sesi" },
+    { href: "/capture/", label: "Capture" },
+    { href: "/capture/review.html", label: "Review" },
+  ],
+  patient: [{ href: "/capture/pasien/", label: "Rekam saya" }],
+};
 
-export function navItems(path) {
-  const file = bare(String(path).split("/").pop());
-  return PAGES.map(({ href, label, files }) => ({ href, label, current: files.map(bare).includes(file) }));
+export function navItems(path, role) {
+  const here = norm(path);
+  return (ITEMS[role] ?? []).map(({ href, label }) => ({ href, label, current: norm(href) === here }));
 }
 
 export function userLabel(auth) {
@@ -27,7 +36,7 @@ export function renderNav(el, { path, auth, onLogout }) {
   brand.className = "brand";
   brand.textContent = "PRATA";
   const list = doc.createElement("ul");
-  for (const item of navItems(path)) {
+  for (const item of navItems(path, auth?.role)) {
     const li = doc.createElement("li");
     const a = doc.createElement("a");
     a.href = item.href;
@@ -45,13 +54,13 @@ export function renderNav(el, { path, auth, onLogout }) {
     const out = doc.createElement("button");
     out.type = "button";
     out.className = "link";
-    out.textContent = "Log out";
+    out.textContent = "Keluar";
     out.addEventListener("click", () => onLogout?.());
     user.append(who, " · ", out);
   } else {
     const a = doc.createElement("a");
-    a.href = "sessions.html";
-    a.textContent = "Log in";
+    a.href = LOGIN;
+    a.textContent = "Masuk";
     user.append(a);
   }
   el.append(brand, list, user);

@@ -19,28 +19,32 @@ the login before the site goes online (`docs/RUN-GUIDE.md`, *Before going public
 
 ## Before the first login: give the doctor a patient
 
-A doctor only sees patients they take part in. A new doctor therefore sees no patients
-and cannot open a session yet. An admin does this once:
+A new doctor has no patients yet. An admin **assigns** a patient to them
+(`POST /fhir-r4/v1/admin/assignments`, see [admin.md](admin.md)). The doctor then sees
+the patient on *Pasien saya*, reads the patient's whole history (also visits with other
+doctors) and can open sessions for them.
 
-1. Log in as an admin on **Sessions**.
-2. Open a session with the patient, a free board, a label, and this doctor in the
-   **Doctor** field.
-
-From then on the doctor sees that patient and can open further sessions for them.
+Opening a session with this doctor in the **Doctor** field also works: a doctor always
+reads the visits they took part in, even without assignment.
 
 ## Log in
 
-- On this laptop: <http://127.0.0.1:8000/capture/sessions.html>.
+- On this laptop: <http://127.0.0.1:8000/capture/login.html>.
 - From anywhere: <https://prata.haifa.workers.dev> (the laptop must be running
   `make server` and `make tunnel`).
 
+After login a doctor lands on **Pasien saya** (`/capture/dokter/`): the patients
+assigned to them, with name and NIK.
+
 ## What this account can do today
 
-- **Open sessions** on **Sessions** for patients they already take part in, and **end
-  their own** sessions.
+- **See their assigned patients** on **Pasien saya**.
+- **Open sessions** on **Sesi** for patients assigned to them or whose visits they took
+  part in, and **end their own** sessions.
 - **Record** on **Capture** with a board that has an open session.
-- **Read** their patients, their own Encounters (sessions) and those sessions'
-  Observations (recordings), through the FHIR API. The Review page shows a saved
+- **Read**, through the FHIR API, everything of an assigned patient (all Encounters and
+  Observations, also other doctors'); for other patients only their own Encounters and
+  those sessions' Observations. The Review page shows a saved
   recording file.
 - A doctor cannot register boards, create test patients, delete anything or manage
   accounts.
@@ -52,5 +56,6 @@ From then on the doctor sees that patient and can open further sessions for them
 > This is the thesis goal; its design has not started. Describe here how a doctor opens
 > a patient and reads the view.
 
-> **Placeholder (not implemented yet):** a page listing the doctor's own patients and
-> past recordings. Today this needs the FHIR API (`docs/RUN-GUIDE.md`, Step 10).
+> **Placeholder (not implemented yet):** a patient page with past visits and recordings
+> (project 3). *Pasien saya* lists the patients; their history still needs the FHIR API
+> (`docs/RUN-GUIDE.md`, Step 10).

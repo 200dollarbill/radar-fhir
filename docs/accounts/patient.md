@@ -22,13 +22,14 @@ the login before the site goes online (`docs/RUN-GUIDE.md`, *Before going public
 
 ## Log in
 
-The login form is on the **Sessions** page (<http://127.0.0.1:8000/capture/sessions.html>
-or <https://prata.haifa.workers.dev>).
+Log in on <http://127.0.0.1:8000/capture/login.html> or <https://prata.haifa.workers.dev>.
+A patient lands on **Rekam saya** (`/capture/pasien/`) and is sent back there from any
+other page.
 
 ## What this account can do today
 
-- Logging in works, but the website has no patient page yet: after login, Sessions shows
-  *This page is for admins and doctors.*
+- Logging in works, but *Rekam saya* is a placeholder (*Halaman ini sedang dibangun*)
+  until project 4.
 - Through the FHIR API, the patient can read **only their own** Patient record,
   Encounters and Observations, and nothing else:
 
