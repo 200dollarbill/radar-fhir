@@ -97,8 +97,38 @@ async def create_patient(request: Request):
 @router.get("/sessions")
 @_handle
 async def list_sessions(request: Request):
-    open_only = request.query_params.get("open") in ("1", "true")
-    return _out(_svc(request).list_sessions(get_principal(request), open_only))
+    q = request.query_params
+    open_only = q.get("open") in ("1", "true")
+    try:
+        page = int(q.get("page", 1))
+    except ValueError:
+        page = 0
+    if page < 1:
+        raise FhirError([Issue(code="value",
+                               details_text="page must be 1 or more")], 400)
+    rows, total = _svc(request).list_sessions(
+        get_principal(request), open_only, patient=q.get("patient"),
+        doctor=q.get("doctor"), board=q.get("board"), page=page)
+    return JSONResponse(content=rows, headers={"X-Total-Count": str(total)})
+
+
+@router.post("/boards/{serial}/name")
+@_handle
+async def rename_board(request: Request, serial: str):
+    principal = get_principal(request)
+    body = await _body(request)
+    out = _svc(request).rename_board(principal, serial, body.get("name"))
+    _audit(request, principal, "board_rename", serial, {"name": out["name"]})
+    return _out(out)
+
+
+@router.post("/boards/{serial}/retire")
+@_handle
+async def retire_board(request: Request, serial: str):
+    principal = get_principal(request)
+    out = _svc(request).retire_board(principal, serial)
+    _audit(request, principal, "board_retire", serial)
+    return _out(out)
 
 
 @router.post("/sessions")

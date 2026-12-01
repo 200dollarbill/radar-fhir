@@ -179,6 +179,8 @@ def test_general_practitioner_search(api, admin):  # noqa: F811
 
 def test_migrate_assignments_idempotent(api, admin, seeded):  # noqa: F811
     rec = recorded(api, admin)
+    # a visit from before assignment existed: participant, not assigned
+    assign(api, admin, rec["patient"], "Practitioner/N10000000", False)
     p = run_cli(["migrate-assignments"], seeded["env"])
     assert p.returncode == 0, p.stderr
     assert p.stdout.splitlines()[-1] == "added 1"

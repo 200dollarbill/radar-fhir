@@ -56,6 +56,36 @@ def synthetic_address(city="Jakarta Pusat"):
                 {"url": "rw", "valueCode": "001"}]}]}
 
 
+def board_name(device):
+    names = (device or {}).get("deviceName") or []
+    return names[0].get("name") if names else None
+
+
+def board_retired(conn, board) -> bool:
+    dev = res.get(conn, "Device", board["device_id"]) or {}
+    return dev.get("status") == "inactive"
+
+
+def recording_index(conn):
+    """Admin dashboard A11: raw-capture Observations per Encounter reference,
+    as {chunks, first, last} (effectiveDateTime)."""
+    from ..validation.rules_observation import RAW_CODE, RAW_SYSTEM
+    out = {}
+    for obs in res.list(conn, "Observation"):
+        codings = (obs.get("code") or {}).get("coding") or []
+        if not any(c.get("system") == RAW_SYSTEM and c.get("code") == RAW_CODE
+                   for c in codings):
+            continue
+        enc = (obs.get("encounter") or {}).get("reference")
+        when = obs.get("effectiveDateTime")
+        row = out.setdefault(enc, {"chunks": 0, "first": None, "last": None})
+        row["chunks"] += 1
+        if when:
+            row["first"] = min(filter(None, [row["first"], when]))
+            row["last"] = max(filter(None, [row["last"], when]))
+    return out
+
+
 def check_label(label):
     if not isinstance(label, str) or not LABEL.fullmatch(label):
         raise _err(400, "label must be 1 to 32 letters, digits or hyphens")
@@ -187,7 +217,10 @@ class SessionService:
         out = []
         for b in boards_repo.list(self.conn):
             sess = boards_repo.open_session(self.conn, b["serial"])
+            dev = res.get(self.conn, "Device", b["device_id"]) or {}
             out.append({"id": b["serial"], "device": f"Device/{b['device_id']}",
+                        "name": board_name(dev),
+                        "retired": dev.get("status") == "inactive",
                         "registered": b["registered"],
                         "session": self._view(sess) if sess else None})
         return out
@@ -198,6 +231,9 @@ class SessionService:
         if not board or board["serial"] != serial:
             raise FhirError([Issue(code="security", rule_number=20007,
                                    details_text="Unknown board or wrong key")], 401)
+        if board_retired(self.conn, board):
+            raise _err(409, f"Papan {serial} sudah dipensiunkan; pakai papan lain.",
+                       "business-rule")
         sess = boards_repo.open_session(self.conn, serial)
         if not sess:
             raise _err(404, f"Board {serial} has no open session. Open one on"
@@ -208,6 +244,32 @@ class SessionService:
                 "patient": sess["patient_ref"], "patientName": _name(patient),
                 "encounter": sess["encounter_ref"], "org": org,
                 "label": sess["label"], "session": sess["id"]}
+
+    def _board(self, principal, serial):
+        self._admin(principal, "manage boards")
+        board = boards_repo.get(self.conn, serial or "")
+        if not board:
+            raise _err(404, f"Board {serial} is not registered", "not-found")
+        return board, dict(res.get(self.conn, "Device", board["device_id"]))
+
+    def rename_board(self, principal, serial, name):
+        board, dev = self._board(principal, serial)
+        if not isinstance(name, str) or not name.strip() or len(name) > 64:
+            raise _err(400, "Nama papan wajib, paling panjang 64 karakter.")
+        dev["deviceName"] = [{"name": name.strip(), "type": "user-friendly-name"}]
+        self.fhir.update(principal, "Device", board["device_id"], dev)
+        return {"id": serial, "name": name.strip()}
+
+    def retire_board(self, principal, serial):
+        """Admin dashboard A3/A4: Device.status inactive, never while in use."""
+        board, dev = self._board(principal, serial)
+        sess = boards_repo.open_session(self.conn, serial)
+        if sess:
+            raise _err(409, f"Papan {serial} masih dipakai sesi {sess['label']};"
+                            " akhiri sesi itu dulu.", "business-rule")
+        dev["status"] = "inactive"
+        self.fhir.update(principal, "Device", board["device_id"], dev)
+        return {"id": serial, "retired": True}
 
     # --- patients ---
     def create_test_patient(self, principal, label):
@@ -226,12 +288,32 @@ class SessionService:
                 "practitionerName": _name(prac), "started": s["started"],
                 "ended": s["ended"]}
 
-    def list_sessions(self, principal, open_only=False):
+    PAGE_SIZE = 50
+
+    def list_sessions(self, principal, open_only=False, *, patient=None,
+                      doctor=None, board=None, page=1):
+        """Open sessions first, then ended, newest first; 50 per page.
+        Returns (rows of this page, total). Each row has its recording (A11)."""
         self._staff(principal)
         rows = boards_repo.sessions(self.conn, open_only=open_only)
         if principal.kind == "doctor":
             rows = [r for r in rows if r["practitioner_ref"] == principal.ref]
-        return [self._view(r) for r in rows]
+        for key, value in (("patient_ref", patient), ("practitioner_ref", doctor),
+                           ("serial", board)):
+            if value:
+                rows = [r for r in rows if r[key] == value]
+        rows.sort(key=lambda r: r["ended"] is not None)  # stable: keeps newest first
+        total = len(rows)
+        start = (page - 1) * self.PAGE_SIZE
+        rows = rows[start:start + self.PAGE_SIZE]
+        index = recording_index(self.conn)
+        out = []
+        for r in rows:
+            view = self._view(r)
+            view["recording"] = index.get(
+                r["encounter_ref"], {"chunks": 0, "first": None, "last": None})
+            out.append(view)
+        return out, total
 
     def open_session(self, principal, serial, patient_ref, label, practitioner=None):
         self._staff(principal)
@@ -248,15 +330,18 @@ class SessionService:
                                        " participant for this patient")
             prac_ref = principal.ref
         else:
-            if practitioner:
-                prac_ref = practitioner
-            else:
-                first = (res.list(self.conn, "Practitioner") or [None])[0]
-                if not first:
-                    raise _err(409, "no Practitioner exists", "not-found")
-                prac_ref = f"Practitioner/{first['id']}"
+            # Admin dashboard A12: the admin names one of the patient's
+            # assigned doctors; no silent default.
+            if not isinstance(practitioner, str) or not practitioner:
+                raise _err(409, "Pilih dokter yang ditugaskan untuk pasien ini.",
+                           "business-rule")
+            prac_ref = practitioner
             if not res.exists(self.conn, "Practitioner", _id(prac_ref)):
                 raise _err(404, f"{prac_ref} not found", "not-found")
+            if not authz.assigned(self.conn, prac_ref, pid):
+                raise _err(409, f"Dokter {prac_ref} tidak ditugaskan untuk pasien"
+                                " ini; tugaskan dulu di halaman Pasien.",
+                           "business-rule")
         self._in_use(pid, prac_ref, board["device_id"])
         if boards_repo.open_session(self.conn, serial):
             raise _err(409, f"Board {serial} already has an open session", "conflict")

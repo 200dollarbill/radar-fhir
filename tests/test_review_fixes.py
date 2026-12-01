@@ -29,6 +29,9 @@ def test_migration_lists_each_pair_it_assigns(api, admin, seeded):  # noqa: F811
     register(api, admin)
     patient = new_patient(api, admin)
     assert open_session(api, admin, patient).status_code == 201
+    api.post("/fhir-r4/v1/admin/assignments", headers=admin,
+             json={"patient": patient, "practitioner": "Practitioner/N10000000",
+                   "assigned": False})
     p = run_cli(["migrate-assignments"], seeded["env"])
     assert p.returncode == 0, p.stderr
     assert p.stdout.splitlines() == [

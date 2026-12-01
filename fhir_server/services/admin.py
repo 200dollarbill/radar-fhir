@@ -6,13 +6,13 @@ import re
 from datetime import date
 
 from ..authz import AuthzError
-from ..repositories import accounts
+from ..repositories import accounts, audit
 from ..repositories import boards as boards_repo
 from ..repositories import resources as res
 from ..validation import nik as nik_rule
 from ..validation.issues import Issue
 from .fhir_service import FhirError, FhirService
-from .sessions import synthetic_address
+from .sessions import board_retired, recording_index, synthetic_address
 
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -217,3 +217,27 @@ class AdminService:
         if not active:
             accounts.disable_for_ref(self.conn, f"{rtype}/{rid}")
         return with_version(self.conn, rtype, updated)
+
+    # --- Ringkasan (spec goal 1) ---
+    def summary(self, principal):
+        self._admin(principal)
+        conn = self.conn
+
+        def active(rtype):
+            return sum(1 for d in res.list(conn, rtype) if d.get("active") is not False)
+
+        sessions = boards_repo.sessions(conn)
+        index = recording_index(conn)
+        recs = [index[s["encounter_ref"]] for s in sessions
+                if s["encounter_ref"] in index]
+        return {
+            "patients": active("Patient"),
+            "doctors": active("Practitioner"),
+            "accounts": sum(1 for a in accounts.list_all(conn) if a["active"]),
+            "boards": sum(1 for b in boards_repo.list(conn)
+                          if not board_retired(conn, b)),
+            "open_sessions": sum(1 for s in sessions if s["ended"] is None),
+            "sessions_with_recordings": len(recs),
+            "chunks": sum(r["chunks"] for r in recs),
+            "recent_audit": audit.list(conn, limit=10),
+        }

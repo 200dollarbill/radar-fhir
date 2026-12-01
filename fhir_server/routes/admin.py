@@ -210,6 +210,15 @@ async def assignment(request: Request):
         return _err(exc)
 
 
+@router.get("/summary")
+async def summary(request: Request):
+    try:
+        principal = _admin(request)
+        return _ok(_admin_svc(request).summary(principal))
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
 # --- patients and doctors (admin dashboard spec A1 to A5) ---
 
 def _admin_svc(request):
