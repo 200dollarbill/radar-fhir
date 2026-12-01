@@ -45,6 +45,11 @@ def env(db_path):
     with TestClient(app) as c:
         admin = _login(c, "admin", s["admin_password"])
         doc = _login(c, "doctor", s["doctor_password"])
+        r = c.post("/fhir-r4/v1/admin/assignments", headers=admin,  # D15
+                   json={"patient": f"Patient/{s['patient_id']}",
+                         "practitioner": f"Practitioner/{s['practitioner_id']}",
+                         "assigned": True})
+        assert r.status_code == 200, r.text
         r = c.post("/fhir-r4/v1/Encounter", headers=doc, json={
             "resourceType": "Encounter",
             "identifier": [{"use": "official",

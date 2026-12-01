@@ -8,7 +8,7 @@ const HOME = { admin: "/capture/admin/", doctor: "/capture/dokter/", patient: "/
 
 // Pages each role may open, as normalized paths (see norm). Admin: all.
 const PAGES = {
-  doctor: ["/capture/dokter/", "/capture/sessions", "/capture/", "/capture/review"],
+  doctor: ["/capture/dokter/", "/capture/dokter/pasien", "/capture/sessions", "/capture/", "/capture/review"],
   patient: ["/capture/pasien/"],
 };
 

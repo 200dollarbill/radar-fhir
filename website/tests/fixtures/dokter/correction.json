@@ -1,0 +1,24 @@
+{
+  "resourceType": "CarePlan",
+  "status": "active",
+  "intent": "plan",
+  "description": "Kurangi garam dan gula.",
+  "subject": {
+    "reference": "Patient/{patient}"
+  },
+  "encounter": {
+    "reference": "Encounter/{encounter}"
+  },
+  "created": "2026-11-30T03:00:00+00:00",
+  "author": {
+    "reference": "Practitioner/{practitioner}"
+  },
+  "extension": [
+    {
+      "url": "https://prata.haifa.workers.dev/fhir/StructureDefinition/correction-of",
+      "valueReference": {
+        "reference": "CarePlan/{original}"
+      }
+    }
+  ]
+}

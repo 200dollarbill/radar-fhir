@@ -36,6 +36,14 @@ CREATE TABLE IF NOT EXISTS login_failures (
     username TEXT NOT NULL, at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS login_failures_username
     ON login_failures(username);
+CREATE TABLE IF NOT EXISTS resource_history (
+    type TEXT NOT NULL, id TEXT NOT NULL, version INTEGER NOT NULL,
+    json TEXT NOT NULL, recorded TEXT NOT NULL,
+    PRIMARY KEY (type, id, version));
+-- Doctor workspace D13: every stored resource has at least its current
+-- version in history; the primary key makes this backfill idempotent.
+INSERT OR IGNORE INTO resource_history
+    SELECT type, id, version, json, updated FROM resources;
 """
 
 

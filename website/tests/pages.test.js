@@ -47,6 +47,7 @@ const NEW_PAGES = [
   { file: "login.html", script: "login.js" },
   { file: "admin/index.html", script: "admin/index.js" },
   { file: "dokter/index.html", script: "dokter/index.js" },
+  { file: "dokter/pasien.html", script: "dokter/pasien.js" },
   { file: "pasien/index.html", script: "pasien/index.js" },
   ...["pasien", "dokter", "akun", "papan", "sesi", "log"].map((n) =>
     ({ file: `admin/${n}.html`, script: `admin/${n}.js` })),
@@ -82,4 +83,22 @@ test("existing pages call the role guard before their own code", () => {
 
 test("the admin page helper runs the role guard", () => {
   assert.match(read("src/admin/page.js"), /enforceRole\(location, localStorage\)/);
+});
+
+test("dokter/pasien.html: five tabs, the forms, the visit buttons", () => {
+  const html = read("dokter/pasien.html");
+  for (const tab of ["kunjungan", "riwayat", "sesi", "ekg", "terpadu"]) {
+    assert.match(html, new RegExp(`href="#${tab}"`), `tab ${tab}`);
+    assert.match(html, new RegExp(`id="tab-${tab}"`), `panel ${tab}`);
+  }
+  for (const id of ["form-diagnosis", "form-vital", "form-resep", "form-saran", "form-catatan",
+    "btn-open-visit", "btn-finish-visit", "btn-open-session", "icd-search", "icd-results"]) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+});
+
+test("doctors open sessions from the patient page, not from Sessions (D23)", () => {
+  assert.match(read("sessions.html"), /id="new-panel"/);
+  assert.match(read("sessions.js"), /\$\("new-panel"\)\.hidden = a\.role !== "admin";/);
+  assert.match(read("sessions.html"), /halaman pasien/);
 });

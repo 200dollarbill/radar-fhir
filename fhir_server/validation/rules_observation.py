@@ -67,6 +67,81 @@ def _heart_rate_rules(payload, c0):
     return out
 
 
+# Doctor workspace D4: LOINC -> UCUM code. 85354-9 is the blood pressure panel
+# (components 8480-6 and 8462-4, both mm[Hg]). SpO2 59408-5 is our choice: no
+# SpO2 code is in the SATUSEHAT corpus.
+VITALS = {"8867-4": "/min", "9279-1": "/min", "8310-5": "Cel", "8302-2": "cm",
+          "29463-7": "kg", "59408-5": "%", "85354-9": "mm[Hg]"}
+BP_PANEL = "85354-9"
+BP_COMPONENTS = ("8480-6", "8462-4")
+_UCUM = "http://unitsofmeasure.org"
+_VITAL_CAT = "http://terminology.hl7.org/CodeSystem/observation-category"
+
+
+def _quantity_issues(vq, unit, expr):
+    out = []
+    if not isinstance(vq, dict):
+        return [_wajib(f"{expr} ({unit})", expr)]
+    if vq.get("system") != _UCUM or vq.get("code") != unit:
+        out.append(Issue(code="value", details_text=f"{expr} requires UCUM {unit}",
+                         expression=expr, rule_number=L_OBSERVATION_VALUE))
+    val = vq.get("value")
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or val <= 0:
+        out.append(Issue(code="value",
+                         details_text=f"{expr}.value must be a number above 0",
+                         expression=f"{expr}.value", rule_number=L_OBSERVATION_VALUE))
+    return out
+
+
+def _vital_rules(payload, code):
+    if code != BP_PANEL:
+        return _quantity_issues(payload.get("valueQuantity"), VITALS[code],
+                                "Observation.valueQuantity")
+    out = []
+    if any(k.startswith("value") for k in payload):
+        out.append(Issue(code="value",
+                         details_text="Blood pressure panel carries its values"
+                                      " in components only",
+                         expression="Observation.valueQuantity",
+                         rule_number=L_OBSERVATION_VALUE))
+    comps = payload.get("component") or []
+    found = {}
+    for idx, comp in enumerate(comps):
+        cc = ((comp.get("code") or {}).get("coding") or [{}])[0]
+        if cc.get("system") == "http://loinc.org" and cc.get("code") in BP_COMPONENTS:
+            found[cc["code"]] = idx
+            out += _quantity_issues(comp.get("valueQuantity"), "mm[Hg]",
+                                    f"Observation.component[{idx}].valueQuantity")
+    if set(found) != set(BP_COMPONENTS) or len(comps) != 2:
+        out.append(Issue(code="value",
+                         details_text="Blood pressure panel needs components"
+                                      " 8480-6 and 8462-4",
+                         expression="Observation.component",
+                         rule_number=R_WAJIB_MISSING))
+    return out
+
+
+def _doctor_entry_rules(payload, is_create):
+    out = []
+    perf = payload.get("performer") or [{}]
+    if not (perf[0] or {}).get("reference"):
+        out.append(_wajib("Observation.performer", "Observation.performer"))
+    if not payload.get("effectiveDateTime"):
+        out.append(_wajib("Observation.effectiveDateTime",
+                          "Observation.effectiveDateTime"))
+    cats = [c for cat in payload.get("category") or []
+            for c in cat.get("coding") or []]
+    if not any(c.get("system") == _VITAL_CAT and c.get("code") == "vital-signs"
+               for c in cats):
+        out.append(_wajib("Observation.category (vital-signs)", "Observation.category"))
+    ok = {"final"} if is_create else {"final", "entered-in-error"}
+    if payload.get("status") is not None and payload.get("status") not in ok:
+        out.append(Issue(code="value",
+                         details_text=f"Observation.status must be one of {sorted(ok)}",
+                         expression="Observation.status", rule_number=R_WAJIB_MISSING))
+    return out
+
+
 def _raw_capture_rules(payload):
     out = []
     if "valueQuantity" in payload or any(
@@ -141,7 +216,8 @@ def _raw_capture_rules(payload):
 
 
 def validate_observation(payload, *, org_id, device_ref, assigned_patient,
-                         encounter_getter=None):
+                         encounter_getter=None, doctor_entry=False,
+                         is_create=False):
     out = []
     if not payload.get("status"):
         out.append(_wajib("Observation.status", "Observation.status"))
@@ -151,8 +227,20 @@ def validate_observation(payload, *, org_id, device_ref, assigned_patient,
         out.append(_wajib("Observation.code.coding", "Observation.code.coding"))
     if (c0 or {}).get("system") == RAW_SYSTEM and c0.get("code") == RAW_CODE:
         out.extend(_raw_capture_rules(payload))
-    else:
-        out.extend(_heart_rate_rules(payload, c0))
+    elif c0 is not None:
+        code = c0.get("code")
+        if c0.get("system") == "http://loinc.org" and code == "8867-4":
+            out.extend(_heart_rate_rules(payload, c0))
+        elif c0.get("system") == "http://loinc.org" and code in VITALS:
+            out.extend(_vital_rules(payload, code))
+        else:
+            out.append(Issue(code="value",
+                             details_text=f"Code not found: '{code}' in system:"
+                                          " http://loinc.org (vital signs)",
+                             expression="Observation.code.coding[0]",
+                             rule_number=R_CODE_NOT_FOUND))
+        if doctor_entry:
+            out.extend(_doctor_entry_rules(payload, is_create))
     if not (payload.get("subject") or {}).get("reference"):
         out.append(_wajib("Observation.subject", "Observation.subject"))
     if not (payload.get("encounter") or {}).get("reference"):

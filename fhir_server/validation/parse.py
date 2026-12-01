@@ -5,20 +5,27 @@ import re
 import typing
 
 import pydantic
+from fhir.resources.R4B.careplan import CarePlan
+from fhir.resources.R4B.clinicalimpression import ClinicalImpression
+from fhir.resources.R4B.condition import Condition
 from fhir.resources.R4B.device import Device
 from fhir.resources.R4B.encounter import Encounter
 from fhir.resources.R4B.location import Location
+from fhir.resources.R4B.medicationrequest import MedicationRequest
 from fhir.resources.R4B.observation import Observation
 from fhir.resources.R4B.organization import Organization
 from fhir.resources.R4B.patient import Patient
 from fhir.resources.R4B.practitioner import Practitioner
+from fhir.resources.R4B.valueset import ValueSet
 
 from .issues import Issue, R_DATETIME
 
 SUPPORTED_TYPES = {
     "Patient": Patient, "Practitioner": Practitioner, "Organization": Organization,
     "Location": Location, "Device": Device, "Encounter": Encounter,
-    "Observation": Observation,
+    "Observation": Observation, "ValueSet": ValueSet,
+    "Condition": Condition, "MedicationRequest": MedicationRequest,
+    "CarePlan": CarePlan, "ClinicalImpression": ClinicalImpression,
 }
 
 _DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
@@ -118,7 +125,10 @@ def _check_primitive(name, annotation, value, child, issues):
                                 expression=child))
             return False
     lower = name.lower()
-    if lower.endswith("datetime") or lower.endswith("instant"):
+    # the model's own type wins over the name (Condition.recordedDate is a
+    # dateTime although its name ends in "Date")
+    if "DateTime" in ann or "Instant" in ann or lower.endswith("datetime") \
+            or lower.endswith("instant"):
         ok = _check_datetime_value(value, child, issues) and ok
     elif lower.endswith("date"):
         ok = _check_date_value(value, child, issues) and ok

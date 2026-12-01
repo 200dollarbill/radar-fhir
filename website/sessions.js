@@ -150,6 +150,9 @@ function show() {
   if (!staff) return;
   $("patients-panel").hidden = a.role !== "admin";
   $("doctor-field").hidden = a.role !== "admin";
+  // doctor workspace D23: doctors open sessions from the patient page
+  $("new-panel").hidden = a.role !== "admin";
+  $("doctor-open-hint").hidden = a.role === "admin";
   load();
 }
 

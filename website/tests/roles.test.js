@@ -76,3 +76,10 @@ test("enforceRole sends the browser away, or returns the login", () => {
   assert.equal(enforceRole(l, storage(null)), null);
   assert.equal(l.replaced, LOGIN);
 });
+
+test("a doctor may open the patient page, also by its short form (workspace Goal 2)", () => {
+  for (const p of ["/capture/dokter/pasien.html", "/capture/dokter/pasien"]) {
+    assert.equal(allowed("doctor", p), true, p);
+    assert.equal(allowed("patient", p), false, p);
+  }
+});

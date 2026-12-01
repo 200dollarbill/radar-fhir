@@ -42,7 +42,9 @@
   </section>
 
   <div class="grid">
-    <section class="panel" aria-labelledby="h-new">
+    <p id="doctor-open-hint" class="notice" hidden>Dokter membuka sesi dari halaman pasien
+      (<a href="/capture/dokter/">Pasien saya</a> → pasien → <em>Buka sesi</em>): sesi ikut kunjungan yang terbuka.</p>
+    <section class="panel" id="new-panel" aria-labelledby="h-new">
       <h2 id="h-new">Open a session</h2>
       <form id="session-form" class="stack">
         <label>Patient <select id="patient" required></select></label>

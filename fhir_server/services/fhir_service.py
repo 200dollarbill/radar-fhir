@@ -5,8 +5,11 @@ from ..auth.jwt import Principal
 from ..authz import AuthzError
 from ..repositories import devices as devices_repo
 from ..repositories import resources as res
-from ..validation import parse, rules_common, rules_encounter, rules_master, \
-    rules_observation, rules_patient
+from . import visits
+from .. import terminology
+from ..validation import parse, rules_careplan, rules_clinical_impression, \
+    rules_common, rules_condition, rules_encounter, rules_master, \
+    rules_medication_request, rules_observation, rules_patient
 from ..validation.issues import Issue
 
 
@@ -98,7 +101,22 @@ class FhirService:
                 payload, org_id=org, device_ref=device_ref,
                 assigned_patient=assigned,
                 encounter_getter=encounter_getter if principal is not None
-                and principal.kind == "device" else None)
+                and principal.kind == "device" else None,
+                doctor_entry=principal is not None and principal.kind == "doctor",
+                is_create=existing is None)
+        elif resource_type == "Condition":
+            out += rules_condition.validate_condition(
+                payload, org_id=org, icd10=terminology.icd10_concepts(self.conn),
+                is_create=existing is None)
+        elif resource_type == "MedicationRequest":
+            out += rules_medication_request.validate_medication_request(
+                payload, is_create=existing is None)
+        elif resource_type == "CarePlan":
+            out += rules_careplan.validate_careplan(
+                payload, is_create=existing is None)
+        elif resource_type == "ClinicalImpression":
+            out += rules_clinical_impression.validate_clinical_impression(
+                payload, is_create=existing is None)
         # (final review issue 5) references are checked on update too
         out += rules_common.check_references(payload, resource_type,
                                              self._exists)
@@ -143,6 +161,11 @@ class FhirService:
                            "system": f"http://sys-ids.kemkes.go.id/observation/{org}",
                            "value": new_id}]
             doc["identifier"] = idents
+        if resource_type == "Condition" and not doc.get("identifier"):
+            doc["identifier"] = [{
+                "use": "official",
+                "system": f"http://sys-ids.kemkes.go.id/condition/{org}",
+                "value": new_id}]
         return new_id, doc
 
     def create(self, principal, resource_type, payload):
@@ -155,13 +178,30 @@ class FhirService:
         new_id, doc = self._mint(resource_type, doc, self.org_id)
         if resource_type == "Encounter":
             doc = _ensure_participant(doc, principal)
+            visits.check_encounter_create(self.conn, doc)
+        elif self._visit_entry(principal, resource_type, doc):
+            visits.check_entry_write(self.conn, resource_type, doc, None)
         if res.exists(self.conn, resource_type, new_id):
             raise FhirError([Issue(
                 code="duplicate",
                 details_text=f"Id collision: {resource_type}/{new_id}"
                              " already exists (refusing to overwrite)")], 409)
         res.put(self.conn, resource_type, new_id, doc)
+        self._after_entry_write(resource_type, doc)
         return new_id, res.get(self.conn, resource_type, new_id), 1
+
+    @staticmethod
+    def _visit_entry(principal, resource_type, doc):
+        """D20: the lock covers what people write on a visit; a board's
+        chunks (and the firmware heart rate) keep their device rules."""
+        return principal.kind != "device" and \
+            authz.is_doctor_entry(resource_type, doc)
+
+    def _after_entry_write(self, resource_type, doc):
+        if resource_type == "Condition":
+            enc = (doc.get("encounter") or {}).get("reference", "")
+            if enc.startswith("Encounter/"):
+                visits.refresh_diagnosis(self.conn, enc.split("/", 1)[1])
 
     @staticmethod
     def _parse_if_none_exist(header):
@@ -235,12 +275,18 @@ class FhirService:
             raise _as_fhir_error(exc) from exc
         return doc
 
-    def update(self, principal, resource_type, id_, payload):
+    def update(self, principal, resource_type, id_, payload, *, if_match=None):
         existing = res.get(self.conn, resource_type, id_)
         if existing is None:
             raise FhirError([Issue(code="not-found",
                                    details_text=f"{resource_type}/{id_} not found")],
                             404)
+        if if_match is not None and if_match != res.get_version(
+                self.conn, resource_type, id_):
+            # D14: the page saved over a version it never saw
+            raise FhirError([Issue(code="conflict",
+                                   details_text="Data sudah berubah, muat ulang"
+                                                " lalu ulangi")], 409)
         try:
             # (final review issue 3) participation is a fact the server holds,
             # not a claim in the payload: authorize against the stored row
@@ -254,8 +300,40 @@ class FhirService:
         doc["id"] = id_
         if resource_type == "Encounter":
             doc = _ensure_participant(doc, principal)
+            visits.check_encounter_update(self.conn, principal, existing, doc)
+            doc = visits.before_encounter_update(self.conn, existing, doc)
+        elif self._visit_entry(principal, resource_type, existing) or \
+                self._visit_entry(principal, resource_type, doc):
+            # review C-1: classify both rows, so an entry cannot leave the
+            # lock by turning into a raw chunk (or the reverse)
+            if authz.is_doctor_entry(resource_type, existing) != \
+                    authz.is_doctor_entry(resource_type, doc):
+                raise FhirError([Issue(
+                    code="value", details_text="Jenis entri tidak boleh diubah",
+                    expression=f"{resource_type}.code")], 400)
+            if principal.kind == "doctor":
+                try:
+                    authz.check(principal, "update", resource_type, doc,
+                                conn=self.conn)
+                except AuthzError as exc:
+                    raise _as_fhir_error(exc) from exc
+            visits.check_entry_write(self.conn, resource_type, doc, existing)
         version = res.put(self.conn, resource_type, id_, doc)
+        self._after_entry_write(resource_type, doc)
         return id_, res.get(self.conn, resource_type, id_), version
+
+    def history(self, principal, resource_type, id_):
+        """D13: all versions, under the read rules of the current one."""
+        self.read(principal, resource_type, id_)
+        rows = res.history(self.conn, resource_type, id_)
+        return {"resourceType": "Bundle", "type": "history", "total": len(rows),
+                "entry": [{"fullUrl": f"{resource_type}/{id_}/_history/"
+                                      f"{h['version']}",
+                           "resource": h["resource"],
+                           "response": {"status": "200",
+                                        "etag": f'W/"{h["version"]}"',
+                                        "lastModified": h["recorded"]}}
+                          for h in rows]}
 
     def delete(self, principal, resource_type, id_):
         try:
@@ -291,8 +369,13 @@ SUPPORTED_PARAMS = {
     "Organization": {"name", "id"},
     "Location": {"name", "organization", "id"},
     "Encounter": {"subject", "patient", "status", "participant", "id"},
-    "Observation": {"subject", "encounter", "code", "date", "id"},
+    "Observation": {"subject", "encounter", "code", "date", "id", "category"},
     "Device": {"identifier", "patient", "id"},
+    "ValueSet": {"id"},
+    "Condition": {"subject", "patient", "encounter", "id"},
+    "MedicationRequest": {"subject", "patient", "encounter", "id"},
+    "CarePlan": {"subject", "patient", "encounter", "id"},
+    "ClinicalImpression": {"subject", "patient", "encounter", "id"},
 }
 
 
@@ -357,8 +440,12 @@ def _search_impl(self, principal, resource_type, params):
                           for k, v in effective.items())]
     except _BadParam as exc:
         raise bad_param(str(exc), resource_type) from exc
+    if principal.kind == "patient":
+        # D18: a salah input entry leaves the patient's view
+        matched = [d for d in matched
+                   if not authz.is_entered_in_error(resource_type, d)]
     if principal.kind == "doctor":
-        if resource_type in ("Encounter", "Observation"):
+        if resource_type in authz.CLINICAL_TYPES:
             matched = [d for d in matched
                        if authz.doctor_reads_clinical(self.conn, principal,
                                                       resource_type, d)]
@@ -406,6 +493,12 @@ def _param_match(self, resource_type, doc, key, value):
         codings = (doc.get("code") or {}).get("coding") or []
         return any((not want_system or c.get("system") == want_system)
                    and c.get("code") == want_code for c in codings)
+    if key == "category":
+        system, _, code = str(value).rpartition("|")
+        return any((not system or c.get("system") == system)
+                   and c.get("code") == code
+                   for cat in doc.get("category") or []
+                   for c in cat.get("coding") or [])
     if key == "encounter":
         return (doc.get("encounter") or {}).get("reference") == value
     if key == "active":
