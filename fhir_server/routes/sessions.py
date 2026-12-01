@@ -7,11 +7,12 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from ..authz import AuthzError
+from ..repositories import audit
 from ..services.fhir_service import FhirError
 from ..services.sessions import SessionService
 from ..validation.issues import Issue
 from ..validation.outcome import to_outcome
-from .deps import get_principal
+from .deps import audit_actor, get_principal
 
 router = APIRouter(prefix="/api", tags=["sessions"])
 
@@ -34,6 +35,11 @@ async def _body(request):
         raise FhirError([Issue(code="format",
                                details_text="Body must be a JSON object")], 400)
     return body
+
+
+def _audit(request, principal, action, target, detail=None):
+    audit.record(request.app.state.conn, action=action, target=target,
+                 detail=detail, **audit_actor(request, principal))
 
 
 def _svc(request):
@@ -72,6 +78,8 @@ async def register_board(request: Request):
     body = await _body(request)
     created, dev_id = _svc(request).register_board(principal, body.get("id"),
                                                    body.get("key"))
+    _audit(request, principal, "board_register", body.get("id"),
+           {"device": f"Device/{dev_id}", "new": created})
     return _out({"id": body.get("id"), "device": f"Device/{dev_id}",
                  "created": created}, 201 if created else 200)
 
@@ -81,7 +89,9 @@ async def register_board(request: Request):
 async def create_patient(request: Request):
     principal = get_principal(request)
     body = await _body(request)
-    return _out(_svc(request).create_test_patient(principal, body.get("label")), 201)
+    made = _svc(request).create_test_patient(principal, body.get("label"))
+    _audit(request, principal, "patient_create", made["patient"])
+    return _out(made, 201)
 
 
 @router.get("/sessions")
@@ -96,12 +106,19 @@ async def list_sessions(request: Request):
 async def open_session(request: Request):
     principal = get_principal(request)
     body = await _body(request)
-    return _out(_svc(request).open_session(
+    sess = _svc(request).open_session(
         principal, body.get("board"), body.get("patient"), body.get("label"),
-        body.get("practitioner")), 201)
+        body.get("practitioner"))
+    _audit(request, principal, "session_open", sess["id"],
+           {"board": sess["board"], "patient": sess["patient"],
+            "practitioner": sess["practitioner"], "label": sess["label"]})
+    return _out(sess, 201)
 
 
 @router.post("/sessions/{session_id}/end")
 @_handle
 async def end_session(request: Request, session_id: str):
-    return _out(_svc(request).end_session(get_principal(request), session_id))
+    principal = get_principal(request)
+    sess = _svc(request).end_session(principal, session_id)
+    _audit(request, principal, "session_end", session_id)
+    return _out(sess)
