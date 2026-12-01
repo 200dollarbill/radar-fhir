@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
+from .. import authz
 from ..authz import AuthzError
 from ..repositories import audit
 from ..repositories import resources as res
@@ -62,10 +63,14 @@ def _audit(request, principal, action, target, detail=None):
                  detail=detail, **audit_actor(request, principal))
 
 
-def _check_nik(type_, payload, previous=None):
-    """Admin dashboard spec A1: records made over HTTP carry a synthetic NIK."""
+def _check_nik(svc, principal, action, type_, payload, previous=None):
+    """Admin dashboard spec A1: records made over HTTP carry a synthetic NIK.
+    Authorization answers first, so a caller who may not write never learns
+    the NIK rule (system test campaign T4, 2026-12-01)."""
     if type_ not in ("Patient", "Practitioner"):
         return
+    authz.check(principal, action, type_, previous if action == "update" else payload,
+                conn=svc.conn)
     problem = nik_rule.check(payload, previous)
     if problem:
         raise FhirError([Issue(code="value", details_text=problem,
@@ -119,7 +124,7 @@ async def create(type_: str, request: Request):
         _check_type(type_)
         svc, principal = get_service(request), get_principal(request)
         payload = await _payload(request)
-        _check_nik(type_, payload)
+        _check_nik(svc, principal, "create", type_, payload)
         cond = request.headers.get("If-None-Exist")
         if cond is not None:
             rid, doc, created = svc.conditional_create(principal, type_,
@@ -162,7 +167,7 @@ async def update(type_: str, rid: str, request: Request):
         _check_type(type_)
         svc, principal = get_service(request), get_principal(request)
         payload = await _payload(request)
-        _check_nik(type_, payload, res.get(svc.conn, type_, rid))
+        _check_nik(svc, principal, "update", type_, payload, res.get(svc.conn, type_, rid))
         _, doc, version = svc.update(principal, type_, rid, payload)
         _audit(request, principal, "update", f"{type_}/{rid}")
         return _json(doc, headers={"ETag": f'W/"{version}"'})
