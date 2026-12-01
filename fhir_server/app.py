@@ -36,7 +36,7 @@ def capability_statement(settings) -> dict:
         "gender": "token", "subject": "reference", "patient": "reference",
         "encounter": "reference", "code": "token", "date": "date",
         "status": "token", "participant": "reference",
-        "organization": "reference",
+        "organization": "reference", "category": "token",
     }
     resources_out = [{
         "type": rtype,

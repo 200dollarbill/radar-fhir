@@ -354,7 +354,7 @@ SUPPORTED_PARAMS = {
     "Organization": {"name", "id"},
     "Location": {"name", "organization", "id"},
     "Encounter": {"subject", "patient", "status", "participant", "id"},
-    "Observation": {"subject", "encounter", "code", "date", "id"},
+    "Observation": {"subject", "encounter", "code", "date", "id", "category"},
     "Device": {"identifier", "patient", "id"},
     "ValueSet": {"id"},
     "Condition": {"subject", "patient", "encounter", "id"},
@@ -478,6 +478,12 @@ def _param_match(self, resource_type, doc, key, value):
         codings = (doc.get("code") or {}).get("coding") or []
         return any((not want_system or c.get("system") == want_system)
                    and c.get("code") == want_code for c in codings)
+    if key == "category":
+        system, _, code = str(value).rpartition("|")
+        return any((not system or c.get("system") == system)
+                   and c.get("code") == code
+                   for cat in doc.get("category") or []
+                   for c in cat.get("coding") or [])
     if key == "encounter":
         return (doc.get("encounter") or {}).get("reference") == value
     if key == "active":

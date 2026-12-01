@@ -142,3 +142,26 @@ def test_doctor_search_entry_types_by_encounter(api, doctor, visit):  # noqa: F8
 def test_entry_body_helper_matches_type():
     for kind in KINDS:
         assert entry(kind, "Patient/x", "e", "Practitioner/y")[0] == TYPE_OF[kind]
+
+
+def test_observation_search_by_category(api, doctor, visit):  # noqa: F811
+    """The patient page fetches vital signs in one call, without raw chunks."""
+    post_entry(api, doctor, "vital", SEEDED_PATIENT, visit, SEEDED_DOCTOR)
+    for value in ("vital-signs",
+                  "http://terminology.hl7.org/CodeSystem/observation-category|vital-signs"):
+        r = api.get(f"{FHIR}/Observation", headers=doctor,
+                    params={"subject": SEEDED_PATIENT, "category": value})
+        assert r.status_code == 200, r.text
+        assert r.json()["total"] == 1
+    r = api.get(f"{FHIR}/Observation", headers=doctor,
+                params={"subject": SEEDED_PATIENT, "category": "laboratory"})
+    assert r.json()["total"] == 0
+
+
+def test_doctor_reads_master_data(api, doctor):  # noqa: F811
+    """Regression (Task 4): the visit check applies to clinical types only."""
+    for ref in (SEEDED_DOCTOR,
+                f"Organization/{res.list(api.conn, 'Organization')[0]['id']}",
+                f"Location/{res.list(api.conn, 'Location')[0]['id']}"):
+        r = api.get(f"{FHIR}/{ref}", headers=doctor)
+        assert r.status_code == 200, (ref, r.text)

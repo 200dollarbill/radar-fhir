@@ -185,7 +185,8 @@ def check(principal, action, resource_type, resource=None, *, conn=None):
         if resource_type == "Patient":
             if not _doctor_reads_patient(conn, principal, resource):
                 raise AuthzError("Doctor is not a participant for this patient")
-        elif not doctor_reads_clinical(conn, principal, resource_type, resource):
+        elif resource_type in CLINICAL_TYPES and \
+                not doctor_reads_clinical(conn, principal, resource_type, resource):
             raise AuthzError(
                 f"Doctor has no participated encounter for this {resource_type}")
         return None

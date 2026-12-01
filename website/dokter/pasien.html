@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasien · PRATA</title>
+<link rel="stylesheet" href="/capture/site.css">
+</head>
+<body>
+<nav class="top" id="topnav" aria-label="Situs">
+  <span class="brand">PRATA</span>
+</nav>
+<main>
+<p id="load-error" class="notice warn" role="alert" hidden></p>
+<p><a href="./">← Pasien saya</a></p>
+<h1 id="patient-name">Memuat…</h1>
+<p id="patient-meta" class="muted"></p>
+<p id="patient-doctors" class="muted"></p>
+<p id="error" class="error" role="alert"></p>
+
+<section class="panel" aria-labelledby="h-visit">
+  <h2 id="h-visit">Kunjungan</h2>
+  <p id="visit-status">Memuat…</p>
+  <form id="open-visit-form" class="row" hidden>
+    <label>Keluhan utama <input id="complaint" maxlength="200" placeholder="mis. berdebar sejak seminggu"></label>
+    <button id="btn-open-visit" class="primary" type="submit">Buka kunjungan</button>
+  </form>
+  <div class="row">
+    <button id="btn-finish-visit" type="button" hidden>Selesaikan kunjungan</button>
+  </div>
+  <p id="visit-msg" class="muted" aria-live="polite"></p>
+  <form id="session-form" class="row" hidden>
+    <label>Papan <select id="board-select"></select></label>
+    <label>Label <input id="session-label" pattern="[A-Za-z0-9\-]{1,32}" maxlength="32" required placeholder="S001"
+      title="1 sampai 32 huruf, angka atau tanda hubung"></label>
+    <button id="btn-open-session" type="submit">Buka sesi</button>
+  </form>
+  <p id="session-msg" class="muted" aria-live="polite"></p>
+</section>
+
+<nav aria-label="Bagian" class="tabs">
+  <ul>
+    <li><a href="#kunjungan">Kunjungan</a></li>
+    <li><a href="#riwayat">Riwayat</a></li>
+    <li><a href="#sesi">Sesi dan rekaman</a></li>
+    <li><a href="#ekg">EKG</a></li>
+    <li><a href="#terpadu">Tampilan terpadu</a></li>
+  </ul>
+</nav>
+
+<section id="tab-kunjungan" class="panel tab" aria-label="Kunjungan">
+  <p id="no-visit" class="notice">Belum ada kunjungan terbuka. Buka kunjungan untuk menulis rekam medis.</p>
+  <p id="correction-banner" class="notice warn" hidden><span id="correction-text"></span>
+    <button id="btn-cancel-correction" type="button">Batal</button></p>
+  <div id="entry-forms" hidden>
+    <h2>Entri kunjungan ini</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Jenis</th><th>Isi</th><th>Waktu</th><th></th></tr></thead>
+        <tbody id="visit-entries"></tbody>
+      </table>
+    </div>
+    <p id="edit-banner" class="notice" hidden><span id="edit-text"></span>
+      <button id="btn-cancel-edit" type="button">Batal ubah</button></p>
+    <div class="grid">
+      <form id="form-diagnosis" class="stack panel">
+        <h3>Diagnosis (ICD-10)</h3>
+        <label>Cari kode atau nama <input id="icd-search" type="search" autocomplete="off" placeholder="mis. I10 atau hipertensi"></label>
+        <ul id="icd-results" class="picker"></ul>
+        <p>Dipilih: <strong id="icd-chosen">—</strong></p>
+        <label>Status <select id="verification">
+          <option value="provisional">Sementara</option>
+          <option value="confirmed">Pasti</option>
+        </select></label>
+        <div><button class="primary" type="submit">Simpan diagnosis</button></div>
+        <p id="msg-diagnosis" class="error" role="alert"></p>
+      </form>
+      <form id="form-vital" class="stack panel">
+        <h3>Tanda vital</h3>
+        <label>Denyut nadi (/menit) <input name="hr" inputmode="decimal"></label>
+        <label>Laju napas (/menit) <input name="rr" inputmode="decimal"></label>
+        <label>Suhu tubuh (°C) <input name="temp" inputmode="decimal"></label>
+        <label>SpO₂ (%) <input name="spo2" inputmode="decimal"></label>
+        <label>Tinggi badan (cm) <input name="height" inputmode="decimal"></label>
+        <label>Berat badan (kg) <input name="weight" inputmode="decimal"></label>
+        <label>Tekanan darah sistolik (mmHg) <input name="sys" inputmode="decimal"></label>
+        <label>Tekanan darah diastolik (mmHg) <input name="dia" inputmode="decimal"></label>
+        <div><button class="primary" type="submit">Simpan tanda vital</button></div>
+        <p id="msg-vital" class="error" role="alert"></p>
+      </form>
+      <form id="form-resep" class="stack panel">
+        <h3>Resep</h3>
+        <p class="muted">Teks bebas; belum memakai kode obat KFA.</p>
+        <label>Nama obat <input name="name" required></label>
+        <label>Dosis <input name="dose" placeholder="mis. 1 tablet"></label>
+        <label>Frekuensi <input name="frequency" placeholder="mis. sekali sehari"></label>
+        <label>Lama <input name="duration" placeholder="mis. 30 hari"></label>
+        <div><button class="primary" type="submit">Simpan resep</button></div>
+        <p id="msg-resep" class="error" role="alert"></p>
+      </form>
+      <form id="form-saran" class="stack panel">
+        <h3>Saran dokter</h3>
+        <p class="muted">Terlihat oleh pasien.</p>
+        <label>Saran <textarea name="text" rows="3" required></textarea></label>
+        <div><button class="primary" type="submit">Simpan saran</button></div>
+        <p id="msg-saran" class="error" role="alert"></p>
+      </form>
+      <form id="form-catatan" class="stack panel">
+        <h3>Catatan klinis</h3>
+        <p class="muted">Hanya untuk dokter.</p>
+        <label>Catatan <textarea name="text" rows="3" required></textarea></label>
+        <div><button class="primary" type="submit">Simpan catatan</button></div>
+        <p id="msg-catatan" class="error" role="alert"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="tab-riwayat" class="panel tab" aria-label="Riwayat" hidden>
+  <p class="muted">Kunjungan yang sudah selesai, terbaru di atas. Entri tidak bisa diubah; tandai <em>Salah input</em>
+    atau tambahkan <em>Koreksi</em>.</p>
+  <div id="history"></div>
+  <p id="history-empty" class="muted">Belum ada kunjungan yang selesai.</p>
+</section>
+
+<section id="tab-sesi" class="panel tab" aria-label="Sesi dan rekaman" hidden>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Label</th><th>Papan</th><th>Mulai</th><th>Selesai</th><th>Potongan data</th><th>Rekaman</th></tr></thead>
+      <tbody id="session-rows"></tbody>
+    </table>
+  </div>
+  <p id="session-empty" class="muted">Belum ada sesi.</p>
+</section>
+
+<section id="tab-ekg" class="panel tab" aria-label="EKG" hidden>
+  <p class="notice">EKG 12 sadapan menyusul di proyek 5 (penerimaan data dan tampilan terpadu).</p>
+</section>
+
+<section id="tab-terpadu" class="panel tab" aria-label="Tampilan terpadu" hidden>
+  <p class="notice">Tampilan terpadu RME, JVP RADAR dan EKG menyusul di proyek 5.</p>
+</section>
+</main>
+<script src="/capture/guard.js"></script>
+<script type="module" src="pasien.js"></script>
+</body>
+</html>
