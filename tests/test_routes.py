@@ -100,15 +100,16 @@ def test_account_admin_flow(client):
     resources.put(client.app.state.conn, "Practitioner", "N12345678",
                   {"resourceType": "Practitioner", "id": "N12345678"})
     r = client.post("/fhir-r4/v1/admin/accounts", headers=hdr(tok),
-                    json={"username": "doc1", "password": "pw",
+                    json={"username": "doc1", "password": "doc1-password",
                           "role": "doctor", "ref": "Practitioner/N12345678"})
     assert r.status_code == 201
-    r2 = client.post("/auth/token", json={"username": "doc1", "password": "pw"})
+    r2 = client.post("/auth/token", json={"username": "doc1",
+                                          "password": "doc1-password"})
     assert r2.status_code == 200
     r3 = client.post("/fhir-r4/v1/admin/accounts",
                      headers=hdr(r2.json()["access_token"]),
-                     json={"username": "x", "password": "y",
-                           "role": "admin", "ref": None})
+                     json={"username": "x1234", "password": "y-long-enough",
+                           "role": "patient", "ref": None})
     assert r3.status_code == 403
 
 
@@ -128,8 +129,8 @@ def test_admin_accounts_non_dict_body_400(client):
 
 def test_duplicate_account_409(client):
     tok = admin_token(client)
-    payload = {"username": "dup", "password": "pw", "role": "doctor",
-               "ref": None}
+    payload = {"username": "dup", "password": "dup-password", "role": "doctor",
+               "name": "Dr Dup"}
     assert client.post("/fhir-r4/v1/admin/accounts",
                        headers=hdr(tok), json=payload).status_code == 201
     r = client.post("/fhir-r4/v1/admin/accounts", headers=hdr(tok),
@@ -148,7 +149,7 @@ def test_delete_honours_accept_406(client):
 def test_account_ref_must_exist(client):
     tok = admin_token(client)
     r = client.post("/fhir-r4/v1/admin/accounts", headers=hdr(tok),
-                    json={"username": "doc-bad", "password": "pw",
+                    json={"username": "doc-bad", "password": "doc-password",
                           "role": "doctor", "ref": "Practitioner/NOPE"})
     assert r.status_code == 400
     assert r.json()["resourceType"] == "OperationOutcome"
@@ -164,22 +165,19 @@ def test_capture_module_has_js_mime(client):
     assert r.status_code == 200 and "javascript" in r.headers["content-type"]
 
 
-PUBLIC_COPY = "Account management is only available on the PRATA laptop."
-
-
 @pytest.mark.parametrize("path", ["/fhir-r4/v1/admin/accounts",
                                   "/fhir-r4/v1/admin%2Faccounts"])
-def test_admin_routes_refuse_requests_from_the_public_site(client, path):
-    """The Worker marks every forwarded request X-PRATA-Public: 1. A path trick
-    that gets past the Worker still meets this refusal, even with an admin token."""
+def test_no_admin_account_from_the_web_even_with_path_tricks(client, path):
+    """Spec D10/D11: the public header no longer blocks admins, but no request
+    over HTTP may create an admin account, whatever the path looked like."""
     tok = admin_token(client)
     before = len(accounts.list_all(client.app.state.conn))
     h = {**hdr(tok), "X-PRATA-Public": "1"}
-    r = client.post(path, headers=h, json={"username": "backdoor", "password": "pw",
+    r = client.post(path, headers=h, json={"username": "backdoor",
+                                           "password": "backdoor-pass",
                                            "role": "admin", "ref": None})
     assert r.status_code == 403
-    assert r.json()["issue"][0]["details"]["text"].startswith(PUBLIC_COPY)
-    assert client.get(path, headers=h).status_code == 403
+    assert client.get(path, headers=h).status_code == 200
     assert len(accounts.list_all(client.app.state.conn)) == before
 
 

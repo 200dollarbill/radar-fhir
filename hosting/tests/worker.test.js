@@ -4,7 +4,6 @@ import { randomBytes } from "node:crypto";
 import worker from "../src/worker.js";
 
 const COPY = {
-  403: "Account management is only available on the PRATA laptop.",
   429: "Too many login attempts. Try again in a minute.",
   503: "PRATA server is offline (laptop off or tunnel down).",
 };
@@ -35,11 +34,21 @@ async function assertOutcome(res, status, code) {
   assert.equal(body.issue[0].details.text, COPY[status]);
 }
 
-test("admin path is refused and never forwarded", async () => {
-  const e = env();
-  const res = await call(new Request("https://x.dev/fhir-r4/v1/admin/accounts"), e);
-  await assertOutcome(res, 403, "forbidden");
-  assert.equal(e.LAPTOP.requests.length, 0);
+// Spec D11 (2026-12-01): admins manage accounts from the web; the server
+// decides who may, and the public header tells its audit log the source.
+test("admin paths are forwarded with X-PRATA-Public", async () => {
+  for (const path of ["/fhir-r4/v1/admin/accounts", "/fhir-r4/v1/admin/audit?limit=5",
+    "/fhir-r4/v1/admin%2Faccounts"]) {
+    const e = env();
+    const res = await call(new Request(`https://x.dev${path}`, {
+      method: "POST", body: "{}", headers: { "X-PRATA-Public": "0" } }), e);
+    assert.equal(res.status, 200, path);
+    assert.equal(e.LAPTOP.requests.length, 1, path);
+    const fwd = e.LAPTOP.requests[0];
+    assert.equal(fwd.headers.get("X-PRATA-Public"), "1", path);
+    assert.equal(new URL(fwd.url).pathname + new URL(fwd.url).search,
+      path.replace("https://x.dev", ""), path);
+  }
 });
 
 test("login under the limit is forwarded, keyed by client IP", async () => {
@@ -123,16 +132,6 @@ test("unreachable laptop gives 503", async () => {
 });
 
 // Final review: uvicorn routes on the percent-decoded path, so every check runs on it.
-test("encoded admin paths are refused too", async () => {
-  for (const path of ["/fhir-r4/v1/admin%2Faccounts", "/fhir-r4/v1/admin%2faccounts",
-    "/fhir-r4/v1/%61dmin/accounts", "/fhir-r4%2Fv1/admin/accounts", "/fhir-r4/v1/admin"]) {
-    const e = env();
-    const res = await call(new Request(`https://x.dev${path}`, { method: "POST", body: "{}" }), e);
-    assert.equal(res.status, 403, path);
-    assert.equal(e.LAPTOP.requests.length, 0, path);
-  }
-});
-
 test("encoded login paths are rate limited too", async () => {
   for (const path of ["/auth%2Ftoken", "/auth/%74oken"]) {
     const e = env({ lim: limiter(false) });

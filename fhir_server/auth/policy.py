@@ -1,9 +1,11 @@
 """Password rule (spec D8) and login lockout settings (spec D7)."""
+import re
 from datetime import datetime, timedelta, timezone
 
 MIN_LENGTH = 10
 MAX_FAILURES = 5
 WINDOW = timedelta(minutes=15)
+USERNAME = re.compile(r"[A-Za-z0-9._-]{3,32}")
 
 
 def now() -> datetime:
