@@ -13,6 +13,7 @@ from ..auth.jwt import Principal
 from ..repositories import boards as boards_repo
 from ..repositories import resources as res
 from ..validation.issues import Issue
+from . import visits
 from .fhir_service import FhirError, FhirService
 
 BOARD_ID = re.compile(r"[0-9A-F]{12}|SIM-[0-9A-F]{8}")
@@ -325,9 +326,8 @@ class SessionService:
         if not pid or not res.exists(self.conn, "Patient", pid):
             raise _err(404, f"Patient {patient_ref} not found", "not-found")
         if principal.kind == "doctor":
-            if not authz.doctor_sees_patient(self.conn, principal.ref, pid):
-                raise authz.AuthzError("Doctor is not assigned to or a"
-                                       " participant for this patient")
+            if not authz.assigned(self.conn, principal.ref, pid):  # Q4, D15
+                raise authz.AuthzError(authz.NOT_ASSIGNED)
             prac_ref = principal.ref
         else:
             # Admin dashboard A12: the admin names one of the patient's
@@ -345,17 +345,33 @@ class SessionService:
         self._in_use(pid, prac_ref, board["device_id"])
         if boards_repo.open_session(self.conn, serial):
             raise _err(409, f"Board {serial} already has an open session", "conflict")
-        enc_id = open_visit(self.fhir, principal, pid, prac_ref, label)
+        enc_id, made = self._visit_for(principal, pid, prac_ref, label)
         try:
             sid = boards_repo.start_session(
                 self.conn, serial=serial, device_id=board["device_id"],
                 patient_ref=f"Patient/{pid}", encounter_ref=f"Encounter/{enc_id}",
                 practitioner_ref=prac_ref, label=label)
         except sqlite3.IntegrityError:
-            finish_visit(self.fhir, ADMIN, enc_id)  # lost a race; close the visit
+            if made:  # lost a race; close only the visit this call opened
+                finish_visit(self.fhir, ADMIN, enc_id)
             raise _err(409, f"Board {serial} already has an open session",
                        "conflict") from None
         return self._view(boards_repo.get_session(self.conn, sid))
+
+    def _visit_for(self, principal, patient_id, prac_ref, label):
+        """D22: join the doctor's open visit; an arrived one moves on to
+        in-progress; open a new one only when there is none.
+        Returns (encounter id, whether this call opened it)."""
+        enc = visits.open_visit_for(self.conn, f"Patient/{patient_id}", prac_ref)
+        if enc is None:
+            return open_visit(self.fhir, principal, patient_id, prac_ref, label), True
+        if enc["status"] == "arrived":
+            enc = dict(enc)
+            enc["status"] = "in-progress"
+            enc["statusHistory"] = list(enc.get("statusHistory") or []) + [
+                {"status": "in-progress", "period": {"start": _now()}}]
+            self.fhir.update(ADMIN, "Encounter", enc["id"], enc)
+        return enc["id"], False
 
     def _in_use(self, patient_id, prac_ref, device_id):
         """Spec D15: disabled means out of use."""
@@ -384,7 +400,7 @@ class SessionService:
             raise authz.AuthzError("Doctors may end only their own sessions")
         if s["ended"]:
             raise _err(409, "Session already ended", "conflict")
-        finish_visit(self.fhir, principal, _id(s["encounter_ref"]))
+        # D22: the visit stays open; the doctor finishes it on the patient page
         boards_repo.end_session(self.conn, session_id)
         return self._view(boards_repo.get_session(self.conn, session_id))
 

@@ -5,6 +5,7 @@ from ..auth.jwt import Principal
 from ..authz import AuthzError
 from ..repositories import devices as devices_repo
 from ..repositories import resources as res
+from . import visits
 from .. import terminology
 from ..validation import parse, rules_careplan, rules_clinical_impression, \
     rules_common, rules_condition, rules_encounter, rules_master, \
@@ -177,13 +178,30 @@ class FhirService:
         new_id, doc = self._mint(resource_type, doc, self.org_id)
         if resource_type == "Encounter":
             doc = _ensure_participant(doc, principal)
+            visits.check_encounter_create(self.conn, doc)
+        elif self._visit_entry(principal, resource_type, doc):
+            visits.check_entry_write(self.conn, resource_type, doc, None)
         if res.exists(self.conn, resource_type, new_id):
             raise FhirError([Issue(
                 code="duplicate",
                 details_text=f"Id collision: {resource_type}/{new_id}"
                              " already exists (refusing to overwrite)")], 409)
         res.put(self.conn, resource_type, new_id, doc)
+        self._after_entry_write(resource_type, doc)
         return new_id, res.get(self.conn, resource_type, new_id), 1
+
+    @staticmethod
+    def _visit_entry(principal, resource_type, doc):
+        """D20: the lock covers what people write on a visit; a board's
+        chunks (and the firmware heart rate) keep their device rules."""
+        return principal.kind != "device" and \
+            authz.is_doctor_entry(resource_type, doc)
+
+    def _after_entry_write(self, resource_type, doc):
+        if resource_type == "Condition":
+            enc = (doc.get("encounter") or {}).get("reference", "")
+            if enc.startswith("Encounter/"):
+                visits.refresh_diagnosis(self.conn, enc.split("/", 1)[1])
 
     @staticmethod
     def _parse_if_none_exist(header):
@@ -282,7 +300,11 @@ class FhirService:
         doc["id"] = id_
         if resource_type == "Encounter":
             doc = _ensure_participant(doc, principal)
+            doc = visits.before_encounter_update(self.conn, existing, doc)
+        elif self._visit_entry(principal, resource_type, doc):
+            visits.check_entry_write(self.conn, resource_type, doc, existing)
         version = res.put(self.conn, resource_type, id_, doc)
+        self._after_entry_write(resource_type, doc)
         return id_, res.get(self.conn, resource_type, id_), version
 
     def history(self, principal, resource_type, id_):

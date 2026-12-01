@@ -173,14 +173,15 @@ def test_board_session_errors(api, admin):
     assert "no open session" in r.text.lower()
 
 
-def test_ending_a_session_finishes_the_visit_and_stops_uploads(api, admin):
+def test_ending_a_session_keeps_the_visit_open_and_stops_uploads(api, admin):
+    # doctor workspace D22: the doctor finishes the visit on the patient page
     register(api, admin)
     sess = open_session(api, admin, new_patient(api, admin)).json()
     card = api.post("/api/board/session", json={"id": BOARD}, headers=board_key(KEY_A)).json()
     r = api.post(f"/api/sessions/{sess['id']}/end", headers=admin)
     assert r.status_code == 200, r.text
     enc = res.get(api.conn, "Encounter", sess["encounter"].split("/")[1])
-    assert enc["status"] == "finished" and enc["period"]["end"]
+    assert enc["status"] == "in-progress" and "end" not in enc["period"]
     assert api.post("/api/board/session", json={"id": BOARD},
                     headers=board_key(KEY_A)).status_code == 404
     r = api.post("/fhir-r4/v1/Observation", json=chunk_for(card, "b-2-0"),
