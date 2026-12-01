@@ -1,0 +1,579 @@
+{
+ "resourceType": "ValueSet",
+ "id": "prata-icd10",
+ "url": "https://prata.haifa.workers.dev/fhir/ValueSet/prata-icd10",
+ "name": "PrataIcd10",
+ "title": "Daftar ICD-10 PRATA (draf, menunggu konfirmasi pembimbing)",
+ "status": "draft",
+ "description": "Daftar lokal kode ICD-10 (WHO 2010) untuk diagnosis kunjungan rawat jalan: kardiologi dan kasus umum. Draf: daftar akhir dikonfirmasi pemilik dan pembimbing (spesifikasi D9).",
+ "compose": {
+  "include": [
+   {
+    "system": "http://hl7.org/fhir/sid/icd-10",
+    "version": "2010",
+    "concept": [
+     {
+      "code": "I10",
+      "display": "Essential (primary) hypertension",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Hipertensi esensial (primer)"
+       }
+      ]
+     },
+     {
+      "code": "I11.0",
+      "display": "Hypertensive heart disease with (congestive) heart failure",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit jantung hipertensi dengan gagal jantung (kongestif)"
+       }
+      ]
+     },
+     {
+      "code": "I11.9",
+      "display": "Hypertensive heart disease without (congestive) heart failure",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit jantung hipertensi tanpa gagal jantung (kongestif)"
+       }
+      ]
+     },
+     {
+      "code": "I05.9",
+      "display": "Mitral valve disease, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit katup mitral, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I09.9",
+      "display": "Rheumatic heart disease, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit jantung rematik, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I20.0",
+      "display": "Unstable angina",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Angina tidak stabil"
+       }
+      ]
+     },
+     {
+      "code": "I20.9",
+      "display": "Angina pectoris, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Angina pektoris, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I21.9",
+      "display": "Acute myocardial infarction, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Infark miokard akut, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I25.1",
+      "display": "Atherosclerotic heart disease",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit jantung aterosklerotik"
+       }
+      ]
+     },
+     {
+      "code": "I25.9",
+      "display": "Chronic ischaemic heart disease, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit jantung iskemik kronik, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I26.9",
+      "display": "Pulmonary embolism without mention of acute cor pulmonale",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Emboli paru tanpa kor pulmonale akut"
+       }
+      ]
+     },
+     {
+      "code": "I27.0",
+      "display": "Primary pulmonary hypertension",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Hipertensi pulmonal primer"
+       }
+      ]
+     },
+     {
+      "code": "I34.0",
+      "display": "Mitral (valve) insufficiency",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Insufisiensi (katup) mitral"
+       }
+      ]
+     },
+     {
+      "code": "I35.0",
+      "display": "Aortic (valve) stenosis",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Stenosis (katup) aorta"
+       }
+      ]
+     },
+     {
+      "code": "I42.0",
+      "display": "Dilated cardiomyopathy",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Kardiomiopati dilatasi"
+       }
+      ]
+     },
+     {
+      "code": "I44.2",
+      "display": "Atrioventricular block, complete",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Blok atrioventrikular total"
+       }
+      ]
+     },
+     {
+      "code": "I45.9",
+      "display": "Conduction disorder, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Gangguan konduksi jantung, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I47.1",
+      "display": "Supraventricular tachycardia",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Takikardia supraventrikular"
+       }
+      ]
+     },
+     {
+      "code": "I48",
+      "display": "Atrial fibrillation and flutter",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Fibrilasi dan flutter atrium"
+       }
+      ]
+     },
+     {
+      "code": "I49.9",
+      "display": "Cardiac arrhythmia, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Aritmia jantung, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I50.0",
+      "display": "Congestive heart failure",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Gagal jantung kongestif"
+       }
+      ]
+     },
+     {
+      "code": "I50.1",
+      "display": "Left ventricular failure",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Gagal jantung kiri"
+       }
+      ]
+     },
+     {
+      "code": "I50.9",
+      "display": "Heart failure, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Gagal jantung, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I63.9",
+      "display": "Cerebral infarction, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Infark serebral, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "I64",
+      "display": "Stroke, not specified as haemorrhage or infarction",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Stroke, tidak disebutkan perdarahan atau infark"
+       }
+      ]
+     },
+     {
+      "code": "I70.2",
+      "display": "Atherosclerosis of arteries of extremities",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Aterosklerosis arteri ekstremitas"
+       }
+      ]
+     },
+     {
+      "code": "I80.2",
+      "display": "Phlebitis and thrombophlebitis of other deep vessels of lower extremities",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Flebitis dan tromboflebitis pembuluh dalam tungkai bawah lainnya"
+       }
+      ]
+     },
+     {
+      "code": "I95.9",
+      "display": "Hypotension, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Hipotensi, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "Q21.0",
+      "display": "Ventricular septal defect",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Defek septum ventrikel"
+       }
+      ]
+     },
+     {
+      "code": "Q21.1",
+      "display": "Atrial septal defect",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Defek septum atrium"
+       }
+      ]
+     },
+     {
+      "code": "R00.0",
+      "display": "Tachycardia, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Takikardia, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "R00.1",
+      "display": "Bradycardia, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Bradikardia, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "R00.2",
+      "display": "Palpitations",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Palpitasi (berdebar-debar)"
+       }
+      ]
+     },
+     {
+      "code": "R06.0",
+      "display": "Dyspnoea",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Dispnea (sesak napas)"
+       }
+      ]
+     },
+     {
+      "code": "R07.4",
+      "display": "Chest pain, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Nyeri dada, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "R55",
+      "display": "Syncope and collapse",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Sinkop dan kolaps"
+       }
+      ]
+     },
+     {
+      "code": "R60.0",
+      "display": "Localized oedema",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Edema lokal"
+       }
+      ]
+     },
+     {
+      "code": "E11.9",
+      "display": "Non-insulin-dependent diabetes mellitus without complications",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Diabetes melitus tidak tergantung insulin tanpa komplikasi"
+       }
+      ]
+     },
+     {
+      "code": "E78.5",
+      "display": "Hyperlipidaemia, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Hiperlipidemia, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "E66.9",
+      "display": "Obesity, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Obesitas, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "E05.9",
+      "display": "Thyrotoxicosis, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Tirotoksikosis, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "D64.9",
+      "display": "Anaemia, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Anemia, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "N18.9",
+      "display": "Chronic kidney disease, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit ginjal kronik, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "J44.9",
+      "display": "Chronic obstructive pulmonary disease, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit paru obstruktif kronik, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "J45.9",
+      "display": "Asthma, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Asma, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "J06.9",
+      "display": "Acute upper respiratory infection, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Infeksi saluran napas atas akut, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "J18.9",
+      "display": "Pneumonia, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Pneumonia, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "A16.2",
+      "display": "Tuberculosis of lung, without mention of bacteriological or histological confirmation",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Tuberkulosis paru tanpa konfirmasi bakteriologis atau histologis"
+       }
+      ]
+     },
+     {
+      "code": "K21.9",
+      "display": "Gastro-oesophageal reflux disease without oesophagitis",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penyakit refluks gastroesofageal tanpa esofagitis"
+       }
+      ]
+     },
+     {
+      "code": "K30",
+      "display": "Dyspepsia",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Dispepsia"
+       }
+      ]
+     },
+     {
+      "code": "F41.9",
+      "display": "Anxiety disorder, unspecified",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Gangguan cemas, tidak spesifik"
+       }
+      ]
+     },
+     {
+      "code": "G47.3",
+      "display": "Sleep apnoea",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Apnea tidur"
+       }
+      ]
+     },
+     {
+      "code": "Z00.0",
+      "display": "General medical examination",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Pemeriksaan medis umum"
+       }
+      ]
+     },
+     {
+      "code": "Z72.0",
+      "display": "Tobacco use",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Penggunaan tembakau"
+       }
+      ]
+     },
+     {
+      "code": "Z82.4",
+      "display": "Family history of ischaemic heart disease and other diseases of the circulatory system",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Riwayat keluarga penyakit jantung iskemik dan penyakit sistem sirkulasi lainnya"
+       }
+      ]
+     },
+     {
+      "code": "Z95.0",
+      "display": "Presence of cardiac pacemaker",
+      "designation": [
+       {
+        "language": "id",
+        "value": "Terpasang alat pacu jantung"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

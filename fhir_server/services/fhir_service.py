@@ -312,6 +312,7 @@ SUPPORTED_PARAMS = {
     "Encounter": {"subject", "patient", "status", "participant", "id"},
     "Observation": {"subject", "encounter", "code", "date", "id"},
     "Device": {"identifier", "patient", "id"},
+    "ValueSet": {"id"},
 }
 
 

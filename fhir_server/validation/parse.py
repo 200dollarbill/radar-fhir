@@ -12,13 +12,14 @@ from fhir.resources.R4B.observation import Observation
 from fhir.resources.R4B.organization import Organization
 from fhir.resources.R4B.patient import Patient
 from fhir.resources.R4B.practitioner import Practitioner
+from fhir.resources.R4B.valueset import ValueSet
 
 from .issues import Issue, R_DATETIME
 
 SUPPORTED_TYPES = {
     "Patient": Patient, "Practitioner": Practitioner, "Organization": Organization,
     "Location": Location, "Device": Device, "Encounter": Encounter,
-    "Observation": Observation,
+    "Observation": Observation, "ValueSet": ValueSet,
 }
 
 _DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")

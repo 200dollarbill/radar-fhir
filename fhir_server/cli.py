@@ -305,6 +305,16 @@ def cmd_migrate_assignments(args):
     print(f"added {len(added)}")
 
 
+def cmd_reload_icd10(args):
+    from . import db as db_mod
+    from . import terminology
+    conn = db_mod.connect(args.db)
+    db_mod.init(conn)
+    terminology.load_icd10(conn, overwrite=True)
+    print(f"ValueSet/{terminology.VALUESET_ID}:"
+          f" {len(terminology.icd10_concepts(conn))} kode dimuat")
+
+
 def cmd_serve(args):
     import uvicorn
 
@@ -354,6 +364,10 @@ def main(argv=None):
                    help="assign doctors to the patients whose visits they"
                         " took part in (run once)").set_defaults(
         fn=cmd_migrate_assignments)
+    sub.add_parser("reload-icd10",
+                   help="reload ValueSet/prata-icd10 from"
+                        " fhir_server/data/icd10-prata.json").set_defaults(
+        fn=cmd_reload_icd10)
     serve = sub.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(fn=cmd_serve)

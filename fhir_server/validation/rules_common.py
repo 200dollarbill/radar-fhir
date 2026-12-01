@@ -56,6 +56,7 @@ ALLOWED_SYSTEMS = {
     "http://terminology.hl7.org/CodeSystem/referencerange-meaning",
     "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
     "http://sys-ids.kemkes.go.id/kfa",
+    "http://hl7.org/fhir/sid/icd-10",
 }
 
 _DATE_ONLY = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")

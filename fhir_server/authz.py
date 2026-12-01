@@ -87,6 +87,11 @@ def doctor_reads_observation(conn, principal, resource) -> bool:
 def check(principal, action, resource_type, resource=None, *, conn=None):
     if principal.kind == "admin":
         return None
+    if resource_type == "ValueSet":
+        # D9: the shared code list; every login reads it, only admins write
+        if action == "read" and principal.kind in ("doctor", "patient"):
+            return None
+        raise AuthzError("Only admins change ValueSets")
     if principal.kind == "doctor":
         if action == "delete":
             raise AuthzError("Doctors cannot delete resources")
@@ -148,6 +153,8 @@ def check(principal, action, resource_type, resource=None, *, conn=None):
 def filter_search(principal, resource_type, params, conn) -> dict:
     params = dict(params)
     if principal.kind == "admin":
+        return params
+    if resource_type == "ValueSet" and principal.kind in ("doctor", "patient"):
         return params
     if principal.kind == "patient":
         own_id = _own_id(principal)
