@@ -38,6 +38,24 @@ def _name(doc):
     return names[0].get("text") if names else None
 
 
+def synthetic_address(city="Jakarta Pusat"):
+    """The address SATUSEHAT validation needs on a Patient, for records made
+    from a form that does not ask for one (test data only)."""
+    return {
+        "use": "home", "line": ["Sesi capture"], "city": city,
+        "postalCode": "10110", "country": "ID",
+        "extension": [{
+            "url": "https://fhir.kemkes.go.id/r4/StructureDefinition/"
+                   "administrativeCode",
+            "extension": [
+                {"url": "province", "valueCode": "31"},
+                {"url": "city", "valueCode": "3171"},
+                {"url": "district", "valueCode": "317101"},
+                {"url": "village", "valueCode": "317101001"},
+                {"url": "rt", "valueCode": "001"},
+                {"url": "rw", "valueCode": "001"}]}]}
+
+
 def check_label(label):
     if not isinstance(label, str) or not LABEL.fullmatch(label):
         raise _err(400, "label must be 1 to 32 letters, digits or hyphens")
@@ -57,20 +75,7 @@ def make_test_patient(svc: FhirService, label):
                 "name": [{"use": "official", "text": f"Sesi {label}"}],
                 "gender": "male", "birthDate": "1990-01-01",
                 "multipleBirthBoolean": False,
-                "address": [{
-                    "use": "home", "line": ["Sesi capture"],
-                    "city": "Jakarta Pusat", "postalCode": "10110",
-                    "country": "ID",
-                    "extension": [{
-                        "url": "https://fhir.kemkes.go.id/r4/StructureDefinition/"
-                               "administrativeCode",
-                        "extension": [
-                            {"url": "province", "valueCode": "31"},
-                            {"url": "city", "valueCode": "3171"},
-                            {"url": "district", "valueCode": "317101"},
-                            {"url": "village", "valueCode": "317101001"},
-                            {"url": "rt", "valueCode": "001"},
-                            {"url": "rw", "valueCode": "001"}]}]}]})
+                "address": [synthetic_address()]})
             return patient
         except FhirError as exc:
             if exc.status != 409:

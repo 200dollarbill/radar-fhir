@@ -14,6 +14,7 @@ from ..authz import AuthzError
 from ..repositories import accounts, audit
 from ..repositories import resources as res
 from ..services.fhir_service import FhirError
+from ..services.admin import AdminService
 from ..services.sessions import make_test_practitioner, set_assignment
 from ..validation.issues import Issue
 from ..validation.outcome import to_outcome
@@ -205,5 +206,72 @@ async def assignment(request: Request):
              body["patient"], {"practitioner": body["practitioner"]})
         return _ok({"patient": body["patient"],
                     "practitioner": body["practitioner"], "assigned": assigned})
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
+# --- patients and doctors (admin dashboard spec A1 to A5) ---
+
+def _admin_svc(request):
+    return AdminService(request.app.state.conn, request.app.state.settings)
+
+
+def _resource(doc, status=200):
+    return JSONResponse(status_code=status, content=doc,
+                        media_type="application/fhir+json",
+                        headers={"ETag": f'W/"{doc["meta"]["versionId"]}"'})
+
+
+RTYPE = {"patients": ("Patient", "patient"), "doctors": ("Practitioner", "doctor")}
+
+
+@router.post("/{kind}")
+async def create_person(kind: str, request: Request):
+    if kind not in RTYPE:
+        return _err(_bad("Not found", 404, "not-found"))
+    rtype, word = RTYPE[kind]
+    try:
+        principal = _admin(request)
+        form = await _json_object(request)
+        svc = _admin_svc(request)
+        doc = (svc.create_patient if kind == "patients" else
+               svc.create_doctor)(principal, form)
+        _log(request, principal, f"{word}_create", f"{rtype}/{doc['id']}")
+        return _resource(doc, 201)
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
+@router.put("/{kind}/{rid}")
+async def update_person(kind: str, rid: str, request: Request):
+    if kind not in RTYPE:
+        return _err(_bad("Not found", 404, "not-found"))
+    rtype, word = RTYPE[kind]
+    try:
+        principal = _admin(request)
+        form = await _json_object(request)
+        svc = _admin_svc(request)
+        doc = (svc.update_patient if kind == "patients" else
+               svc.update_doctor)(principal, rid, form, form.get("version"))
+        _log(request, principal, f"{word}_update", f"{rtype}/{rid}")
+        return _resource(doc)
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
+@router.post("/{kind}/{rid}/active")
+async def set_person_active(kind: str, rid: str, request: Request):
+    if kind not in RTYPE:
+        return _err(_bad("Not found", 404, "not-found"))
+    rtype, word = RTYPE[kind]
+    try:
+        principal = _admin(request)
+        active = (await _json_object(request)).get("active")
+        svc = _admin_svc(request)
+        doc = (svc.set_patient_active if kind == "patients" else
+               svc.set_doctor_active)(principal, rid, active)
+        _log(request, principal,
+             f"{word}_enable" if active else f"{word}_disable", f"{rtype}/{rid}")
+        return _resource(doc)
     except (FhirError, AuthzError) as exc:
         return _err(exc)
