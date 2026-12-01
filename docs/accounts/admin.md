@@ -15,11 +15,12 @@ It asks for the password twice and prints `created admin supervisor1`.
 
 ## Log in
 
-- On this laptop: <http://127.0.0.1:8000/capture/sessions.html> (needs `make server`).
+- On this laptop: <http://127.0.0.1:8000/capture/login.html> (needs `make server`).
 - From anywhere: <https://prata.haifa.workers.dev> (needs `make server` and
-  `make tunnel` running on the laptop).
+  `make tunnel` running on the laptop); the address opens the login page.
 
-Log in on the **Sessions** page. The login lasts one hour and is shared by all tabs.
+After login an admin lands on **Ringkasan** (`/capture/admin/`, a placeholder until the
+dashboard of project 2). The login lasts one hour and is shared by all tabs.
 
 ## What this account can do today
 
@@ -33,14 +34,20 @@ Log in on the **Sessions** page. The login lasts one hour and is shared by all t
   their first patient (see [doctor.md](doctor.md)).
 - **End any session**, and see every session, board and patient.
 - **Read and write every record** through the FHIR API (`/fhir-r4/v1/...`).
-- **Manage accounts** with the laptop commands in [README.md](README.md). This works only
-  on the laptop, never through the website.
+- **Manage doctor and patient accounts** through the admin API, also from the hosted site
+  (create, list, disable, enable, reset password), or with the laptop commands in
+  [README.md](README.md). Admin accounts: laptop commands only.
+- **Assign patients to doctors:** `POST /fhir-r4/v1/admin/assignments` with
+  `{"patient": "Patient/<id>", "practitioner": "Practitioner/<id>", "assigned": true}`
+  (`false` removes it). An assigned doctor reads the patient's whole history.
+- **Read the audit log:** `GET /fhir-r4/v1/admin/audit?limit=50`.
 
 ## Not built yet
 
-> **Placeholder (not implemented yet):** account management in the website. Today
-> accounts are created only with `add-account` on the laptop, by design (the hosted
-> Worker blocks the account API). Fill this in if a page for it is ever designed.
+> **Placeholder (not implemented yet):** the admin dashboard pages (patients, doctors,
+> accounts, boards, sessions, audit log) of project 2
+> (`docs/design/specs/2026-12-01-admin-dashboard-design.md`). Until then, use the API or
+> the laptop commands above.
 
 > **Placeholder (not implemented yet):** loading RME (medical record) and 12-lead ECG
 > data for a patient. Describe here how an admin brings that data in once the doctor's
