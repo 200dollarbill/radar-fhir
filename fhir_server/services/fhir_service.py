@@ -235,12 +235,18 @@ class FhirService:
             raise _as_fhir_error(exc) from exc
         return doc
 
-    def update(self, principal, resource_type, id_, payload):
+    def update(self, principal, resource_type, id_, payload, *, if_match=None):
         existing = res.get(self.conn, resource_type, id_)
         if existing is None:
             raise FhirError([Issue(code="not-found",
                                    details_text=f"{resource_type}/{id_} not found")],
                             404)
+        if if_match is not None and if_match != res.get_version(
+                self.conn, resource_type, id_):
+            # D14: the page saved over a version it never saw
+            raise FhirError([Issue(code="conflict",
+                                   details_text="Data sudah berubah, muat ulang"
+                                                " lalu ulangi")], 409)
         try:
             # (final review issue 3) participation is a fact the server holds,
             # not a claim in the payload: authorize against the stored row
@@ -256,6 +262,19 @@ class FhirService:
             doc = _ensure_participant(doc, principal)
         version = res.put(self.conn, resource_type, id_, doc)
         return id_, res.get(self.conn, resource_type, id_), version
+
+    def history(self, principal, resource_type, id_):
+        """D13: all versions, under the read rules of the current one."""
+        self.read(principal, resource_type, id_)
+        rows = res.history(self.conn, resource_type, id_)
+        return {"resourceType": "Bundle", "type": "history", "total": len(rows),
+                "entry": [{"fullUrl": f"{resource_type}/{id_}/_history/"
+                                      f"{h['version']}",
+                           "resource": h["resource"],
+                           "response": {"status": "200",
+                                        "etag": f'W/"{h["version"]}"',
+                                        "lastModified": h["recorded"]}}
+                          for h in rows]}
 
     def delete(self, principal, resource_type, id_):
         try:

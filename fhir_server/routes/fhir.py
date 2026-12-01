@@ -1,3 +1,5 @@
+import re
+
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
@@ -155,6 +157,33 @@ async def read(type_: str, rid: str, request: Request):
         return _error(exc)
 
 
+@router.get("/{type_}/{rid}/_history")
+async def history(type_: str, rid: str, request: Request):
+    try:
+        _check_media(request)
+        _check_type(type_)
+        svc, principal = get_service(request), get_principal(request)
+        return _json(svc.history(principal, type_, rid))
+    except (FhirError, AuthzError) as exc:
+        return _error(exc)
+
+
+_IF_MATCH = re.compile(r'^(?:W/)?"?(\d+)"?$')
+
+
+def _if_match(request: Request):
+    """D14: W/"n", "n" or n; absent means no check."""
+    raw = request.headers.get("If-Match")
+    if raw is None:
+        return None
+    m = _IF_MATCH.match(raw.strip())
+    if not m:
+        raise FhirError([Issue(code="value",
+                               details_text='If-Match must be W/"<version>"',
+                               expression="If-Match")], 400)
+    return int(m.group(1))
+
+
 @router.put("/{type_}/{rid}")
 async def update(type_: str, rid: str, request: Request):
     try:
@@ -162,8 +191,10 @@ async def update(type_: str, rid: str, request: Request):
         _check_type(type_)
         svc, principal = get_service(request), get_principal(request)
         payload = await _payload(request)
+        if_match = _if_match(request)
         _check_nik(type_, payload, res.get(svc.conn, type_, rid))
-        _, doc, version = svc.update(principal, type_, rid, payload)
+        _, doc, version = svc.update(principal, type_, rid, payload,
+                                     if_match=if_match)
         _audit(request, principal, "update", f"{type_}/{rid}")
         return _json(doc, headers={"ETag": f'W/"{version}"'})
     except (FhirError, AuthzError) as exc:
