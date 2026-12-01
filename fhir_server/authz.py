@@ -32,9 +32,39 @@ def participates_in_patient(conn, practitioner_ref, patient_id) -> bool:
     return False
 
 
+def assigned(conn, practitioner_ref, patient_id) -> bool:
+    """Spec D5: the patient lists this doctor in Patient.generalPractitioner."""
+    if not practitioner_ref or not patient_id:
+        return False
+    doc = res.get(conn, "Patient", patient_id)
+    return any((gp or {}).get("reference") == practitioner_ref
+               for gp in (doc or {}).get("generalPractitioner") or [])
+
+
+def doctor_sees_patient(conn, practitioner_ref, patient_id) -> bool:
+    """Assigned, or took part in one of the patient's Encounters."""
+    return assigned(conn, practitioner_ref, patient_id) or \
+        participates_in_patient(conn, practitioner_ref, patient_id)
+
+
+def _subject_id(resource):
+    ref = ((resource or {}).get("subject") or {}).get("reference") or ""
+    return ref.split("/", 1)[1] if ref.startswith("Patient/") else None
+
+
 def _doctor_reads_patient(conn, principal, resource) -> bool:
     pid = resource.get("id")
-    return bool(pid) and participates_in_patient(conn, principal.ref, pid)
+    return bool(pid) and doctor_sees_patient(conn, principal.ref, pid)
+
+
+def doctor_reads_clinical(conn, principal, resource_type, resource) -> bool:
+    """Spec D6: an assigned doctor reads the patient's whole history; any
+    other doctor only Encounters they took part in and their Observations."""
+    if assigned(conn, principal.ref, _subject_id(resource)):
+        return True
+    if resource_type == "Encounter":
+        return doctor_reads_encounter(resource or {}, principal)
+    return doctor_reads_observation(conn, principal, resource)
 
 
 def doctor_reads_encounter(resource, principal) -> bool:
@@ -73,11 +103,12 @@ def check(principal, action, resource_type, resource=None, *, conn=None):
             if not _doctor_reads_patient(conn, principal, resource):
                 raise AuthzError("Doctor is not a participant for this patient")
         elif resource_type == "Encounter":
-            if not doctor_reads_encounter(resource or {}, principal):
+            if not doctor_reads_clinical(conn, principal, "Encounter", resource):
                 raise AuthzError(
                     "Doctor is not a participant of this Encounter")
         elif resource_type == "Observation":
-            if not doctor_reads_observation(conn, principal, resource):
+            if not doctor_reads_clinical(conn, principal, "Observation",
+                                         resource):
                 raise AuthzError(
                     "Doctor has no participated encounter for this Observation")
         return None
@@ -149,11 +180,12 @@ def filter_search(principal, resource_type, params, conn) -> dict:
             subject = params.get("subject") or params.get("patient")
             if subject:
                 pid = subject.split("/", 1)[1] if "/" in subject else subject
-                if not participates_in_patient(conn, principal.ref, pid):
+                if not doctor_sees_patient(conn, principal.ref, pid):
                     raise AuthzError(
                         "Doctor has no participated encounter for this patient")
-            # rows are still post-filtered by participation: one patient can
-            # have encounters this doctor is not on (final review issue 4)
+            # rows are still post-filtered (doctor_reads_clinical): an
+            # unassigned doctor sees only encounters they are on (final review
+            # issue 4); an assigned doctor sees the patient's whole history
             params["_scope_participant"] = principal.ref
             return params
         if resource_type in ("Organization", "Location", "Practitioner", "Device"):
