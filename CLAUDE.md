@@ -23,7 +23,7 @@ for the doctor. The integrated display is the decision support; the doctor decid
 **Next session: start with `docs/handover/2026-12-01-handover.md`.** Build the website as
 a role-based app: plan `docs/design/plans/2026-12-01-roles-and-app-shell.md` first, then
 `2026-12-01-admin-dashboard.md`, then the test campaign `2026-12-01-system-test-campaign.md`
-(report in `docs/eval/`). Roadmap and specs: `docs/design/specs/2026-12-01-*.md`. The hosting work is on PR #1, not merged yet. Literature deepening (`docs/design/specs/2026-11-03-literature-deepening-design.md`;
+(report in `docs/eval/`). Roadmap and specs: `docs/design/specs/2026-12-01-*.md`. The hosting work (PR #1) is merged into `master`. Literature deepening (`docs/design/specs/2026-11-03-literature-deepening-design.md`;
 results in `docs/papers/search/`) has produced L1 to L8. The website architecture is now designed
 (roadmap above); the doctor workspace and patient portal get their own brainstorm when
 their turn comes.
@@ -83,8 +83,9 @@ do not reopen it.
   `Patient.generalPractitioner` (assigned doctor reads whole history), login lockout for
   hosted logins, password rule, audit log, account API for admins from the web (admin
   accounts CLI only). Local browser walk passed:
-  `docs/design/reports/2026-12-01-roles-browser-walk.md`. Not yet done: the
-  `migrate-assignments` run on the real database and the hosted walk (both need the owner).
+  `docs/design/reports/2026-12-01-roles-browser-walk.md`. The owner ran
+  `migrate-assignments` on the real database and deployed on 2026-12-01 (3 pairs, all
+  the seeded doctor). Not yet done: the hosted browser walk.
 - The old roadmap's device profile is no longer the headline goal. Add a profile only
   if the website design needs one.
 
