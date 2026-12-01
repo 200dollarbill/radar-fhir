@@ -41,7 +41,12 @@ def test_nine_step_scenario(scenario):
                json={"patient": f"Patient/{s['patient_id']}"})
     assert r.status_code == 200, r.text
     device_token = r.json()["token"]
-    # 4. doctor opens the visit
+    # 4. doctor opens the visit (assigned first: doctor workspace D15)
+    r = c.post("/fhir-r4/v1/admin/assignments", headers=admin,
+               json={"patient": f"Patient/{s['patient_id']}",
+                     "practitioner": f"Practitioner/{s['practitioner_id']}",
+                     "assigned": True})
+    assert r.status_code == 200, r.text
     doc = login(c, "doctor", s["doctor_password"])
     r = c.post("/fhir-r4/v1/Encounter", headers=doc, json={
         "resourceType": "Encounter",

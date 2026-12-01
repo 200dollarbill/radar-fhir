@@ -11,9 +11,65 @@ class AuthzError(Exception):
         self.status = 403
 
 
+# Doctor workspace D16: the doctor's entries and their author element.
+ENTRY_TYPES = {"Condition", "MedicationRequest", "CarePlan", "ClinicalImpression"}
+AUTHOR_FIELD = {"Condition": "recorder", "MedicationRequest": "requester",
+                "CarePlan": "author", "ClinicalImpression": "assessor",
+                "Observation": "performer"}
+CLINICAL_TYPES = {"Encounter", "Observation"} | ENTRY_TYPES
+_RAW = ("urn:prata:radar-signal", "raw-capture")
+_VER = "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+NOT_ASSIGNED = "Anda tidak ditugaskan untuk pasien ini"
+
 _DOCTOR_READABLE = {"Organization", "Location", "Practitioner", "Patient",
-                    "Device", "Encounter", "Observation"}
-_PATIENT_READABLE = {"Patient", "Encounter", "Observation"}
+                    "Device"} | CLINICAL_TYPES
+# D18: patients read their plan (advice, prescription), never a diagnosis or
+# the clinical note
+_PATIENT_READABLE = {"Patient", "Encounter", "Observation", "MedicationRequest",
+                     "CarePlan"}
+_PATIENT_SEARCHABLE = ("Encounter", "Observation", "MedicationRequest", "CarePlan")
+
+
+def is_doctor_entry(resource_type, doc) -> bool:
+    """A resource a doctor writes on a visit (not a board's raw chunk)."""
+    if resource_type in ENTRY_TYPES:
+        return True
+    if resource_type == "Observation":
+        c0 = (((doc or {}).get("code") or {}).get("coding") or [{}])[0]
+        return (c0.get("system"), c0.get("code")) != _RAW
+    return False
+
+
+def is_entered_in_error(resource_type, doc) -> bool:
+    doc = doc or {}
+    if resource_type == "Condition":
+        return any(c.get("system") == _VER and c.get("code") == "entered-in-error"
+                   for c in (doc.get("verificationStatus") or {}).get("coding") or [])
+    return doc.get("status") == "entered-in-error"
+
+
+def author_ref(resource_type, doc):
+    value = (doc or {}).get(AUTHOR_FIELD[resource_type])
+    if isinstance(value, list):
+        value = value[0] if value else None
+    return (value or {}).get("reference") if isinstance(value, dict) else None
+
+
+def practitioner_active(conn, ref) -> bool:
+    if not ref or not ref.startswith("Practitioner/"):
+        return False
+    doc = res.get(conn, "Practitioner", ref.split("/", 1)[1])
+    if not doc or doc.get("active") is False:
+        return False
+    return conn.execute("SELECT 1 FROM accounts WHERE subject_ref=? AND active=0",
+                        (ref,)).fetchone() is None
+
+
+def encounter_of(conn, resource):
+    ref = ((resource or {}).get("encounter") or {}).get("reference", "")
+    if not ref.startswith("Encounter/"):
+        return None
+    return res.get(conn, "Encounter", ref.split("/", 1)[1])
 
 
 def _own_id(principal: Principal) -> str | None:
@@ -58,13 +114,28 @@ def _doctor_reads_patient(conn, principal, resource) -> bool:
 
 
 def doctor_reads_clinical(conn, principal, resource_type, resource) -> bool:
-    """Spec D6: an assigned doctor reads the patient's whole history; any
-    other doctor only Encounters they took part in and their Observations."""
+    """Spec D6 / workspace D17: an assigned doctor reads the patient's whole
+    history; any other doctor only Encounters they took part in and every
+    resource recorded on one of them."""
     if assigned(conn, principal.ref, _subject_id(resource)):
         return True
     if resource_type == "Encounter":
         return doctor_reads_encounter(resource or {}, principal)
     return doctor_reads_observation(conn, principal, resource)
+
+
+def _check_doctor_entry(conn, principal, resource_type, resource):
+    """D16: only the visit's doctor, still assigned and active, as author."""
+    if not assigned(conn, principal.ref, _subject_id(resource)) or \
+            not practitioner_active(conn, principal.ref):
+        raise AuthzError(NOT_ASSIGNED)
+    enc = encounter_of(conn, resource)
+    if enc is None or not doctor_reads_encounter(enc, principal):
+        raise AuthzError("Hanya dokter kunjungan ini yang boleh menulis di"
+                         " kunjungan ini")
+    if author_ref(resource_type, resource) != principal.ref:
+        raise AuthzError(f"{resource_type}.{AUTHOR_FIELD[resource_type]} harus"
+                         " dokter yang masuk")
 
 
 def doctor_reads_encounter(resource, principal) -> bool:
@@ -97,9 +168,16 @@ def check(principal, action, resource_type, resource=None, *, conn=None):
             raise AuthzError("Doctors cannot delete resources")
         if action in ("create", "update"):
             if resource_type == "Encounter":
-                if action == "update" and not doctor_reads_encounter(
-                        resource or {}, principal):
+                if action == "create":
+                    # D15: the care link is closed
+                    if not assigned(conn, principal.ref, _subject_id(resource)) \
+                            or not practitioner_active(conn, principal.ref):
+                        raise AuthzError(NOT_ASSIGNED)
+                elif not doctor_reads_encounter(resource or {}, principal):
                     raise AuthzError("Doctor is not a participant of this Encounter")
+                return None
+            if is_doctor_entry(resource_type, resource):
+                _check_doctor_entry(conn, principal, resource_type, resource)
                 return None
             raise AuthzError(f"Doctors cannot {action} {resource_type}")
         if resource_type not in _DOCTOR_READABLE:
@@ -107,15 +185,9 @@ def check(principal, action, resource_type, resource=None, *, conn=None):
         if resource_type == "Patient":
             if not _doctor_reads_patient(conn, principal, resource):
                 raise AuthzError("Doctor is not a participant for this patient")
-        elif resource_type == "Encounter":
-            if not doctor_reads_clinical(conn, principal, "Encounter", resource):
-                raise AuthzError(
-                    "Doctor is not a participant of this Encounter")
-        elif resource_type == "Observation":
-            if not doctor_reads_clinical(conn, principal, "Observation",
-                                         resource):
-                raise AuthzError(
-                    "Doctor has no participated encounter for this Observation")
+        elif not doctor_reads_clinical(conn, principal, resource_type, resource):
+            raise AuthzError(
+                f"Doctor has no participated encounter for this {resource_type}")
         return None
     if principal.kind == "patient":
         if action != "read":
@@ -130,6 +202,8 @@ def check(principal, action, resource_type, resource=None, *, conn=None):
             subj = (resource.get("subject") or {}).get("reference") or ""
             if not subj.endswith(f"/{own}"):
                 raise AuthzError("Patients may read only their own records")
+            if is_entered_in_error(resource_type, resource):
+                raise AuthzError("Entri ini sudah ditandai salah input")
         return None
     if principal.kind == "device":
         if action == "create" and resource_type == "Observation":
@@ -169,7 +243,7 @@ def filter_search(principal, resource_type, params, conn) -> dict:
                 raise AuthzError("Patients may search only their own record")
             params["id"] = own_id
             return params
-        if resource_type not in ("Encounter", "Observation"):
+        if resource_type not in _PATIENT_SEARCHABLE:
             raise AuthzError(f"Patients cannot search {resource_type}")
         subject = params.get("subject") or params.get("patient")
         if subject is None:
@@ -186,7 +260,7 @@ def filter_search(principal, resource_type, params, conn) -> dict:
             # not their reach: ask with active=false, or read directly
             params.setdefault("active", "true")
             return params
-        if resource_type in ("Encounter", "Observation"):
+        if resource_type in CLINICAL_TYPES:
             subject = params.get("subject") or params.get("patient")
             if subject:
                 pid = subject.split("/", 1)[1] if "/" in subject else subject

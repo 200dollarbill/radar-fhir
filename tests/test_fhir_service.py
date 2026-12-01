@@ -202,7 +202,13 @@ def _encounter_doc(value="K-LINK"):
 
 def test_doctor_cannot_hijack_encounter_participation(svc):
     # a doctor opening a visit is the spec's sanctioned care-link (D9/D10),
-    # but a DIFFERENT doctor must not inject themselves via update
+    # but a DIFFERENT doctor must not inject themselves via update. Since the
+    # doctor workspace (D15) the opener must be assigned and active.
+    resources.put(svc.conn, "Practitioner", "N11111111",
+                  {"resourceType": "Practitioner", "id": "N11111111"})
+    resources.put(svc.conn, "Patient", "P11111111111",
+                  {"resourceType": "Patient", "id": "P11111111111",
+                   "generalPractitioner": [{"reference": DOC1.ref}]})
     eid, doc, _ = svc.create(DOC1, "Encounter", _encounter_doc())
     hijack = dict(doc)
     hijack["participant"] = list(doc.get("participant") or []) + [

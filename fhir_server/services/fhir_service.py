@@ -335,6 +335,10 @@ SUPPORTED_PARAMS = {
     "Observation": {"subject", "encounter", "code", "date", "id"},
     "Device": {"identifier", "patient", "id"},
     "ValueSet": {"id"},
+    "Condition": {"subject", "patient", "encounter", "id"},
+    "MedicationRequest": {"subject", "patient", "encounter", "id"},
+    "CarePlan": {"subject", "patient", "encounter", "id"},
+    "ClinicalImpression": {"subject", "patient", "encounter", "id"},
 }
 
 
@@ -399,8 +403,12 @@ def _search_impl(self, principal, resource_type, params):
                           for k, v in effective.items())]
     except _BadParam as exc:
         raise bad_param(str(exc), resource_type) from exc
+    if principal.kind == "patient":
+        # D18: a salah input entry leaves the patient's view
+        matched = [d for d in matched
+                   if not authz.is_entered_in_error(resource_type, d)]
     if principal.kind == "doctor":
-        if resource_type in ("Encounter", "Observation"):
+        if resource_type in authz.CLINICAL_TYPES:
             matched = [d for d in matched
                        if authz.doctor_reads_clinical(self.conn, principal,
                                                       resource_type, d)]
