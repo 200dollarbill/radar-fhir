@@ -141,7 +141,11 @@ on purpose). Reloading the page does not help. Run `set-password` (setup note ab
 
 **Once, after updating to the 2026-12-01 code:** stop the server, back up the database,
 and assign doctors to the patients of their past visits, so no doctor starts with an empty
-*Pasien saya*. It is safe to run again (it then prints `added 0`).
+*Pasien saya*. It prints one `assigned Patient/... Practitioner/...` line per pair, then
+`added N`; check the pairs, because each doctor listed now reads that patient's whole
+history (any doctor may open a visit for any patient, so a visit is not proof of care).
+Remove a wrong pair with `POST /fhir-r4/v1/admin/assignments` and `"assigned": false`.
+It is safe to run again (it then prints `added 0`).
 
 ```bash
 cp data/fhir_server.db data/fhir_server.db.bak-2026-12-01
