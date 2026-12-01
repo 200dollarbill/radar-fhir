@@ -65,7 +65,9 @@ class AdminService:
                 raise _bad("Tanggal lahir tidak valid.", "birth_date") from None
         return name.strip(), nik  # never stripped: spaces must be refused
 
-    def _doctors(self, refs):
+    def _doctors(self, refs, already=()):
+        """Practitioner refs from the form. An inactive doctor may stay assigned
+        (the edit form sends them back) but may not be newly added."""
         if refs is None:
             return None
         if not isinstance(refs, list):
@@ -78,7 +80,7 @@ class AdminService:
             if not doc:
                 raise _bad(f"Dokter {ref} tidak ditemukan.", "doctors", 404,
                            "not-found")
-            if doc.get("active") is False:
+            if doc.get("active") is False and ref not in already:
                 raise _bad(f"Dokter {ref} tidak aktif.", "doctors", 409,
                            "business-rule")
             if ref not in out:
@@ -131,7 +133,8 @@ class AdminService:
         self._admin(principal)
         existing = self._existing("Patient", pid, version)
         name, nik = self._common(form, need_birth=True)
-        doctors = self._doctors(form.get("doctors"))
+        doctors = self._doctors(form.get("doctors"), already={
+            (g or {}).get("reference") for g in existing.get("generalPractitioner") or []})
         doc = dict(existing)
         doc["name"] = [{"use": "official", "text": name}]
         doc["gender"], doc["birthDate"] = form["gender"], form["birth_date"]

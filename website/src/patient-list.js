@@ -14,6 +14,7 @@ export function rows(bundle) {
     id: p.id,
     name: nameOf(p),
     nik: (p.identifier ?? []).find((i) => i.system === NIK)?.value ?? "",
+    active: p.active !== false,
   }));
 }
 
@@ -22,7 +23,7 @@ export function render(tbody, list) {
   tbody.replaceChildren();
   for (const r of list) {
     const tr = doc.createElement("tr");
-    for (const text of [r.name, r.nik || "—"]) {
+    for (const text of [r.active === false ? `${r.name} (nonaktif)` : r.name, r.nik || "—"]) {
       const td = doc.createElement("td");
       td.textContent = text;
       tr.append(td);

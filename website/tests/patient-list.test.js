@@ -17,8 +17,8 @@ test("rows from a Bundle with two patients", () => {
     { resource: { resourceType: "Patient", id: "P2", name: [{ family: "Putri", given: ["Ana"] }] } },
   ] };
   assert.deepEqual(rows(bundle), [
-    { id: "P1", name: "Budi Santoso", nik: "3175061001900001" },
-    { id: "P2", name: "Ana Putri", nik: "" },
+    { id: "P1", name: "Budi Santoso", nik: "3175061001900001", active: true },
+    { id: "P2", name: "Ana Putri", nik: "", active: true },
   ]);
   assert.deepEqual(rows({ resourceType: "Bundle", total: 0 }), []);
   assert.deepEqual(rows(null), []);
@@ -63,4 +63,19 @@ test("test_no_innerhtml_in_new_modules", () => {
     const src = readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
     assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, f);
   }
+});
+
+test("inactive patients are marked, for the doctor's Tampilkan nonaktif view", () => {
+  const bundle = { entry: [{ resource: { id: "P9", active: false, name: [{ text: "Lama" }] } }] };
+  assert.deepEqual(rows(bundle), [{ id: "P9", name: "Lama", nik: "", active: false }]);
+  const doc = fakeDocument();
+  const tbody = doc.createElement("tbody");
+  render(tbody, rows(bundle));
+  assert.deepEqual(tbody.children[0].children.map((td) => td.textContent), ["Lama (nonaktif)", "—"]);
+});
+
+test("the doctor home has the Tampilkan nonaktif toggle", () => {
+  const html = readFileSync(new URL("../dokter/index.html", import.meta.url), "utf8");
+  assert.match(html, /id="show-inactive" type="checkbox"/);
+  assert.match(readFileSync(new URL("../dokter/index.js", import.meta.url), "utf8"), /\["true", "false"\]/);
 });

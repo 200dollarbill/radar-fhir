@@ -5,22 +5,33 @@ created over HTTP, or one whose NIK is changed, needs a 16-digit NIK starting
 9900. Seeded records keep their NIKs and stay editable. The laptop CLI does not
 pass through here."""
 
+import re
+
 NIK_SYSTEM = "https://fhir.kemkes.go.id/id/nik"
+DIGITS = re.compile(r"[0-9]+")  # ASCII only: str.isdigit() accepts fullwidth
 PREFIX = "9900"
 
 
 def value(resource):
-    for ident in (resource or {}).get("identifier") or []:
-        if ident.get("system") == NIK_SYSTEM:
-            return ident.get("value") or ""
+    """The NIK as sent (any type), "" if the NIK entry has no value, None if
+    absent. Malformed identifiers count as absent; validation reports them."""
+    idents = (resource or {}).get("identifier") if isinstance(resource, dict) else None
+    if not isinstance(idents, list):
+        return None
+    for ident in idents:
+        if isinstance(ident, dict) and ident.get("system") == NIK_SYSTEM:
+            v = ident.get("value")
+            return "" if v is None else v
     return None
 
 
 def rule(nik) -> str | None:
     """The Indonesian reason a NIK is refused, or None."""
-    if not nik:
+    if nik is None or nik == "":
         return "NIK wajib diisi: 16 angka diawali 9900."
-    if not nik.isdigit():
+    if not isinstance(nik, str):
+        return "NIK harus ditulis sebagai teks berisi 16 angka."
+    if not DIGITS.fullmatch(nik):
         return ("NIK hanya boleh berisi angka: 16 angka tanpa spasi atau tanda"
                 " baca.")
     if len(nik) != 16:
