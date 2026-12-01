@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk · PRATA</title>
+<link rel="stylesheet" href="/capture/site.css">
+</head>
+<body>
+<nav class="top" id="topnav" aria-label="Situs">
+  <span class="brand">PRATA</span>
+</nav>
+<main>
+<p id="load-error" class="notice warn" role="alert" hidden></p>
+<h1>Masuk</h1>
+<section class="panel" aria-labelledby="h-login">
+  <h2 id="h-login">Masuk ke PRATA</h2>
+  <p class="muted">Untuk admin, dokter dan pasien. Setelah masuk Anda dibawa ke halaman sesuai peran Anda.</p>
+  <form id="login-form" class="stack">
+    <label>Nama pengguna <input id="username" autocomplete="username" required></label>
+    <label>Kata sandi <input id="password" type="password" autocomplete="current-password" required></label>
+    <div><button class="primary" type="submit">Masuk</button></div>
+  </form>
+  <p id="login-error" class="error" role="alert"></p>
+</section>
+</main>
+<script src="/capture/guard.js"></script>
+<script type="module" src="login.js"></script>
+</body>
+</html>

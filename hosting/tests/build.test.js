@@ -32,7 +32,7 @@ test("_headers and _redirects are written", async () => {
   const out = await built();
   assert.equal(readFileSync(join(out, "_headers"), "utf8"), HEADERS);
   assert.equal(readFileSync(join(out, "_redirects"), "utf8"), REDIRECTS);
-  assert.equal(REDIRECTS, "/ /capture/sessions.html 302\n");
+  assert.equal(REDIRECTS, "/ /capture/login.html 302\n");
   assert.match(HEADERS, /^\/\*\n  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'\n/);
   assert.match(HEADERS, /\n  Permissions-Policy: serial=\(self\)\n/);
 });

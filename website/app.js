@@ -18,6 +18,11 @@ import { processWindow, DEFAULT_METHOD } from "./src/dsp/pipeline.js";
 import { METHODS } from "./src/dsp/demod.js";
 import { describeInfo } from "./src/dsp/describe.js";
 import { recordingSummary } from "./src/recstate.js";
+import { enforceRole, LOGIN } from "./src/roles.js";
+
+// Role check first (spec Goal 3): no login goes to the login page, another
+// role's login goes to its own home. The server still decides every access.
+enforceRole(location, localStorage);
 
 const $ = (id) => document.getElementById(id);
 const outbox = new Outbox(new IndexedDbStore());
@@ -42,7 +47,7 @@ const auth = () => loadAuth(localStorage);
 function nav() {
   renderNav($("topnav"), {
     path: location.pathname, auth: auth(),
-    onLogout: () => { clearAuth(localStorage); nav(); showBoard(); },
+    onLogout: () => { clearAuth(localStorage); location.replace(LOGIN); },
   });
 }
 window.addEventListener("storage", () => { nav(); showBoard(); }); // login in another tab
