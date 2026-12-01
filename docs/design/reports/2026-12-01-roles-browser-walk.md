@@ -10,7 +10,7 @@ Spec: `docs/design/specs/2026-12-01-roles-and-app-shell-design.md`.
 | 1 | copy of `data/fhir_server.db` (scratch) | `added 3` |
 | 2 | same copy, again | `added 0` (idempotent) |
 | 1b | fresh copy, after the final-review fix that lists pairs | `assigned Patient/P60342657282 Practitioner/N10000000` (*Sesi INSPECT1*), `assigned Patient/P56980644891 Practitioner/N10000000` (*Sesi EVAL-RADAR-1*), `assigned Patient/P10000000001 Practitioner/N10000000` (*Budi Santoso*), `added 3`. *Sesi HELLO001* has no visit with a doctor, so it stays unassigned |
-| 3 | `data/fhir_server.db` (real) | **not run yet**: needs the owner's go-ahead with the server stopped (RUN-GUIDE Step 4 gives the commands, with a backup first) |
+| 3 | `data/fhir_server.db` (real), run by the owner with the server stopped, after a backup (`data/fhir_server.db.bak-2026-12-01`) | checked read-only afterwards: P10000000001, P56980644891 and P60342657282 list `Practitioner/N10000000`; P95320909286 none. Same three pairs as run 1b |
 
 ## 2. Local browser walk
 
@@ -39,9 +39,8 @@ Worker in front.
 
 ## 3. Not done here
 
-- **Hosted walk** (`https://prata.haifa.workers.dev`): needs `make deploy` of the new
-  pages and Worker and the laptop running `make server` and `make tunnel`. Deploying
-  publishes, so it waits for the owner. Then repeat lines 1 to 13 on the hosted address,
+- **Hosted walk** (`https://prata.haifa.workers.dev`): the owner deployed on
+  2026-12-01; the walk itself needs the laptop running `make server` and `make tunnel`. Then repeat lines 1 to 13 on the hosted address,
   with real Worker traffic for 9 to 11.
 - The migration on the real database (section 1, run 3).
 - Capture as a **doctor** (line 13 used the admin; the doctor path differs only in who
