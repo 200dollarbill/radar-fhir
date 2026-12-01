@@ -14,7 +14,7 @@ export const HEADERS = `/*
   X-Content-Type-Options: nosniff
 `;
 
-export const REDIRECTS = "/ /capture/sessions.html 302\n";
+export const REDIRECTS = "/ /capture/login.html 302\n";
 
 // Top-level website entries that are not part of the site.
 const LEFT_OUT = new Set(["tests", "eval", "package.json", "node_modules"]);

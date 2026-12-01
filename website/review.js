@@ -6,11 +6,16 @@ import { describeInfo } from "./src/dsp/describe.js";
 import { drawSeries, drawScatter } from "./src/plot.js";
 import { loadAuth, clearAuth } from "./src/auth.js";
 import { renderNav } from "./src/nav.js";
+import { enforceRole, LOGIN } from "./src/roles.js";
+
+// Role check first (spec Goal 3): no login goes to the login page, another
+// role's login goes to its own home. The server still decides every access.
+enforceRole(location, localStorage);
 
 const $ = (id) => document.getElementById(id);
 function nav() {
   renderNav($("topnav"), { path: location.pathname, auth: loadAuth(localStorage),
-    onLogout: () => { clearAuth(localStorage); nav(); } });
+    onLogout: () => { clearAuth(localStorage); location.replace(LOGIN); } });
 }
 nav();
 window.addEventListener("storage", nav);
