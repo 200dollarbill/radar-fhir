@@ -103,8 +103,19 @@ After login each role lands on its own home: admin `/capture/admin/` (*Ringkasan
 doctor `/capture/dokter/` (*Pasien saya*, the patients assigned to them), patient
 `/capture/pasien/` (*Rekam saya*). Every page first runs `website/src/roles.js`: no
 login sends you to the login page, another role's page sends you to your own home. That
-check is only convenience; the server decides every access. The admin and patient homes
-say *Halaman ini sedang dibangun* until projects 2 and 4.
+check is only convenience; the server decides every access. The admin home leads to the
+dashboard (**Pasien, Dokter, Akun, Papan, Sesi, Log**, `website/admin/`, logic in
+`website/src/admin/`); the patient home says *Halaman ini sedang dibangun* until
+project 4.
+
+**Admin dashboard rules** (`fhir_server/services/admin.py`): nothing is deleted. Disabling
+sets `Patient.active` or `Practitioner.active` to false (and disables the linked login;
+enabling does not re-enable it), retiring a board sets `Device.status` to inactive. A
+doctor or board in an open session cannot be disabled or retired. Records made over the
+web need a synthetic NIK (16 digits starting `9900`); seeded records keep theirs. An edit
+sends the version it started from and is refused if someone saved in between. An admin
+opening a session must name one of the patient's assigned, active doctors. A doctor's
+patient list hides disabled patients, but their history stays readable.
 
 Every later request sends the token. The server also checks that the account is still
 active, so a disabled account is refused on its next request.
@@ -217,8 +228,6 @@ flowchart LR
 - **The doctor's integrated view:** RME, RADAR JVP and 12-lead ECG together in one view,
   the thesis goal. The website architecture for it is not designed yet. See the
   placeholder in `docs/accounts/doctor.md`.
-- **The admin dashboard** (project 2): pages for patients, doctors, accounts, boards,
-  sessions and the audit log. The API under `/fhir-r4/v1/admin/` exists; the pages do not.
 - **The patient's own-record page** (project 4). `/capture/pasien/` is a placeholder; the
   server already lets a patient read their own records through the API.
 - **ECG input.** Nothing reads 12-lead ECG data yet.

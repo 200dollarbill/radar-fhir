@@ -2,18 +2,17 @@
 
 ## Create the account
 
-A patient account is linked to a Patient record that already exists. Find its ID first:
-on **Sessions** (logged in as admin), the patient list shows `name · id`, for example
-`Sesi S001 · P123...`. The seeded patient *Budi Santoso* is `P10000000001`.
+On the dashboard, as admin: **Pasien** → fill in the patient and, under *Buat akun
+login*, a username and a password of at least 10 characters → **Simpan**. For an existing
+patient without a login, use **Akun** → *Akun baru* → role *Pasien* → pick the patient.
+
+On the laptop, a patient login is linked to a Patient record that already exists (the
+seeded *Budi Santoso* is `P10000000001`):
 
 ```bash
 source .env/prata.env
 .venv/bin/python -m fhir_server add-account --role patient --username budi --ref Patient/P10000000001
 ```
-
-It asks for the password twice and prints
-`created patient budi (Patient/P10000000001)`. If the Patient does not exist it prints
-`no Patient/...` and creates nothing.
 
 The seeded database already has one patient login, `patient`, linked to `Patient/P10000000001`. Its
 password is random, printed once in the JSON line `seed` ends with (`patient_password`).

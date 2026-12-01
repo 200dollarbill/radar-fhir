@@ -28,17 +28,19 @@ K-LC7 radar ──wires──> AtomS3R (G7=I, G8=Q) ──USB──> Chrome: Cap
 ## The website at a glance
 
 Start at <http://127.0.0.1:8000/capture/login.html>. Every page has the same top bar with
-the pages of your role and who is logged in on the right: admin **Ringkasan · Sesi ·
-Capture · Review**, doctor **Pasien saya · Sesi · Capture · Review**, patient **Rekam
+the pages of your role and who is logged in on the right: admin **Ringkasan · Pasien ·
+Dokter · Akun · Papan · Sesi · Log · Capture · Review**, doctor **Pasien saya · Sesi · Capture · Review**, patient **Rekam
 saya**.
 
 | Page | Who | What it is for |
 |---|---|---|
 | **Masuk** (login) | everyone | One login for every role, then your own home |
-| **Ringkasan** | admin | Admin home (placeholder until the dashboard, project 2) |
+| **Ringkasan** | admin | Counts and the latest changes |
+| **Pasien**, **Dokter**, **Akun**, **Papan**, **Log** | admin | Manage patients, doctors, logins and boards; read the audit log (`docs/accounts/admin.md`) |
+| **Sesi** (admin) | admin | Open a session with one of the patient's assigned doctors, end it, filter, see each recording |
 | **Pasien saya** | doctor | The patients assigned to you |
 | **Rekam saya** | patient | Patient home (placeholder until project 4) |
-| **Sesi** (Sessions) | admin, doctor | See open and ended sessions, open a session (patient + board + label), end one. Admins also create test patients and see all boards |
+| **Sesi** (Sessions, doctor) | doctor | See your open and ended sessions, open a session (patient + board + label), end one |
 | **Capture** | admin, doctor at the bedside with the board | Connect the board, see the raw and processed signal, Record and Stop |
 | **Review** | admin, doctor | Load a saved recording file and compare the six display methods side by side |
 
@@ -165,13 +167,15 @@ the radar while the session is set up.
 
 ### Step 6. Open a session (admin or doctor, once per subject)
 
-On **Sessions**:
+As admin, on the dashboard:
 
-1. Admin only, if the subject is new: **Test patients** → label such as `S001` →
-   **Create test patient**. It makes a synthetic patient *Sesi S001* with a test NIK.
-2. **Open a session**: pick the patient, a free board, a label, and (admin) the doctor →
-   **Open session**. The session appears under **Open sessions**, and **Boards** shows the
-   board as taken.
+1. If the subject is new: **Pasien** → fill in name, a NIK starting `9900`, sex, birth
+   date, and tick the doctor under *Dokter yang ditugaskan* → **Simpan**.
+2. **Sesi** → *Buka sesi*: pick the patient, then the doctor (only that patient's
+   assigned, active doctors are listed), a free board and a label → **Buka sesi**.
+
+As doctor, on **Sesi** (`sessions.html`): pick one of your patients, a free board and a
+label → **Open session**.
 
 A board can have only one open session. Labels are 1 to 32 letters, digits or hyphens.
 
@@ -307,7 +311,11 @@ pages and publishes them (about 15 seconds). Server changes only need a restart 
 | *Nama pengguna atau kata sandi salah* | Wrong password, or the username is locked out after 5 wrong tries through the hosted site | `set-password` (setup note), or `unlock-account --username <name>` |
 | *The board did not answer BOARD?* | Old firmware on the board | Flash the current firmware (Step 3) |
 | *Board ... is not registered* and no Register button | Not logged in as admin | Log in as admin, then **Check again** |
-| *No open session for board ...* | No session uses this board | Open one on Sessions (Step 6), then **Check again** |
+| *No open session for board ...* | No session uses this board | Open one on Sesi (Step 6), then **Check again** |
+| *Papan ... sudah dipensiunkan* | The board was retired on **Papan** | Use another board; a retired board's uploads are refused |
+| *Pilih dokter yang ditugaskan…* or *Dokter … tidak ditugaskan* | An admin opened a session without one of the patient's assigned doctors | Assign the doctor on **Pasien** (*Ubah*), then open the session on the admin **Sesi** page |
+| *Dokter ini tidak aktif* when the doctor looks active | The doctor's login is still disabled (enabling a doctor does not re-enable their login) | **Akun** → *Aktifkan* that login |
+| *NIK harus diawali 9900* | Records made over the web use synthetic NIKs only | Use a 16-digit NIK starting `9900` |
 | *The server refused the board key* | The session ended, or the board was registered again | Open a new session; chunks already recorded stay in the browser |
 | *N chunks belong to another session* | Chunks recorded under an earlier session wait in the browser | Open that session's board again to send them; they upload only while that session is open |
 | *Could not open serial port* | Another program holds the port | Close the Arduino Serial Monitor or any terminal reading `/dev/ttyACM0` |

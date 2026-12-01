@@ -5,11 +5,12 @@ sign-up page. Since 2026-12-01 (roadmap R2) there are two ways to manage account
 
 - **On the laptop, with commands** (below). The only way to create or change an
   **admin** account.
-- **Through the admin API**, also from the hosted site, for **doctor and patient**
-  accounts: `POST /fhir-r4/v1/admin/accounts`, `GET .../accounts`,
-  `POST .../accounts/<username>/disable`, `/enable`, `/password`. The admin dashboard
-  pages for this come in project 2. An admin cannot disable their own account, and the
-  API refuses `role: admin` (*Akun admin hanya dibuat di laptop*).
+- **On the admin dashboard** (the usual way), also from the hosted site, for **doctor
+  and patient** accounts: **Dokter** and **Pasien** create the record and its login in one
+  form; **Akun** lists every account, creates logins for existing records, resets
+  passwords, disables and enables. An admin cannot disable their own account, and admin
+  accounts never appear as editable there (*Akun admin hanya dibuat di laptop*). The
+  pages use the admin API (`/fhir-r4/v1/admin/...`), which scripts can call too.
 
 Everyone logs in on `/capture/login.html` and lands on their role's home.
 
@@ -21,7 +22,9 @@ Everyone logs in on `/capture/login.html` and lands on their role's home.
 
 What each role may see and do: `docs/HOW-IT-WORKS.md`, section 3.
 
-## The commands
+## The commands (laptop)
+
+Needed for admin accounts, for clearing a lockout, and when the dashboard is not at hand.
 
 Run them from the repo root, in a terminal where you have loaded your secrets file
 (`source .env/prata.env`). They work on `data/fhir_server.db` and can run while the

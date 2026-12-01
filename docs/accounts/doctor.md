@@ -2,15 +2,18 @@
 
 ## Create the account
 
+On the dashboard, as admin: **Dokter** → fill in the doctor (name with title, NIK
+`9900…`, sex, optional specialty) and, under *Buat akun login*, a username and a password
+of at least 10 characters → **Simpan**. This makes the doctor's **Practitioner** record
+(the FHIR record for a health worker) and the login linked to it. For an existing doctor
+without a login, use **Akun** → *Akun baru*.
+
+On the laptop the same is one command:
+
 ```bash
 source .env/prata.env
 .venv/bin/python -m fhir_server add-account --role doctor --username dr_ana --name "dr. Ana Putri"
 ```
-
-It asks for the password twice and prints
-`created doctor dr_ana (Practitioner/...)`. The command also creates the doctor's
-**Practitioner** record (the FHIR record for a health worker), named as `--name` and with
-a synthetic NIK starting `9900`, and links the login to it.
 
 The seeded database already has one doctor login, `doctor`, linked to `Practitioner/N10000000`. Its
 password is random, printed once in the JSON line `seed` ends with (`doctor_password`).
@@ -19,8 +22,9 @@ the login before the site goes online (`docs/RUN-GUIDE.md`, *Before going public
 
 ## Before the first login: give the doctor a patient
 
-A new doctor has no patients yet. An admin **assigns** a patient to them
-(`POST /fhir-r4/v1/admin/assignments`, see [admin.md](admin.md)). The doctor then sees
+A new doctor has no patients yet. An admin **assigns** a patient to them: on **Pasien**,
+*Ubah* the patient and tick the doctor under *Dokter yang ditugaskan* (or tick it when
+creating the patient). The doctor then sees
 the patient on *Pasien saya*, reads the patient's whole history (also visits with other
 doctors) and can open sessions for them.
 
