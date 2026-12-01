@@ -75,8 +75,8 @@ later fills with the integrated view. Nothing here interprets data: the doctor d
 | D10 | Entries on an `in-progress` visit can be created and edited (PUT) by the visit's doctor | Q3 |
 | D11 | Once the visit is `finished` (or for entries of a finished visit), only two writes are allowed: an update whose only change is the status to `entered-in-error` (*salah input*; for Condition `verificationStatus` `entered-in-error` and no `clinicalStatus`, con-5), and a new **correction** entry on the same visit | Q3; `fhir-condition.md` con-5 |
 | D12 | A correction carries one local extension, the same on all five types: `url` `https://prata.haifa.workers.dev/fhir/StructureDefinition/correction-of`, `valueReference` to the corrected entry. The target must exist, be the same resource type, the same patient and the same visit. R4's per-type fields (`priorPrescription`, `replaces`, `previous`) are not used | Owner, Section 3a: one rule for all types; Condition and Observation have no native field |
-| D13 | Every version of every resource is kept (`resource_history` table) and readable at `GET /fhir/{type}/{id}/_history` under the same read rules as the resource. Every create and update of a clinical resource writes an audit row (project 1 D9) | Q3 |
-| D14 | An edit carries the version the page loaded (`meta.versionId`); a mismatch is refused (409 `conflict`) | Two tabs; same pattern as the admin stale-edit check |
+| D13 | Every version of every resource is kept (`resource_history` table) and readable at `GET /fhir-r4/v1/{type}/{id}/_history` under the same read rules as the resource. Every create and update of a clinical resource writes an audit row (project 1 D9) | Q3 |
+| D14 | An edit carries the version the page loaded as `If-Match: W/"n"` (the server already returns that `ETag` on read); a mismatch is refused (409 `conflict`). The header stays optional on the generic API so existing callers keep working; the pages always send it | Two tabs; same pattern as the admin stale-edit check |
 
 ### Authorization (Q4)
 
