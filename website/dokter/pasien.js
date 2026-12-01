@@ -122,6 +122,13 @@ async function reload() {
   try {
     $("error").textContent = "";
     await loadClinical();
+    if (state.open?.status === "arrived") {
+      // review I-2: Buka kunjungan stopped half way (arrived, never moved on);
+      // finish the step so the doctor is not stuck
+      const cur = await fhir("GET", `/Encounter/${state.open.id}`);
+      await fhir("PUT", `/Encounter/${state.open.id}`, toInProgress(cur.body, nowIso()), { version: cur.version });
+      await loadClinical();
+    }
     render();
     await Promise.all([loadSessions(), loadBoards()]);
   } catch (err) { showError($("error"), err); }

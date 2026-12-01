@@ -173,6 +173,12 @@ def check(principal, action, resource_type, resource=None, *, conn=None):
                     if not assigned(conn, principal.ref, _subject_id(resource)) \
                             or not practitioner_active(conn, principal.ref):
                         raise AuthzError(NOT_ASSIGNED)
+                    # review C-2: a doctor opens a visit for themself only
+                    others = [(p.get("individual") or {}).get("reference")
+                              for p in (resource or {}).get("participant") or []]
+                    if any(r != principal.ref for r in others):
+                        raise AuthzError("Dokter hanya membuka kunjungan atas"
+                                         " namanya sendiri")
                 elif not doctor_reads_encounter(resource or {}, principal):
                     raise AuthzError("Doctor is not a participant of this Encounter")
                 return None

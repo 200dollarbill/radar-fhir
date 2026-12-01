@@ -10,6 +10,9 @@ from ..validation.issues import Issue, R_WAJIB_MISSING
 CORRECTION_URL = "https://prata.haifa.workers.dev/fhir/StructureDefinition/correction-of"
 OPEN = ("arrived", "in-progress")
 LOCKED = "Kunjungan sudah selesai; gunakan Salah input atau Koreksi"
+NOT_STARTED = "Kunjungan belum dimulai; muat ulang halaman pasien"
+_FROZEN = ("subject", "serviceProvider", "identifier", "class")
+_FINISH_FIELDS = ("status", "statusHistory", "period", "diagnosis", "meta")
 
 
 def _fhir_error(issues, status):
@@ -65,7 +68,8 @@ def _check_correction(conn, resource_type, payload, ext):
     target = (ext[0].get("valueReference") or {}).get("reference") or ""
     t, _, tid = target.partition("/")
     original = res.get(conn, t, tid) if t == resource_type and tid else None
-    if original is None or _ref(original, "subject") != _ref(payload, "subject") \
+    if original is None or not authz.is_doctor_entry(t, original) \
+            or _ref(original, "subject") != _ref(payload, "subject") \
             or _ref(original, "encounter") != _ref(payload, "encounter"):
         raise _bad("correction-of harus menunjuk entri jenis yang sama pada"
                    " kunjungan dan pasien yang sama", expr)
@@ -100,9 +104,15 @@ def check_entry_write(conn, resource_type, payload, existing):
             _check_correction(conn, resource_type, payload, ext)
             if enc.get("status") not in ("in-progress", "finished"):
                 raise _rule(LOCKED)
+        elif enc.get("status") == "arrived":
+            raise _rule(NOT_STARTED)
         elif enc.get("status") != "in-progress":
             raise _rule(LOCKED)
         return
+    # I-3: the correction link is set once, on create
+    if _corrections(existing) != _corrections(payload):
+        raise _bad("correction-of tidak boleh diubah",
+                   f"{resource_type}.extension[correction-of]")
     for field in ("subject", "encounter"):
         if _ref(existing, field) != _ref(payload, field):
             raise _bad(f"{resource_type}.{field} tidak boleh diubah",
@@ -117,6 +127,41 @@ def check_entry_write(conn, resource_type, payload, existing):
         return
     if not _only_marked_error(resource_type, existing, payload):
         raise _rule(LOCKED)
+
+
+def _forbidden(text):
+    return _fhir_error([Issue(code="forbidden", details_text=text)], 403)
+
+
+def check_encounter_update(conn, principal, existing, payload):
+    """Review C-2 and I-1: a visit keeps its patient, clinic and identity;
+    a doctor cannot add participants; a finished visit is closed to everyone
+    but admins; finishing changes only status, history and the end time;
+    other changes need the doctor to be assigned and active."""
+    for field in _FROZEN:
+        if existing.get(field) != payload.get(field):
+            raise _bad(f"Encounter.{field} tidak boleh diubah", f"Encounter.{field}")
+    if principal.kind == "admin":
+        return
+    if existing.get("status") == "finished":
+        raise _rule("Kunjungan sudah selesai dan tidak bisa diubah")
+    if principal.kind == "doctor" and \
+            set(_participants(existing)) != set(_participants(payload)):
+        raise _forbidden("Peserta kunjungan tidak boleh diubah")
+    if payload.get("status") == "finished":
+        a = {k: v for k, v in existing.items() if k not in _FINISH_FIELDS}
+        b = {k: v for k, v in payload.items() if k not in _FINISH_FIELDS}
+        start_kept = (existing.get("period") or {}).get("start") == \
+            (payload.get("period") or {}).get("start")
+        if a != b or not start_kept:
+            raise _rule("Menyelesaikan kunjungan hanya mengubah status dan"
+                        " waktu selesai")
+        return
+    if principal.kind == "doctor":
+        pid = (_ref(existing, "subject") or "").partition("/")[2]
+        if not authz.assigned(conn, principal.ref, pid) or \
+                not authz.practitioner_active(conn, principal.ref):
+            raise _forbidden(authz.NOT_ASSIGNED)
 
 
 def _visit_diagnosis(conn, encounter_id):

@@ -300,8 +300,23 @@ class FhirService:
         doc["id"] = id_
         if resource_type == "Encounter":
             doc = _ensure_participant(doc, principal)
+            visits.check_encounter_update(self.conn, principal, existing, doc)
             doc = visits.before_encounter_update(self.conn, existing, doc)
-        elif self._visit_entry(principal, resource_type, doc):
+        elif self._visit_entry(principal, resource_type, existing) or \
+                self._visit_entry(principal, resource_type, doc):
+            # review C-1: classify both rows, so an entry cannot leave the
+            # lock by turning into a raw chunk (or the reverse)
+            if authz.is_doctor_entry(resource_type, existing) != \
+                    authz.is_doctor_entry(resource_type, doc):
+                raise FhirError([Issue(
+                    code="value", details_text="Jenis entri tidak boleh diubah",
+                    expression=f"{resource_type}.code")], 400)
+            if principal.kind == "doctor":
+                try:
+                    authz.check(principal, "update", resource_type, doc,
+                                conn=self.conn)
+                except AuthzError as exc:
+                    raise _as_fhir_error(exc) from exc
             visits.check_entry_write(self.conn, resource_type, doc, existing)
         version = res.put(self.conn, resource_type, id_, doc)
         self._after_entry_write(resource_type, doc)
