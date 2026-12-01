@@ -24,6 +24,7 @@ test: ## run every test suite
 	node --test "website/tests/*.test.js"
 	node --test "hosting/tests/*.test.js"
 	python3 -m pytest tools/scrape/tests -q
+	cd tools && ../$(PY) -m pytest systest/tests -q
 	python3 tools/scrape/lint_views.py
 
 firmware: ## compile the board firmware
@@ -31,6 +32,9 @@ firmware: ## compile the board firmware
 
 flash: firmware ## compile and upload to the board (PORT=/dev/ttyACM0)
 	arduino-cli upload -p $(PORT) --fqbn "$(FQBN)" firmware/radar_json
+
+systest: ## run the system test campaign (ARGS="--target local --groups T2,T6 --size small")
+	cd tools && ../$(PY) -m systest $(ARGS)
 
 eval: ## rescore the display methods (rewrites docs/eval/)
 	node website/eval/run.mjs
