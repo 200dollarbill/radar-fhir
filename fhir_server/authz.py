@@ -175,6 +175,9 @@ def filter_search(principal, resource_type, params, conn) -> dict:
             # post-filter by participation in the service (marker keyed
             # to the search post-filter, see FhirService.search)
             params["_scope_participant"] = principal.ref
+            # a disabled patient leaves the doctor's list (Pasien saya) but
+            # not their reach: ask with active=false, or read directly
+            params.setdefault("active", "true")
             return params
         if resource_type in ("Encounter", "Observation"):
             subject = params.get("subject") or params.get("patient")

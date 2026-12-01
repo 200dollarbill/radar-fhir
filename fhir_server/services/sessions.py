@@ -406,6 +406,10 @@ def set_assignment(svc: FhirService, principal, patient_ref, practitioner_ref,
     practitioner_ref = ref_of(practitioner_ref, "Practitioner", "practitioner")
     if not isinstance(assigned, bool):
         raise _err(400, "assigned must be true or false")
+    if assigned and (res.get(svc.conn, "Practitioner", _id(practitioner_ref))
+                     or {}).get("active") is False:
+        raise _err(409, f"Dokter {practitioner_ref} tidak aktif; tidak dapat"
+                        " ditugaskan.", "business-rule")
     if assigned == authz.assigned(svc.conn, practitioner_ref, _id(patient_ref)):
         return False
     doc = dict(res.get(svc.conn, "Patient", _id(patient_ref)))

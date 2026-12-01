@@ -286,7 +286,7 @@ class FhirService:
 
 SUPPORTED_PARAMS = {
     "Patient": {"identifier", "name", "birthdate", "gender", "id",
-                "general-practitioner"},
+                "general-practitioner", "active"},
     "Practitioner": {"identifier", "name", "id"},
     "Organization": {"name", "id"},
     "Location": {"name", "organization", "id"},
@@ -408,6 +408,10 @@ def _param_match(self, resource_type, doc, key, value):
                    and c.get("code") == want_code for c in codings)
     if key == "encounter":
         return (doc.get("encounter") or {}).get("reference") == value
+    if key == "active":
+        if value not in ("true", "false"):
+            raise _BadParam("active must be true or false")
+        return (doc.get("active") is not False) == (value == "true")
     if key == "general-practitioner":
         return any((gp or {}).get("reference") == value
                    for gp in doc.get("generalPractitioner") or [])
