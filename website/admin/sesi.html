@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesi · PRATA</title>
+<link rel="stylesheet" href="/capture/site.css">
+</head>
+<body>
+<nav class="top" id="topnav" aria-label="Situs">
+  <span class="brand">PRATA</span>
+</nav>
+<main>
+<p id="load-error" class="notice warn" role="alert" hidden></p>
+<h1>Sesi</h1>
+<section class="panel" aria-labelledby="h-new">
+  <h2 id="h-new">Buka sesi</h2>
+  <form id="session-form" class="stack">
+    <label>Pasien <select id="s-patient" required></select></label>
+    <label>Dokter (yang ditugaskan untuk pasien ini) <select id="s-doctor" required></select></label>
+    <label>Papan <select id="s-board" required></select></label>
+    <label>Label <input id="s-label" pattern="[A-Za-z0-9\-]{1,32}" maxlength="32" required placeholder="S001"></label>
+    <div><button class="primary" type="submit">Buka sesi</button></div>
+  </form>
+  <p id="form-msg" role="status"></p>
+</section>
+<section class="panel" aria-labelledby="h-list">
+  <h2 id="h-list">Sesi</h2>
+  <form id="filter-form" class="row">
+    <label>Pasien <select id="flt-patient"></select></label>
+    <label>Dokter <select id="flt-doctor"></select></label>
+    <label>Papan <select id="flt-board"></select></label>
+    <button type="submit">Saring</button>
+  </form>
+  <p class="muted">Sesi terbuka lebih dulu. Akhiri sesi hanya setelah halaman Capture menunjukkan <em>✓ Saved</em>.</p>
+  <table>
+    <thead><tr><th>Label</th><th>Pasien</th><th>Papan</th><th>Dokter</th><th>Mulai</th><th>Selesai</th><th>Rekaman</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="list-note" class="muted"></p>
+  <div id="pager" class="row"></div>
+</section>
+<p id="error" class="error" role="alert"></p>
+</main>
+<script src="/capture/guard.js"></script>
+<script type="module" src="sesi.js"></script>
+</body>
+</html>

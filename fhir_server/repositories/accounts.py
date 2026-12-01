@@ -45,3 +45,14 @@ def set_active(conn, username, active) -> bool:
                        (1 if active else 0, username))
     conn.commit()
     return cur.rowcount > 0
+
+
+def disable_for_ref(conn, subject_ref) -> list:
+    """Disable every account linked to a record; returns their usernames."""
+    names = [r["username"] for r in conn.execute(
+        "SELECT username FROM accounts WHERE subject_ref=? AND active=1",
+        (subject_ref,))]
+    conn.execute("UPDATE accounts SET active=0 WHERE subject_ref=?",
+                 (subject_ref,))
+    conn.commit()
+    return names

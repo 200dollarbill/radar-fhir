@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasien saya · PRATA</title>
+<link rel="stylesheet" href="/capture/site.css">
+</head>
+<body>
+<nav class="top" id="topnav" aria-label="Situs">
+  <span class="brand">PRATA</span>
+</nav>
+<main>
+<p id="load-error" class="notice warn" role="alert" hidden></p>
+<h1>Pasien saya</h1>
+<section class="panel" aria-labelledby="h-pasien">
+  <h2 id="h-pasien">Pasien yang ditugaskan kepada Anda</h2>
+  <label><input id="show-inactive" type="checkbox"> Tampilkan pasien nonaktif</label>
+  <table>
+    <thead><tr><th>Nama</th><th>NIK</th></tr></thead>
+    <tbody id="patient-rows"></tbody>
+  </table>
+  <p id="status" class="muted">Memuat…</p>
+</section>
+<p id="error" class="error" role="alert"></p>
+</main>
+<script src="/capture/guard.js"></script>
+<script type="module" src="index.js"></script>
+</body>
+</html>

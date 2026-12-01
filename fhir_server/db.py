@@ -27,6 +27,15 @@ CREATE TABLE IF NOT EXISTS board_sessions (
     started TEXT NOT NULL, ended TEXT);
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_session_per_board
     ON board_sessions(serial) WHERE ended IS NULL;
+CREATE TABLE IF NOT EXISTS audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL,
+    actor_id TEXT, actor TEXT NOT NULL, role TEXT NOT NULL,
+    action TEXT NOT NULL, target TEXT NOT NULL DEFAULT '',
+    detail TEXT NOT NULL DEFAULT '{}', public INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS login_failures (
+    username TEXT NOT NULL, at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS login_failures_username
+    ON login_failures(username);
 """
 
 

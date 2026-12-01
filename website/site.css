@@ -86,3 +86,13 @@ canvas { display: block; width: 100%; border: 1px solid var(--border); backgroun
   nav.top { gap: .5rem; }
   nav.top .user { margin-left: 0; width: 100%; padding-bottom: .5rem; }
 }
+
+/* admin dashboard */
+dl.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 0; }
+dl.tiles div { border: 1px solid var(--border); border-radius: var(--radius); padding: .6rem .75rem; }
+dl.tiles dt { color: var(--muted); font-size: .85rem; }
+dl.tiles dd { margin: 0; font-size: 1.6rem; font-weight: 700; }
+fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem .75rem; display: grid; gap: .5rem; }
+legend { color: var(--muted); font-size: .9rem; }
+td button + button { margin-left: .35rem; }
+tr.inactive td { color: var(--muted); }

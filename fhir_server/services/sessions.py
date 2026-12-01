@@ -38,6 +38,54 @@ def _name(doc):
     return names[0].get("text") if names else None
 
 
+def synthetic_address(city="Jakarta Pusat"):
+    """The address SATUSEHAT validation needs on a Patient, for records made
+    from a form that does not ask for one (test data only)."""
+    return {
+        "use": "home", "line": ["Sesi capture"], "city": city,
+        "postalCode": "10110", "country": "ID",
+        "extension": [{
+            "url": "https://fhir.kemkes.go.id/r4/StructureDefinition/"
+                   "administrativeCode",
+            "extension": [
+                {"url": "province", "valueCode": "31"},
+                {"url": "city", "valueCode": "3171"},
+                {"url": "district", "valueCode": "317101"},
+                {"url": "village", "valueCode": "317101001"},
+                {"url": "rt", "valueCode": "001"},
+                {"url": "rw", "valueCode": "001"}]}]}
+
+
+def board_name(device):
+    names = (device or {}).get("deviceName") or []
+    return names[0].get("name") if names else None
+
+
+def board_retired(conn, board) -> bool:
+    dev = res.get(conn, "Device", board["device_id"]) or {}
+    return dev.get("status") == "inactive"
+
+
+def recording_index(conn):
+    """Admin dashboard A11: raw-capture Observations per Encounter reference,
+    as {chunks, first, last} (effectiveDateTime)."""
+    from ..validation.rules_observation import RAW_CODE, RAW_SYSTEM
+    out = {}
+    for obs in res.list(conn, "Observation"):
+        codings = (obs.get("code") or {}).get("coding") or []
+        if not any(c.get("system") == RAW_SYSTEM and c.get("code") == RAW_CODE
+                   for c in codings):
+            continue
+        enc = (obs.get("encounter") or {}).get("reference")
+        when = obs.get("effectiveDateTime")
+        row = out.setdefault(enc, {"chunks": 0, "first": None, "last": None})
+        row["chunks"] += 1
+        if when:
+            row["first"] = min(filter(None, [row["first"], when]))
+            row["last"] = max(filter(None, [row["last"], when]))
+    return out
+
+
 def check_label(label):
     if not isinstance(label, str) or not LABEL.fullmatch(label):
         raise _err(400, "label must be 1 to 32 letters, digits or hyphens")
@@ -57,20 +105,7 @@ def make_test_patient(svc: FhirService, label):
                 "name": [{"use": "official", "text": f"Sesi {label}"}],
                 "gender": "male", "birthDate": "1990-01-01",
                 "multipleBirthBoolean": False,
-                "address": [{
-                    "use": "home", "line": ["Sesi capture"],
-                    "city": "Jakarta Pusat", "postalCode": "10110",
-                    "country": "ID",
-                    "extension": [{
-                        "url": "https://fhir.kemkes.go.id/r4/StructureDefinition/"
-                               "administrativeCode",
-                        "extension": [
-                            {"url": "province", "valueCode": "31"},
-                            {"url": "city", "valueCode": "3171"},
-                            {"url": "district", "valueCode": "317101"},
-                            {"url": "village", "valueCode": "317101001"},
-                            {"url": "rt", "valueCode": "001"},
-                            {"url": "rw", "valueCode": "001"}]}]}]})
+                "address": [synthetic_address()]})
             return patient
         except FhirError as exc:
             if exc.status != 409:
@@ -182,7 +217,10 @@ class SessionService:
         out = []
         for b in boards_repo.list(self.conn):
             sess = boards_repo.open_session(self.conn, b["serial"])
+            dev = res.get(self.conn, "Device", b["device_id"]) or {}
             out.append({"id": b["serial"], "device": f"Device/{b['device_id']}",
+                        "name": board_name(dev),
+                        "retired": dev.get("status") == "inactive",
                         "registered": b["registered"],
                         "session": self._view(sess) if sess else None})
         return out
@@ -193,6 +231,9 @@ class SessionService:
         if not board or board["serial"] != serial:
             raise FhirError([Issue(code="security", rule_number=20007,
                                    details_text="Unknown board or wrong key")], 401)
+        if board_retired(self.conn, board):
+            raise _err(409, f"Papan {serial} sudah dipensiunkan; pakai papan lain.",
+                       "business-rule")
         sess = boards_repo.open_session(self.conn, serial)
         if not sess:
             raise _err(404, f"Board {serial} has no open session. Open one on"
@@ -203,6 +244,32 @@ class SessionService:
                 "patient": sess["patient_ref"], "patientName": _name(patient),
                 "encounter": sess["encounter_ref"], "org": org,
                 "label": sess["label"], "session": sess["id"]}
+
+    def _board(self, principal, serial):
+        self._admin(principal, "manage boards")
+        board = boards_repo.get(self.conn, serial or "")
+        if not board:
+            raise _err(404, f"Board {serial} is not registered", "not-found")
+        return board, dict(res.get(self.conn, "Device", board["device_id"]))
+
+    def rename_board(self, principal, serial, name):
+        board, dev = self._board(principal, serial)
+        if not isinstance(name, str) or not name.strip() or len(name) > 64:
+            raise _err(400, "Nama papan wajib, paling panjang 64 karakter.")
+        dev["deviceName"] = [{"name": name.strip(), "type": "user-friendly-name"}]
+        self.fhir.update(principal, "Device", board["device_id"], dev)
+        return {"id": serial, "name": name.strip()}
+
+    def retire_board(self, principal, serial):
+        """Admin dashboard A3/A4: Device.status inactive, never while in use."""
+        board, dev = self._board(principal, serial)
+        sess = boards_repo.open_session(self.conn, serial)
+        if sess:
+            raise _err(409, f"Papan {serial} masih dipakai sesi {sess['label']};"
+                            " akhiri sesi itu dulu.", "business-rule")
+        dev["status"] = "inactive"
+        self.fhir.update(principal, "Device", board["device_id"], dev)
+        return {"id": serial, "retired": True}
 
     # --- patients ---
     def create_test_patient(self, principal, label):
@@ -221,12 +288,32 @@ class SessionService:
                 "practitionerName": _name(prac), "started": s["started"],
                 "ended": s["ended"]}
 
-    def list_sessions(self, principal, open_only=False):
+    PAGE_SIZE = 50
+
+    def list_sessions(self, principal, open_only=False, *, patient=None,
+                      doctor=None, board=None, page=1):
+        """Open sessions first, then ended, newest first; 50 per page.
+        Returns (rows of this page, total). Each row has its recording (A11)."""
         self._staff(principal)
         rows = boards_repo.sessions(self.conn, open_only=open_only)
         if principal.kind == "doctor":
             rows = [r for r in rows if r["practitioner_ref"] == principal.ref]
-        return [self._view(r) for r in rows]
+        for key, value in (("patient_ref", patient), ("practitioner_ref", doctor),
+                           ("serial", board)):
+            if value:
+                rows = [r for r in rows if r[key] == value]
+        rows.sort(key=lambda r: r["ended"] is not None)  # stable: keeps newest first
+        total = len(rows)
+        start = (page - 1) * self.PAGE_SIZE
+        rows = rows[start:start + self.PAGE_SIZE]
+        index = recording_index(self.conn)
+        out = []
+        for r in rows:
+            view = self._view(r)
+            view["recording"] = index.get(
+                r["encounter_ref"], {"chunks": 0, "first": None, "last": None})
+            out.append(view)
+        return out, total
 
     def open_session(self, principal, serial, patient_ref, label, practitioner=None):
         self._staff(principal)
@@ -238,19 +325,24 @@ class SessionService:
         if not pid or not res.exists(self.conn, "Patient", pid):
             raise _err(404, f"Patient {patient_ref} not found", "not-found")
         if principal.kind == "doctor":
-            if not authz.participates_in_patient(self.conn, principal.ref, pid):
-                raise authz.AuthzError("Doctor is not a participant for this patient")
+            if not authz.doctor_sees_patient(self.conn, principal.ref, pid):
+                raise authz.AuthzError("Doctor is not assigned to or a"
+                                       " participant for this patient")
             prac_ref = principal.ref
         else:
-            if practitioner:
-                prac_ref = practitioner
-            else:
-                first = (res.list(self.conn, "Practitioner") or [None])[0]
-                if not first:
-                    raise _err(409, "no Practitioner exists", "not-found")
-                prac_ref = f"Practitioner/{first['id']}"
+            # Admin dashboard A12: the admin names one of the patient's
+            # assigned doctors; no silent default.
+            if not isinstance(practitioner, str) or not practitioner:
+                raise _err(409, "Pilih dokter yang ditugaskan untuk pasien ini.",
+                           "business-rule")
+            prac_ref = practitioner
             if not res.exists(self.conn, "Practitioner", _id(prac_ref)):
                 raise _err(404, f"{prac_ref} not found", "not-found")
+            if not authz.assigned(self.conn, prac_ref, pid):
+                raise _err(409, f"Dokter {prac_ref} tidak ditugaskan untuk pasien"
+                                " ini; tugaskan dulu di halaman Pasien.",
+                           "business-rule")
+        self._in_use(pid, prac_ref, board["device_id"])
         if boards_repo.open_session(self.conn, serial):
             raise _err(409, f"Board {serial} already has an open session", "conflict")
         enc_id = open_visit(self.fhir, principal, pid, prac_ref, label)
@@ -265,6 +357,24 @@ class SessionService:
                        "conflict") from None
         return self._view(boards_repo.get_session(self.conn, sid))
 
+    def _in_use(self, patient_id, prac_ref, device_id):
+        """Spec D15: disabled means out of use."""
+        patient = res.get(self.conn, "Patient", patient_id) or {}
+        prac = res.get(self.conn, "Practitioner", _id(prac_ref)) or {}
+        device = res.get(self.conn, "Device", device_id) or {}
+        disabled = {a["subject_ref"] for a in self.conn.execute(
+            "SELECT subject_ref FROM accounts WHERE active=0"
+            " AND subject_ref IS NOT NULL")}
+        if patient.get("active") is False or f"Patient/{patient_id}" in disabled:
+            raise _err(409, "Pasien ini tidak aktif; sesi tidak dapat dibuka",
+                       "business-rule")
+        if prac.get("active") is False or prac_ref in disabled:
+            raise _err(409, "Dokter ini tidak aktif; sesi tidak dapat dibuka",
+                       "business-rule")
+        if device.get("status") == "inactive":
+            raise _err(409, "Papan ini sudah tidak dipakai; sesi tidak dapat"
+                            " dibuka", "business-rule")
+
     def end_session(self, principal, session_id):
         self._staff(principal)
         s = boards_repo.get_session(self.conn, session_id)
@@ -277,3 +387,61 @@ class SessionService:
         finish_visit(self.fhir, principal, _id(s["encounter_ref"]))
         boards_repo.end_session(self.conn, session_id)
         return self._view(boards_repo.get_session(self.conn, session_id))
+
+
+def set_assignment(svc: FhirService, principal, patient_ref, practitioner_ref,
+                   assigned) -> bool:
+    """Add or remove a doctor in Patient.generalPractitioner (spec D5),
+    through the FHIR service so the change is validated and versioned.
+    Returns whether anything changed."""
+    def ref_of(value, rtype, field):
+        if not isinstance(value, str) or not value.startswith(rtype + "/") \
+                or not _id(value):
+            raise _err(400, f"{field} must be {rtype}/<id>")
+        if not res.exists(svc.conn, rtype, _id(value)):
+            raise _err(404, f"{value} not found", "not-found")
+        return value
+
+    patient_ref = ref_of(patient_ref, "Patient", "patient")
+    practitioner_ref = ref_of(practitioner_ref, "Practitioner", "practitioner")
+    if not isinstance(assigned, bool):
+        raise _err(400, "assigned must be true or false")
+    if assigned and (res.get(svc.conn, "Practitioner", _id(practitioner_ref))
+                     or {}).get("active") is False:
+        raise _err(409, f"Dokter {practitioner_ref} tidak aktif; tidak dapat"
+                        " ditugaskan.", "business-rule")
+    if assigned == authz.assigned(svc.conn, practitioner_ref, _id(patient_ref)):
+        return False
+    doc = dict(res.get(svc.conn, "Patient", _id(patient_ref)))
+    gps = [g for g in doc.get("generalPractitioner") or []
+           if (g or {}).get("reference") != practitioner_ref]
+    if assigned:
+        gps.append({"reference": practitioner_ref})
+    if gps:
+        doc["generalPractitioner"] = gps
+    else:
+        doc.pop("generalPractitioner", None)
+    svc.update(principal, "Patient", _id(patient_ref), doc)
+    return True
+
+
+def migrate_assignments(svc: FhirService):
+    """Spec D14: every doctor who took part in a patient's Encounter becomes
+    assigned to that patient. Idempotent. Returns (added pairs, problems)."""
+    added, problems = [], []
+    for enc in res.list(svc.conn, "Encounter"):
+        patient_ref = (enc.get("subject") or {}).get("reference") or ""
+        if not patient_ref.startswith("Patient/") or \
+                not res.exists(svc.conn, "Patient", _id(patient_ref)):
+            continue
+        for p in enc.get("participant") or []:
+            prac_ref = (p.get("individual") or {}).get("reference") or ""
+            if not prac_ref.startswith("Practitioner/") or \
+                    not res.exists(svc.conn, "Practitioner", _id(prac_ref)):
+                continue
+            try:
+                if set_assignment(svc, ADMIN, patient_ref, prac_ref, True):
+                    added.append((patient_ref, prac_ref))
+            except FhirError as exc:
+                problems.append(f"{patient_ref} {prac_ref}: {exc}")
+    return added, problems

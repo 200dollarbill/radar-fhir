@@ -41,3 +41,45 @@ test("guard.js re-fetches the page's files past the cache, reloads, and gives up
   assert.match(g, /MAX_TRIES = 2/);
   assert.match(g, /Ctrl\+Shift\+R/);
 });
+
+// Pages added for roles (spec D1, D2): Indonesian, the shared bar, scripts only from files.
+const NEW_PAGES = [
+  { file: "login.html", script: "login.js" },
+  { file: "admin/index.html", script: "admin/index.js" },
+  { file: "dokter/index.html", script: "dokter/index.js" },
+  { file: "pasien/index.html", script: "pasien/index.js" },
+  ...["pasien", "dokter", "akun", "papan", "sesi", "log"].map((n) =>
+    ({ file: `admin/${n}.html`, script: `admin/${n}.js` })),
+];
+
+for (const p of NEW_PAGES) {
+  test(`${p.file}: Indonesian page with the shared bar, guard and no inline script`, () => {
+    const html = read(p.file);
+    assert.match(html, /<html lang="id">/);
+    assert.match(html, /<nav[^>]*class="top"[^>]*id="topnav"/);
+    assert.match(html, /<link rel="stylesheet" href="\/capture\/site\.css">/);
+    assert.match(html, /id="load-error"[^>]*hidden/);
+    const guard = html.indexOf('<script src="/capture/guard.js"></script>');
+    const name = p.script.split("/").pop();
+    const moduleTag = html.indexOf(`<script type="module" src="${name}">`);
+    assert.ok(guard > 0 && moduleTag > guard, "guard.js before the module script");
+    const scripts = html.match(/<script\b[^>]*>/g);
+    assert.equal(scripts.length, 2, "only the two script files");
+    assert.ok(scripts.every((t) => /\ssrc="/.test(t)), "no inline script");
+    assert.doesNotMatch(html, /\son[a-z]+=/i, "no inline handlers");
+    const js = read(p.script);
+    assert.match(js, /window\.prataLoaded = true;\s*$/);
+    if (p.file.startsWith("admin/")) assert.match(js, /= start\(\);/, "admin page guard (page.js) called");
+    else if (p.file !== "login.html") assert.match(js, /enforceRole\(/, "role guard called");
+  });
+}
+
+test("existing pages call the role guard before their own code", () => {
+  for (const f of ["app.js", "sessions.js", "review.js"]) {
+    assert.match(read(f), /enforceRole\(/, f);
+  }
+});
+
+test("the admin page helper runs the role guard", () => {
+  assert.match(read("src/admin/page.js"), /enforceRole\(location, localStorage\)/);
+});

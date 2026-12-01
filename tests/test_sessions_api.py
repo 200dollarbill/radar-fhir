@@ -1,3 +1,6 @@
+import base64
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -53,7 +56,24 @@ def new_patient(api, admin, label="S001"):
     return r.json()["patient"]
 
 
+def role_of(who):
+    part = who["Authorization"].split()[1].split(".")[1]
+    return json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))["role"]
+
+
+SEEDED_DOCTOR = "Practitioner/N10000000"
+
+
 def open_session(api, who, patient, serial=BOARD, label="S001", **extra):
+    """An admin must name an assigned doctor (admin dashboard A12). Unless a
+    test names one, the seeded doctor is assigned and named, as the old
+    "first Practitioner" default did implicitly."""
+    if role_of(who) == "admin" and "practitioner" not in extra:
+        r = api.post("/fhir-r4/v1/admin/assignments", headers=who,
+                     json={"patient": patient, "practitioner": SEEDED_DOCTOR,
+                           "assigned": True})
+        assert r.status_code == 200, r.text
+        extra["practitioner"] = SEEDED_DOCTOR
     return api.post("/api/sessions", headers=who,
                     json={"board": serial, "patient": patient, "label": label, **extra})
 

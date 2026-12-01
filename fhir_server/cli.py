@@ -172,11 +172,7 @@ def cmd_set_password(args):
     from .auth.passwords import hash_password
     from .repositories import accounts
 
-    password = os.environ.get(args.from_env)
-    if not password:
-        print(f"environment variable {args.from_env} is not set or empty",
-              file=sys.stderr)
-        sys.exit(2)
+    password = _new_password(args.from_env, args.username)
     conn = db_mod.connect(args.db)
     db_mod.init(conn)
     if not accounts.set_password(conn, args.username, hash_password(password)):
@@ -185,7 +181,7 @@ def cmd_set_password(args):
     print(f"password updated for {args.username}")
 
 
-USERNAME = re.compile(r"[A-Za-z0-9._-]{3,32}")
+from .auth.policy import USERNAME  # noqa: E402  (shared with the account API)
 
 
 def _usage(message):
@@ -193,19 +189,24 @@ def _usage(message):
     sys.exit(2)
 
 
-def _new_password(from_env):
+def _new_password(from_env, username):
     """From an environment variable, or typed twice at a hidden prompt.
-    Never from the command line, so it stays out of shell history."""
+    Never from the command line, so it stays out of shell history.
+    Held to the same rule as passwords set through the API (spec D8)."""
+    from .auth import policy
     if from_env:
         password = os.environ.get(from_env)
         if not password:
             _usage(f"environment variable {from_env} is not set or empty")
-        return password
-    password = getpass.getpass("Password: ")
-    if getpass.getpass("Repeat password: ") != password:
-        _usage("passwords do not match")
-    if not password:
-        _usage("empty password")
+    else:
+        password = getpass.getpass("Password: ")
+        if getpass.getpass("Repeat password: ") != password:
+            _usage("passwords do not match")
+        if not password:
+            _usage("empty password")
+    problem = policy.check_password(username, password)
+    if problem:
+        _usage(problem)
     return password
 
 
@@ -240,7 +241,7 @@ def cmd_add_account(args):
             print(f"no {args.ref}", file=sys.stderr)
             sys.exit(1)
         ref = args.ref
-    password = _new_password(args.from_env)
+    password = _new_password(args.from_env, args.username)
     if args.role == "doctor":
         svc = FhirService(conn, Settings.from_env(db_path=args.db))
         try:
@@ -272,6 +273,36 @@ def cmd_disable_account(args):
         print(f"no account named {args.username}", file=sys.stderr)
         sys.exit(1)
     print(f"disabled {args.username}")
+
+
+def cmd_unlock_account(args):
+    from . import db as db_mod
+    from .repositories import logins
+    conn = db_mod.connect(args.db)
+    db_mod.init(conn)
+    logins.clear(conn, args.username)
+    print(f"unlocked {args.username}")
+
+
+def cmd_migrate_assignments(args):
+    """Spec D14, run once on the real database: doctors who took part in a
+    patient's visit become assigned to that patient. Safe to run again."""
+    from . import db as db_mod
+    from .config import Settings
+    from .services.fhir_service import FhirService
+    from .services.sessions import migrate_assignments
+    conn = db_mod.connect(args.db)
+    db_mod.init(conn)
+    added, problems = migrate_assignments(
+        FhirService(conn, Settings.from_env(db_path=args.db)))
+    for line in problems:
+        print(f"skipped {line}", file=sys.stderr)
+    # Any doctor may open a visit for any patient (care link, 2026-09-29
+    # spec), so list every pair for the owner to review: each one now
+    # reads that patient's whole history.
+    for patient_ref, prac_ref in added:
+        print(f"assigned {patient_ref} {prac_ref}")
+    print(f"added {len(added)}")
 
 
 def cmd_serve(args):
@@ -315,6 +346,14 @@ def main(argv=None):
     dis = sub.add_parser("disable-account")
     dis.add_argument("--username", required=True)
     dis.set_defaults(fn=cmd_disable_account)
+    unl = sub.add_parser("unlock-account",
+                         help="clear a login lockout (internet logins only)")
+    unl.add_argument("--username", required=True)
+    unl.set_defaults(fn=cmd_unlock_account)
+    sub.add_parser("migrate-assignments",
+                   help="assign doctors to the patients whose visits they"
+                        " took part in (run once)").set_defaults(
+        fn=cmd_migrate_assignments)
     serve = sub.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(fn=cmd_serve)

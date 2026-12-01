@@ -13,14 +13,13 @@ export function outcome(status, code, text, headers = {}) {
 }
 
 const API = /^\/(auth|api|fhir-r4)\//;
-const ADMIN = /^\/fhir-r4\/v1\/admin(\/|$)/;
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     // The server routes on the percent-decoded path, so every check here uses
-    // it too (otherwise /fhir-r4/v1/admin%2Faccounts would slip past).
+    // it too (otherwise /auth%2Ftoken would slip past the login limit).
     let path;
     try {
       path = decodeURIComponent(url.pathname);
@@ -28,10 +27,6 @@ export default {
       return outcome(400, "invalid", "Malformed address.");
     }
 
-    // Account management stays on the laptop's command line.
-    if (ADMIN.test(path)) {
-      return outcome(403, "forbidden", "Account management is only available on the PRATA laptop.");
-    }
     if (!API.test(path)) {
       return outcome(404, "not-found", "Not found.");
     }
@@ -45,8 +40,10 @@ export default {
     }
 
     // Same method, path, query, headers and (streamed) body; the site uses no
-    // cookies. X-PRATA-Public tells the server this came from the internet, so
-    // it refuses account management even if a path trick got past this file.
+    // cookies. X-PRATA-Public tells the server this came from the internet:
+    // it counts login failures towards a lockout and marks audit rows public.
+    // Admin routes are forwarded like any other API path (spec D11); the
+    // server decides who may use them.
     const forward = new Request("http://127.0.0.1" + url.pathname + url.search, request);
     forward.headers.delete("cookie");
     forward.headers.set("X-PRATA-Public", "1");

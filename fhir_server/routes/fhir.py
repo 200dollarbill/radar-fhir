@@ -2,12 +2,14 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
 from ..authz import AuthzError
+from ..repositories import audit
 from ..repositories import resources as res
 from ..services.fhir_service import FhirError
+from ..validation import nik as nik_rule
 from ..validation import parse
-from ..validation.issues import Issue
+from ..validation.issues import Issue, L_PATIENT_IDENTITY
 from ..validation.outcome import to_outcome
-from .deps import get_principal, get_service
+from .deps import audit_actor, get_principal, get_service
 
 router = APIRouter(prefix="/fhir-r4/v1", tags=["fhir"])
 _TYPES = tuple(parse.SUPPORTED_TYPES)
@@ -54,6 +56,23 @@ async def _payload(request: Request) -> dict:
     return body
 
 
+def _audit(request, principal, action, target, detail=None):
+    """Spec D9: one row per successful change; called after the write."""
+    audit.record(request.app.state.conn, action=action, target=target,
+                 detail=detail, **audit_actor(request, principal))
+
+
+def _check_nik(type_, payload, previous=None):
+    """Admin dashboard spec A1: records made over HTTP carry a synthetic NIK."""
+    if type_ not in ("Patient", "Practitioner"):
+        return
+    problem = nik_rule.check(payload, previous)
+    if problem:
+        raise FhirError([Issue(code="value", details_text=problem,
+                               expression=f"{type_}.identifier",
+                               rule_number=L_PATIENT_IDENTITY)], 400)
+
+
 def _check_type(type_):
     if type_ not in _TYPES:
         raise FhirError([Issue(code="not-found",
@@ -74,6 +93,8 @@ async def provision(rid: str, request: Request):
                                                ' {"patient": "Patient/{id}"}')],
                             400)
         token = svc.provision_device(principal, rid, patient)
+        _audit(request, principal, "device_provision", f"Device/{rid}",
+               {"patient": patient})
         return _json({"token": token, "device": f"Device/{rid}",
                       "patient": patient})
     except (FhirError, AuthzError) as exc:
@@ -98,15 +119,19 @@ async def create(type_: str, request: Request):
         _check_type(type_)
         svc, principal = get_service(request), get_principal(request)
         payload = await _payload(request)
+        _check_nik(type_, payload)
         cond = request.headers.get("If-None-Exist")
         if cond is not None:
             rid, doc, created = svc.conditional_create(principal, type_,
                                                        payload, cond)
             version = res.get_version(svc.conn, type_, rid) or 1
+            if created:
+                _audit(request, principal, "create", f"{type_}/{rid}")
             return _json(doc, status=201 if created else 200, headers={
                 "Location": f"/fhir-r4/v1/{type_}/{rid}",
                 "ETag": f'W/"{version}"'})
         rid, doc, version = svc.create(principal, type_, payload)
+        _audit(request, principal, "create", f"{type_}/{rid}")
         return _json(doc, status=201, headers={
             "Location": f"/fhir-r4/v1/{type_}/{rid}",
             "ETag": f'W/"{version}"'})
@@ -136,8 +161,10 @@ async def update(type_: str, rid: str, request: Request):
         _check_media(request)
         _check_type(type_)
         svc, principal = get_service(request), get_principal(request)
-        _, doc, version = svc.update(principal, type_, rid,
-                                     await _payload(request))
+        payload = await _payload(request)
+        _check_nik(type_, payload, res.get(svc.conn, type_, rid))
+        _, doc, version = svc.update(principal, type_, rid, payload)
+        _audit(request, principal, "update", f"{type_}/{rid}")
         return _json(doc, headers={"ETag": f'W/"{version}"'})
     except (FhirError, AuthzError) as exc:
         return _error(exc)
@@ -150,6 +177,7 @@ async def delete(type_: str, rid: str, request: Request):
         _check_type(type_)
         svc, principal = get_service(request), get_principal(request)
         svc.delete(principal, type_, rid)
+        _audit(request, principal, "delete", f"{type_}/{rid}")
         return Response(status_code=204)
     except (FhirError, AuthzError) as exc:
         return _error(exc)

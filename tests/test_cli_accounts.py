@@ -125,3 +125,38 @@ def test_disabled_username_cannot_be_reused(seeded):  # noqa: F811
     assert run_cli(["disable-account", "--username", "doctor"], seeded["env"]).returncode == 0
     p = add(seeded, "--role", "doctor", "--username", "doctor", "--name", "X")
     assert p.returncode == 1 and "already exists" in p.stderr
+
+
+@pytest.mark.parametrize("cmd", ["add-account", "set-password"])
+def test_cli_refuses_short_password(seeded, cmd):  # noqa: F811
+    env = {**seeded["env"], "NEW_PW": "123456789"}  # 9 characters
+    args = (["add-account", "--role", "admin", "--username", "adm9"]
+            if cmd == "add-account" else ["set-password", "--username", "admin"])
+    before = len(all_accounts(seeded["db"]))
+    p = run_cli([*args, "--from-env", "NEW_PW"], env)
+    assert p.returncode == 2, (p.stdout, p.stderr)
+    assert "10" in p.stderr and "123456789" not in p.stderr
+    assert len(all_accounts(seeded["db"])) == before
+    assert can_login(seeded["db"], "admin", "admin-pass-1")
+
+
+def test_cli_refuses_password_equal_to_username(seeded):  # noqa: F811
+    env = {**seeded["env"], "NEW_PW": "dr_panjang_1"}
+    p = run_cli(["add-account", "--role", "doctor", "--username", "dr_panjang_1",
+                 "--name", "X", "--from-env", "NEW_PW"], env)
+    assert p.returncode == 2 and "username" in p.stderr.lower()
+
+
+def test_unlock_account_cli(seeded):  # noqa: F811
+    app = create_app(Settings(db_path=seeded["db"], jwt_secret=SECRET))
+    pub = {"X-PRATA-Public": "1"}
+    with TestClient(app) as c:
+        for _ in range(5):
+            c.post("/auth/token", headers=pub,
+                   json={"username": "doctor", "password": "wrong-wrong-1"})
+        right = {"username": "doctor", "password": "doctor-pw"}
+        assert c.post("/auth/token", headers=pub, json=right).status_code == 401
+        p = run_cli(["unlock-account", "--username", "doctor"], seeded["env"])
+        assert p.returncode == 0, p.stderr
+        assert p.stdout.strip() == "unlocked doctor"
+        assert c.post("/auth/token", headers=pub, json=right).status_code == 200

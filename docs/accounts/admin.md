@@ -15,32 +15,44 @@ It asks for the password twice and prints `created admin supervisor1`.
 
 ## Log in
 
-- On this laptop: <http://127.0.0.1:8000/capture/sessions.html> (needs `make server`).
+- On this laptop: <http://127.0.0.1:8000/capture/login.html> (needs `make server`).
 - From anywhere: <https://prata.haifa.workers.dev> (needs `make server` and
-  `make tunnel` running on the laptop).
+  `make tunnel` running on the laptop); the address opens the login page.
 
-Log in on the **Sessions** page. The login lasts one hour and is shared by all tabs.
+After login an admin lands on **Ringkasan** (`/capture/admin/`, a placeholder until the
+dashboard of project 2). The login lasts one hour and is shared by all tabs.
 
 ## What this account can do today
 
-- **Register a board** (once per board): on **Capture**, connect the board (or **Use
-  simulated board**), then click **Register this board**.
-- **Create test patients:** on **Sessions**, *Test patients* → a label such as `S001` →
-  **Create test patient**. This makes *Sesi S001* with a synthetic NIK. Only test patients
-  are used; no real patient data.
-- **Open a session for a doctor:** on **Sessions**, pick the patient, a free board, a
-  label and the **doctor**, then **Open session**. This is also how a new doctor gets
-  their first patient (see [doctor.md](doctor.md)).
-- **End any session**, and see every session, board and patient.
+Everything below is on the dashboard (the top bar: **Ringkasan · Pasien · Dokter · Akun ·
+Papan · Sesi · Log · Capture · Review**). Nothing is ever deleted: entries are disabled
+(*Nonaktifkan*) or retired, so recordings never lose their patient.
+
+- **Ringkasan:** counts of active patients, doctors, accounts, boards, open sessions,
+  sessions with recordings and chunks, and the ten latest changes.
+- **Pasien:** search by name or NIK; create a patient (name, NIK, sex, birth date,
+  optional city, assigned doctors) and, in the same form, their login; edit (*Ubah*);
+  disable and enable. The NIK must be 16 digits starting `9900` (synthetic test NIKs; a
+  seeded record keeps its NIK while it is not changed). Disabling a patient also
+  disables their login; enabling does not re-enable it (do that on **Akun**).
+- **Dokter:** the same for doctors (name with title, NIK, sex, optional specialty such as
+  `Sp.JP`), with how many active patients each has. A doctor with an open session cannot
+  be disabled: end the session first.
+- **Akun:** every account; create a doctor or patient login for an existing record;
+  reset a password (you type it, the page shows it once, you pass it on); disable and
+  enable. Admin accounts: laptop commands only ([README.md](README.md)).
+- **Papan:** registered boards with their session; rename; retire (*Pensiunkan*, two
+  clicks). A board in use cannot be retired; a retired board's uploads are refused.
+  Registering stays on **Capture**: connect the board (or **Use simulated board**), then
+  **Register this board**.
+- **Sesi:** open a session (patient, then one of **that patient's assigned, active
+  doctors**, a free board, a label); end one (*Akhiri*, two clicks); filter by patient,
+  doctor or board; each session shows its recording (number of chunks, first and last
+  time). 50 per page, open sessions first.
+- **Log:** the audit log, newest first, filtered by user or action, 50 per page.
 - **Read and write every record** through the FHIR API (`/fhir-r4/v1/...`).
-- **Manage accounts** with the laptop commands in [README.md](README.md). This works only
-  on the laptop, never through the website.
 
 ## Not built yet
-
-> **Placeholder (not implemented yet):** account management in the website. Today
-> accounts are created only with `add-account` on the laptop, by design (the hosted
-> Worker blocks the account API). Fill this in if a page for it is ever designed.
 
 > **Placeholder (not implemented yet):** loading RME (medical record) and 12-lead ECG
 > data for a patient. Describe here how an admin brings that data in once the doctor's
