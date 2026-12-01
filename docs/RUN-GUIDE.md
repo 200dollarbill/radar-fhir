@@ -27,14 +27,20 @@ K-LC7 radar ──wires──> AtomS3R (G7=I, G8=Q) ──USB──> Chrome: Cap
 
 ## The website at a glance
 
-Every page has the same top bar: **PRATA · Sessions · Capture · Review**, with who is logged
-in on the right. Open it at <http://127.0.0.1:8000/capture/sessions.html>.
+Start at <http://127.0.0.1:8000/capture/login.html>. Every page has the same top bar with
+the pages of your role and who is logged in on the right: admin **Ringkasan · Sesi ·
+Capture · Review**, doctor **Pasien saya · Sesi · Capture · Review**, patient **Rekam
+saya**.
 
 | Page | Who | What it is for |
 |---|---|---|
-| **Sessions** | admin, doctor | Log in. See open and ended sessions, open a session (patient + board + label), end one. Admins also create test patients and see all boards |
-| **Capture** | anyone at the bedside with the board | Connect the board, see the raw and processed signal, Record and Stop |
-| **Review** | anyone | Load a saved recording file and compare the six display methods side by side |
+| **Masuk** (login) | everyone | One login for every role, then your own home |
+| **Ringkasan** | admin | Admin home (placeholder until the dashboard, project 2) |
+| **Pasien saya** | doctor | The patients assigned to you |
+| **Rekam saya** | patient | Patient home (placeholder until project 4) |
+| **Sesi** (Sessions) | admin, doctor | See open and ended sessions, open a session (patient + board + label), end one. Admins also create test patients and see all boards |
+| **Capture** | admin, doctor at the bedside with the board | Connect the board, see the raw and processed signal, Record and Stop |
+| **Review** | admin, doctor | Load a saved recording file and compare the six display methods side by side |
 
 Keep **Sessions and Capture in two tabs**. Leaving the Capture page drops the USB connection.
 The login is shared by all tabs and lasts one hour.
@@ -115,18 +121,32 @@ The board screen shows `Pra-TA radar`, `ONLINE` or `SENDING`, the sample counter
 is made on first boot and kept through later flashes. A full flash erase makes a new key;
 then register the board again (Step 5).
 
-### Step 4. Log in (Sessions page)
+### Step 4. Log in
 
-Open <http://127.0.0.1:8000/capture/sessions.html> and log in.
+Open <http://127.0.0.1:8000/capture/login.html> and log in. Each role lands on its own
+home (admin *Ringkasan*, doctor *Pasien saya*, patient *Rekam saya*); the top bar shows only
+that role's pages. Every page except the login page sends you here when you are not
+logged in, so log in before opening Sessions or Capture.
 
 | Account | Password | Can |
 |---|---|---|
 | `admin` | `FHIR_ADMIN_PASSWORD` at seed time (see the setup note above) | everything: register boards, create test patients, open and end any session, choose the doctor |
-| `doctor` | random, printed by `seed` (`doctor_password`), unless `FHIR_DOCTOR_PASSWORD` was set | open sessions for patients they already take part in, end their own sessions |
-| `patient` | random, printed by `seed` (`patient_password`), unless `FHIR_PATIENT_PASSWORD` was set | not this page (FHIR API only, own records) |
+| `doctor` | random, printed by `seed` (`doctor_password`), unless `FHIR_DOCTOR_PASSWORD` was set | open sessions for patients assigned to them or whose visits they took part in, end their own sessions |
+| `patient` | random, printed by `seed` (`patient_password`), unless `FHIR_PATIENT_PASSWORD` was set | *Rekam saya* only (a placeholder; FHIR API for own records) |
 
-*Login failed: wrong username or password* means exactly that. Reloading the page does not
-help. Run `set-password` (setup note above).
+*Nama pengguna atau kata sandi salah* means exactly that, or that the username is locked
+out (5 wrong passwords through the hosted site within 15 minutes; the answer is the same
+on purpose). Reloading the page does not help. Run `set-password` (setup note above), or
+`unlock-account --username <name>`. New passwords need at least 10 characters.
+
+**Once, after updating to the 2026-12-01 code:** stop the server, back up the database,
+and assign doctors to the patients of their past visits, so no doctor starts with an empty
+*Pasien saya*. It is safe to run again (it then prints `added 0`).
+
+```bash
+cp data/fhir_server.db data/fhir_server.db.bak-2026-12-01
+.venv/bin/python -m fhir_server migrate-assignments
+```
 
 ### Step 5. Register the board (admin, once per board)
 
@@ -208,8 +228,10 @@ like a real one. A red **SIMULATED** banner shows, and its chunks are marked `SI
 
 ## Accounts
 
-Create, list and disable logins with the laptop commands in `docs/accounts/README.md`.
-Each role has its own guide there (admin, doctor, patient).
+Create, list, disable and unlock logins with the laptop commands in
+`docs/accounts/README.md`. Admins can also manage doctor and patient accounts through the
+admin API, from the hosted site too; admin accounts only on the laptop. Each role has its
+own guide there (admin, doctor, patient).
 
 ## Hosted site (https://prata.haifa.workers.dev)
 
@@ -237,7 +259,9 @@ unset NEW_PW
 .venv/bin/python -m fhir_server disable-account --username patient
 ```
 
-Use long passwords for every account: the login limit stops fast bursts, not slow guessing.
+Use long passwords for every account. The Worker's per-address limit stops fast bursts;
+since 2026-12-01 the server also locks a username for 15 minutes after 5 wrong passwords
+through the hosted site (laptop logins are never locked; `unlock-account` clears it).
 
 ### Day to day
 
@@ -276,9 +300,9 @@ pages and publishes them (about 15 seconds). Server changes only need a restart 
 
 | You see | Why | Do |
 |---|---|---|
-| *Login failed: wrong username or password* | The stored password is the one from seed time | `set-password` (setup note) |
+| *Nama pengguna atau kata sandi salah* | Wrong password, or the username is locked out after 5 wrong tries through the hosted site | `set-password` (setup note), or `unlock-account --username <name>` |
 | *The board did not answer BOARD?* | Old firmware on the board | Flash the current firmware (Step 3) |
-| *Board ... is not registered* and no Register button | Not logged in as admin, or logged in another way | Log in as admin on Sessions, then **Check again** |
+| *Board ... is not registered* and no Register button | Not logged in as admin | Log in as admin, then **Check again** |
 | *No open session for board ...* | No session uses this board | Open one on Sessions (Step 6), then **Check again** |
 | *The server refused the board key* | The session ended, or the board was registered again | Open a new session; chunks already recorded stay in the browser |
 | *N chunks belong to another session* | Chunks recorded under an earlier session wait in the browser | Open that session's board again to send them; they upload only while that session is open |
@@ -289,7 +313,8 @@ pages and publishes them (about 15 seconds). Server changes only need a restart 
 | Connect board shows *No port selected* | The port picker was closed without choosing | Click Connect board again and pick the AtomS3R port |
 | *PRATA server is offline (laptop off or tunnel down)* (hosted site) | The laptop is off, or `make server` or `make tunnel` is not running | Start both. Chunks recorded meanwhile wait in the browser and upload by themselves |
 | *Login failed: Too many login attempts. Try again in a minute.* | Many logins from one address in a short time (hosted site) | Wait a minute, then log in with the right password |
-| 403 *Account management is only available on the PRATA laptop.* | The account API was called through the hosted site | Use the account commands on the laptop (`docs/accounts/README.md`) |
+| 403 *Akun admin hanya dibuat di laptop* | An admin account was requested through the API | Use `add-account --role admin` on the laptop (`docs/accounts/README.md`) |
+| A page sends you to the login page or to another page | Not logged in, login expired (one hour), or the page belongs to another role | Log in again; each role stays on its own pages |
 | `make tunnel` says *CLOUDFLARE_TUNNEL_TOKEN is not set*, or the tunnel never connects | The token is missing or wrong in `.env/prata.env` | `make tunnel-token`, then `make tunnel` |
 
 ## Where things are saved

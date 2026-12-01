@@ -77,6 +77,14 @@ do not reopen it.
   7 passed; check 2 (login rate limit) is partial: slow guessing is not stopped, fix is the
   owner's call. Not yet done: the owner's real-board check on the hosted address. Results:
   end of `docs/design/specs/2026-11-19-tidy-up-and-cloudflare-hosting-design.md`.
+- **Roles and app shell (project 1, 2026-12-01): implemented on branch
+  `feat/roles-app-shell`.** One login page (`/capture/login.html`), a home per role
+  (admin and patient homes are placeholders), role-aware top bar, patient assignment via
+  `Patient.generalPractitioner` (assigned doctor reads whole history), login lockout for
+  hosted logins, password rule, audit log, account API for admins from the web (admin
+  accounts CLI only). Local browser walk passed:
+  `docs/design/reports/2026-12-01-roles-browser-walk.md`. Not yet done: the
+  `migrate-assignments` run on the real database and the hosted walk (both need the owner).
 - The old roadmap's device profile is no longer the headline goal. Add a profile only
   if the website design needs one.
 
