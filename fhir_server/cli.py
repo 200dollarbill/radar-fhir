@@ -284,6 +284,22 @@ def cmd_unlock_account(args):
     print(f"unlocked {args.username}")
 
 
+def cmd_migrate_assignments(args):
+    """Spec D14, run once on the real database: doctors who took part in a
+    patient's visit become assigned to that patient. Safe to run again."""
+    from . import db as db_mod
+    from .config import Settings
+    from .services.fhir_service import FhirService
+    from .services.sessions import migrate_assignments
+    conn = db_mod.connect(args.db)
+    db_mod.init(conn)
+    added, problems = migrate_assignments(
+        FhirService(conn, Settings.from_env(db_path=args.db)))
+    for line in problems:
+        print(f"skipped {line}", file=sys.stderr)
+    print(f"added {added}")
+
+
 def cmd_serve(args):
     import uvicorn
 
@@ -329,6 +345,10 @@ def main(argv=None):
                          help="clear a login lockout (internet logins only)")
     unl.add_argument("--username", required=True)
     unl.set_defaults(fn=cmd_unlock_account)
+    sub.add_parser("migrate-assignments",
+                   help="assign doctors to the patients whose visits they"
+                        " took part in (run once)").set_defaults(
+        fn=cmd_migrate_assignments)
     serve = sub.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(fn=cmd_serve)

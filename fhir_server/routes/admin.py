@@ -14,7 +14,7 @@ from ..authz import AuthzError
 from ..repositories import accounts, audit
 from ..repositories import resources as res
 from ..services.fhir_service import FhirError
-from ..services.sessions import make_test_practitioner
+from ..services.sessions import make_test_practitioner, set_assignment
 from ..validation.issues import Issue
 from ..validation.outcome import to_outcome
 from .deps import audit_actor, get_principal, get_service
@@ -188,5 +188,22 @@ async def audit_log(request: Request):
         return _ok(audit.list(request.app.state.conn, limit=limit,
                               before_id=before, actor=q.get("actor") or None,
                               action=q.get("action") or None))
+    except (FhirError, AuthzError) as exc:
+        return _err(exc)
+
+
+@router.post("/assignments")
+async def assignment(request: Request):
+    """Assign a patient to a doctor, or remove that (spec D5)."""
+    try:
+        principal = _admin(request)
+        body = await _json_object(request)
+        assigned = body.get("assigned", True)
+        set_assignment(get_service(request), principal, body.get("patient"),
+                       body.get("practitioner"), assigned)
+        _log(request, principal, "assign" if assigned else "unassign",
+             body["patient"], {"practitioner": body["practitioner"]})
+        return _ok({"patient": body["patient"],
+                    "practitioner": body["practitioner"], "assigned": assigned})
     except (FhirError, AuthzError) as exc:
         return _err(exc)

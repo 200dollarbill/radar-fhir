@@ -285,7 +285,8 @@ class FhirService:
 
 
 SUPPORTED_PARAMS = {
-    "Patient": {"identifier", "name", "birthdate", "gender", "id"},
+    "Patient": {"identifier", "name", "birthdate", "gender", "id",
+                "general-practitioner"},
     "Practitioner": {"identifier", "name", "id"},
     "Organization": {"name", "id"},
     "Location": {"name", "organization", "id"},
@@ -357,15 +358,13 @@ def _search_impl(self, principal, resource_type, params):
     except _BadParam as exc:
         raise bad_param(str(exc), resource_type) from exc
     if principal.kind == "doctor":
-        if resource_type == "Encounter":
+        if resource_type in ("Encounter", "Observation"):
             matched = [d for d in matched
-                       if authz.doctor_reads_encounter(d, principal)]
-        elif resource_type == "Observation":
-            matched = [d for d in matched
-                       if authz.doctor_reads_observation(self.conn, principal, d)]
+                       if authz.doctor_reads_clinical(self.conn, principal,
+                                                      resource_type, d)]
         elif resource_type == "Patient":
             matched = [d for d in matched
-                       if authz.participates_in_patient(
+                       if authz.doctor_sees_patient(
                            self.conn, principal.ref, d.get("id"))]
     try:
         count = int(effective.get("_count", 50))
@@ -409,6 +408,9 @@ def _param_match(self, resource_type, doc, key, value):
                    and c.get("code") == want_code for c in codings)
     if key == "encounter":
         return (doc.get("encounter") or {}).get("reference") == value
+    if key == "general-practitioner":
+        return any((gp or {}).get("reference") == value
+                   for gp in doc.get("generalPractitioner") or [])
     if key == "participant":
         return any((p.get("individual") or {}).get("reference") == value
                    for p in doc.get("participant") or [])
