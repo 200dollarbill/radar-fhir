@@ -24,8 +24,9 @@ for the doctor. The integrated display is the decision support; the doctor decid
 a role-based app: plan `docs/design/plans/2026-12-01-roles-and-app-shell.md` first, then
 `2026-12-01-admin-dashboard.md`, then the test campaign `2026-12-01-system-test-campaign.md`
 (report in `docs/eval/`). Roadmap and specs: `docs/design/specs/2026-12-01-*.md`. The hosting work is on PR #1, not merged yet. Literature deepening (`docs/design/specs/2026-11-03-literature-deepening-design.md`;
-results in `docs/papers/search/`) has produced L1 to L8. The website architecture is not designed yet and gets its own
-brainstorm after that.
+results in `docs/papers/search/`) has produced L1 to L8. The website architecture is now designed
+(roadmap above); the doctor workspace and patient portal get their own brainstorm when
+their turn comes.
 
 **Thesis work starts at `proposal_CLAUDE.md`**: direction history, scope, urgency
 argument, fix list, open questions. The earlier FHIR-profile direction is superseded;
