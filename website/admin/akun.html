@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akun · PRATA</title>
+<link rel="stylesheet" href="/capture/site.css">
+</head>
+<body>
+<nav class="top" id="topnav" aria-label="Situs">
+  <span class="brand">PRATA</span>
+</nav>
+<main>
+<p id="load-error" class="notice warn" role="alert" hidden></p>
+<h1>Akun</h1>
+<section class="panel" aria-labelledby="h-list">
+  <h2 id="h-list">Semua akun</h2>
+  <p class="muted">Akun admin hanya dibuat dan diubah di laptop (<code>add-account</code>).</p>
+  <table>
+    <thead><tr><th>Nama pengguna</th><th>Peran</th><th>Rekam</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</section>
+<section class="panel" id="reset-panel" aria-labelledby="h-reset" hidden>
+  <h2 id="h-reset">Atur ulang kata sandi</h2>
+  <form id="reset-form" class="stack">
+    <p>Untuk <strong id="reset-user"></strong>. Sampaikan kata sandi baru kepada pengguna.</p>
+    <label>Kata sandi baru (min. 10 karakter) <input id="reset-password" type="text" autocomplete="off" required></label>
+    <div class="row"><button class="primary" type="submit">Simpan kata sandi</button><button type="button" id="reset-cancel">Batal</button></div>
+  </form>
+</section>
+<p id="reset-msg" role="status"></p>
+<section class="panel" aria-labelledby="h-new">
+  <h2 id="h-new">Akun baru</h2>
+  <form id="account-form" class="stack">
+    <label>Peran <select id="a-role"><option value="doctor">Dokter</option><option value="patient">Pasien</option></select></label>
+    <label>Rekam <select id="a-ref" required></select></label>
+    <label>Nama pengguna <input id="a-username" autocomplete="off" required pattern="[A-Za-z0-9._\-]{3,32}"></label>
+    <label>Kata sandi (min. 10 karakter) <input id="a-password" type="password" autocomplete="new-password" required></label>
+    <div><button class="primary" type="submit">Buat akun</button></div>
+  </form>
+  <p id="form-msg" role="status"></p>
+</section>
+<p id="error" class="error" role="alert"></p>
+</main>
+<script src="/capture/guard.js"></script>
+<script type="module" src="akun.js"></script>
+</body>
+</html>

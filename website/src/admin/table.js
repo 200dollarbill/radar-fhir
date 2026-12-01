@@ -1,6 +1,6 @@
 // Tables on the admin pages. Text only: values are data typed by people.
 
-// columns: [{ key, cls? }]; actions(row) -> [{ label, onClick, cls? }]
+// columns: [{ key, cls? }]; actions(row) -> [{ label, onClick(button), cls? }]
 export function render(tbody, rows, columns, { actions } = {}) {
   const doc = tbody.ownerDocument;
   tbody.replaceChildren();
@@ -19,7 +19,7 @@ export function render(tbody, rows, columns, { actions } = {}) {
         b.type = "button";
         b.textContent = a.label;
         if (a.cls) b.className = a.cls;
-        b.addEventListener("click", () => a.onClick());
+        b.addEventListener("click", () => a.onClick(b));
         td.append(b);
       }
       tr.append(td);

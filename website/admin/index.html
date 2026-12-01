@@ -13,11 +13,20 @@
 <main>
 <p id="load-error" class="notice warn" role="alert" hidden></p>
 <h1>Ringkasan</h1>
-<section class="panel">
-  <p>Halaman ini sedang dibangun.</p>
-  <p class="muted">Pengelolaan pasien, dokter, akun, papan dan log menyusul. Untuk sekarang buka
-    <a href="/capture/sessions.html">Sesi</a> untuk membuka sesi pengukuran.</p>
+<section class="panel" aria-labelledby="h-count">
+  <h2 id="h-count">Jumlah</h2>
+  <dl class="tiles" id="tiles"></dl>
+  <p class="muted">Pasien dan dokter: yang aktif. Rekaman: sesi yang punya minimal satu potongan data radar.</p>
 </section>
+<section class="panel" aria-labelledby="h-recent">
+  <h2 id="h-recent">Perubahan terakhir</h2>
+  <table>
+    <thead><tr><th>Waktu</th><th>Oleh</th><th>Tindakan</th><th>Sasaran</th><th>Dari</th></tr></thead>
+    <tbody id="recent-rows"></tbody>
+  </table>
+  <p><a href="/capture/admin/log.html">Lihat semua log</a></p>
+</section>
+<p id="error" class="error" role="alert"></p>
 </main>
 <script src="/capture/guard.js"></script>
 <script type="module" src="index.js"></script>

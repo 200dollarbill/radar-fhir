@@ -2,11 +2,16 @@
 
 import { LOGIN, norm } from "./roles.js";
 
-// Items per role (spec D3). Project 2 adds the admin dashboard pages here.
+// Items per role (roles spec D3, admin dashboard goals 1 to 7).
 const ITEMS = {
   admin: [
     { href: "/capture/admin/", label: "Ringkasan" },
-    { href: "/capture/sessions.html", label: "Sesi" },
+    { href: "/capture/admin/pasien.html", label: "Pasien" },
+    { href: "/capture/admin/dokter.html", label: "Dokter" },
+    { href: "/capture/admin/akun.html", label: "Akun" },
+    { href: "/capture/admin/papan.html", label: "Papan" },
+    { href: "/capture/admin/sesi.html", label: "Sesi" },
+    { href: "/capture/admin/log.html", label: "Log" },
     { href: "/capture/", label: "Capture" },
     { href: "/capture/review.html", label: "Review" },
   ],

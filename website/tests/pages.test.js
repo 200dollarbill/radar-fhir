@@ -48,6 +48,8 @@ const NEW_PAGES = [
   { file: "admin/index.html", script: "admin/index.js" },
   { file: "dokter/index.html", script: "dokter/index.js" },
   { file: "pasien/index.html", script: "pasien/index.js" },
+  ...["pasien", "dokter", "akun", "papan", "sesi", "log"].map((n) =>
+    ({ file: `admin/${n}.html`, script: `admin/${n}.js` })),
 ];
 
 for (const p of NEW_PAGES) {
@@ -67,7 +69,8 @@ for (const p of NEW_PAGES) {
     assert.doesNotMatch(html, /\son[a-z]+=/i, "no inline handlers");
     const js = read(p.script);
     assert.match(js, /window\.prataLoaded = true;\s*$/);
-    if (p.file !== "login.html") assert.match(js, /enforceRole\(/, "role guard called");
+    if (p.file.startsWith("admin/")) assert.match(js, /= start\(\);/, "admin page guard (page.js) called");
+    else if (p.file !== "login.html") assert.match(js, /enforceRole\(/, "role guard called");
   });
 }
 
@@ -75,4 +78,8 @@ test("existing pages call the role guard before their own code", () => {
   for (const f of ["app.js", "sessions.js", "review.js"]) {
     assert.match(read(f), /enforceRole\(/, f);
   }
+});
+
+test("the admin page helper runs the role guard", () => {
+  assert.match(read("src/admin/page.js"), /enforceRole\(location, localStorage\)/);
 });

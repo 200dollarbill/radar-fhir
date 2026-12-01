@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokter · PRATA</title>
+<link rel="stylesheet" href="/capture/site.css">
+</head>
+<body>
+<nav class="top" id="topnav" aria-label="Situs">
+  <span class="brand">PRATA</span>
+</nav>
+<main>
+<p id="load-error" class="notice warn" role="alert" hidden></p>
+<h1>Dokter</h1>
+<section class="panel" aria-labelledby="h-list">
+  <h2 id="h-list">Daftar dokter</h2>
+  <label><input id="show-inactive" type="checkbox"> Tampilkan nonaktif</label>
+  <table>
+    <thead><tr><th>Nama</th><th>Spesialis</th><th>NIK</th><th>JK</th><th>Pasien</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="list-note" class="muted"></p>
+  <div id="pager" class="row"></div>
+</section>
+<section class="panel" aria-labelledby="h-form">
+  <h2 id="h-form">Dokter baru</h2>
+  <form id="person-form" class="stack" novalidate>
+    <label>Nama dengan gelar <input id="f-name" required placeholder="dr. Ana Putri"></label>
+    <label>NIK (16 angka, diawali 9900) <input id="f-nik" inputmode="numeric" maxlength="16" required></label>
+    <label>Jenis kelamin <select id="f-gender"><option value="">—</option><option value="male">Laki-laki</option><option value="female">Perempuan</option></select></label>
+    <label>Spesialis (opsional) <input id="f-specialty" placeholder="Sp.JP"></label>
+      <fieldset id="login-fields">
+        <legend>Buat akun login (opsional)</legend>
+        <label>Nama pengguna <input id="f-username" autocomplete="off" pattern="[A-Za-z0-9._\-]{3,32}"></label>
+        <label>Kata sandi (min. 10 karakter) <input id="f-password" type="password" autocomplete="new-password"></label>
+      </fieldset>
+    <div class="row"><button class="primary" type="submit" id="f-submit">Simpan</button>
+      <button type="button" id="f-cancel" hidden>Batal ubah</button></div>
+  </form>
+  <p id="form-msg" role="status"></p>
+</section>
+<p id="error" class="error" role="alert"></p>
+</main>
+<script src="/capture/guard.js"></script>
+<script type="module" src="dokter.js"></script>
+</body>
+</html>

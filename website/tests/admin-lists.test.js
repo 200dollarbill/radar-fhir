@@ -84,7 +84,7 @@ test("table.render: text cells and action buttons", () => {
   const tbody = doc.createElement("tbody");
   const clicked = [];
   render(tbody, [{ name: "<b>x</b>", nik: "1" }], [{ key: "name" }, { key: "nik", cls: "mono" }], {
-    actions: (r) => [{ label: "Nonaktifkan", cls: "danger", onClick: () => clicked.push(r.name) }],
+    actions: (r) => [{ label: "Nonaktifkan", cls: "danger", onClick: (btn) => clicked.push([r.name, btn.textContent]) }],
   });
   const [tr] = tbody.children;
   assert.deepEqual(tr.children.slice(0, 2).map((td) => td.textContent), ["<b>x</b>", "1"]);
@@ -94,7 +94,7 @@ test("table.render: text cells and action buttons", () => {
   assert.equal(btn.textContent, "Nonaktifkan");
   assert.equal(btn.type, "button");
   btn.listeners.click();
-  assert.deepEqual(clicked, ["<b>x</b>"]);
+  assert.deepEqual(clicked, [["<b>x</b>", "Nonaktifkan"]]);
 });
 
 test("test_rows_paging", () => {
