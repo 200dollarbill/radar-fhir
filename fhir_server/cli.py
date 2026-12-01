@@ -181,7 +181,7 @@ def cmd_set_password(args):
     print(f"password updated for {args.username}")
 
 
-USERNAME = re.compile(r"[A-Za-z0-9._-]{3,32}")
+from .auth.policy import USERNAME  # noqa: E402  (shared with the account API)
 
 
 def _usage(message):
