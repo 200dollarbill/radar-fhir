@@ -5,8 +5,10 @@ from ..auth.jwt import Principal
 from ..authz import AuthzError
 from ..repositories import devices as devices_repo
 from ..repositories import resources as res
-from ..validation import parse, rules_common, rules_encounter, rules_master, \
-    rules_observation, rules_patient
+from .. import terminology
+from ..validation import parse, rules_careplan, rules_clinical_impression, \
+    rules_common, rules_condition, rules_encounter, rules_master, \
+    rules_medication_request, rules_observation, rules_patient
 from ..validation.issues import Issue
 
 
@@ -98,7 +100,22 @@ class FhirService:
                 payload, org_id=org, device_ref=device_ref,
                 assigned_patient=assigned,
                 encounter_getter=encounter_getter if principal is not None
-                and principal.kind == "device" else None)
+                and principal.kind == "device" else None,
+                doctor_entry=principal is not None and principal.kind == "doctor",
+                is_create=existing is None)
+        elif resource_type == "Condition":
+            out += rules_condition.validate_condition(
+                payload, org_id=org, icd10=terminology.icd10_concepts(self.conn),
+                is_create=existing is None)
+        elif resource_type == "MedicationRequest":
+            out += rules_medication_request.validate_medication_request(
+                payload, is_create=existing is None)
+        elif resource_type == "CarePlan":
+            out += rules_careplan.validate_careplan(
+                payload, is_create=existing is None)
+        elif resource_type == "ClinicalImpression":
+            out += rules_clinical_impression.validate_clinical_impression(
+                payload, is_create=existing is None)
         # (final review issue 5) references are checked on update too
         out += rules_common.check_references(payload, resource_type,
                                              self._exists)
@@ -143,6 +160,11 @@ class FhirService:
                            "system": f"http://sys-ids.kemkes.go.id/observation/{org}",
                            "value": new_id}]
             doc["identifier"] = idents
+        if resource_type == "Condition" and not doc.get("identifier"):
+            doc["identifier"] = [{
+                "use": "official",
+                "system": f"http://sys-ids.kemkes.go.id/condition/{org}",
+                "value": new_id}]
         return new_id, doc
 
     def create(self, principal, resource_type, payload):
