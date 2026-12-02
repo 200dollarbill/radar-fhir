@@ -24,18 +24,18 @@ export default {
     try {
       path = decodeURIComponent(url.pathname);
     } catch {
-      return outcome(400, "invalid", "Malformed address.");
+      return outcome(400, "invalid", "Alamat tidak valid.");
     }
 
     if (!API.test(path)) {
-      return outcome(404, "not-found", "Not found.");
+      return outcome(404, "not-found", "Tidak ditemukan.");
     }
 
     if (request.method === "POST" && path === "/auth/token") {
       const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
       const { success } = await env.LOGIN_LIMIT.limit({ key });
       if (!success) {
-        return outcome(429, "throttled", "Too many login attempts. Try again in a minute.", { "Retry-After": "60" });
+        return outcome(429, "throttled", "Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.", { "Retry-After": "60" });
       }
     }
 
@@ -52,7 +52,7 @@ export default {
     try {
       res = await env.LAPTOP.fetch(forward);
     } catch {
-      return outcome(503, "transient", "PRATA server is offline (laptop off or tunnel down).", { "Retry-After": "30" });
+      return outcome(503, "transient", "Server PRATA sedang mati (laptop mati atau tunnel terputus).", { "Retry-After": "30" });
     }
     const out = new Response(res.body, res);
     out.headers.set("X-Content-Type-Options", "nosniff");

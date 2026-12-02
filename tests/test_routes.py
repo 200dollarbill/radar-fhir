@@ -157,7 +157,7 @@ def test_account_ref_must_exist(client):
 
 def test_capture_page_served(client):
     r = client.get("/capture/")
-    assert r.status_code == 200 and "Raw signal" in r.text
+    assert r.status_code == 200 and "sinyal mentah" in r.text
 
 
 def test_capture_module_has_js_mime(client):

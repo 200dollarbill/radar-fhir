@@ -3,7 +3,7 @@
 // literals that hold a space, outside comments, console calls and imports. A hit is a
 // whole English word from ENGLISH_WORDS. Technical terms stay English (spec glossary) and
 // are not in the list; nor are loanwords Indonesian uses (server, browser, detail) or the
-// pages use as names (Log, Label, File, Capture, Review).
+// pages use as names (Log, Label, File, Capture, Review, akun login).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ export const ENGLISH_WORDS = new Set([
   "current", "create", "test", "window", "start", "click", "waiting", "saved", "saving",
   "samples", "chunks", "rejected", "lines", "gaps", "storage",
   "unreachable", "running", "nothing", "it", "its", "this", "that", "here", "show", "load",
-  "username", "password", "log", "login", "logout", "plane", "band", "breathing", "keeps",
+  "username", "password", "logout", "logged", "plane", "band", "breathing", "keeps",
   "shape", "loses", "means", "simulated", "end", "default", "fit", "points", "circle", "arc", "under", "spread", "radius", "limit", "sign", "arbitrary", "used", "because", "around", "fitted", "flat", "wiring", "aim", "compares", "six", "ways", "turning", "into", "on", "units", "loaded", "could", "read", "missing", "sees", "same", "right", "left",
 ]);
 // Technical terms the glossary keeps; removed before the word check.
@@ -51,9 +51,12 @@ function jsTexts(src) {
   src.split("\n").forEach((line, i) => {
     const code = line.replace(/^\s*\/\/.*$/, "").replace(/\s\/\/ .*$/, "");
     if (/console\.|^\s*import |^\s*\*|^\s*\/\*/.test(code)) return;
-    if (/`BOARD |className\s*=/.test(code)) return; // firmware protocol line; CSS class names
+    // firmware protocol line; CSS class names; FHIR coding display (data, not page text)
+    if (/`BOARD |className\s*=|\bdisplay: "/.test(code)) return;
     for (const m of code.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
-      const text = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ");
+      // ${...} parts are code; a nested template leaves an unbalanced "${", cut there
+      const text = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ").replace(/\$\{.*$/, "");
+      if (/^\//.test(text)) continue; // API path
       if (/\s/.test(text.trim())) out.push({ line: i + 1, text });
     }
   });
@@ -66,11 +69,22 @@ export function englishHits(file) {
   return texts.filter((t) => englishWords(t.text).length > 0);
 }
 
-export const FILES = [
-  "index.html", "app.js", "src/card.js", "src/recstate.js", "src/board.js",
-  "src/recording.js", "src/plot.js", "src/serial.js",
-  "review.html", "review.js", "src/dsp/describe.js",
-];
+import { readdirSync, statSync } from "node:fs";
+const ROOT = new URL("../", import.meta.url);
+// Every page and script under website/, except tests, the evaluation tool and
+// src/observation.js (its only English text is FHIR display data).
+// src/jsonlines.js and src/dsp/demod.js: parse reasons and programmer errors, never shown.
+const SKIP = new Set(["tests", "eval", "node_modules", "src/observation.js", "src/jsonlines.js",
+  "src/dsp/demod.js"]);
+function walk(dir) {
+  return readdirSync(new URL(dir, ROOT)).flatMap((name) => {
+    const rel = dir + name;
+    if (SKIP.has(rel)) return [];
+    if (statSync(new URL(rel, ROOT)).isDirectory()) return walk(rel + "/");
+    return /\.(html|js|mjs)$/.test(name) ? [rel] : [];
+  });
+}
+export const FILES = walk("").sort();
 
 test("guard catches English and passes Indonesian", () => {
   assert.deepEqual(englishWords("Connect board"), ["Connect", "board"]);

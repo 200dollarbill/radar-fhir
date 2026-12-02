@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 
 async function getJson(auth, url) {
   const res = await fetch(url, { headers: authHeaders(auth) });
-  if (res.status === 401) { clearAuth(localStorage); location.replace(LOGIN); throw new Error("logged out"); }
+  if (res.status === 401) { clearAuth(localStorage); location.replace(LOGIN); throw new Error("sudah keluar"); }
   if (!res.ok) throw new Error(await apiError(res));
   return res.json();
 }
@@ -53,7 +53,7 @@ async function loadPatients(auth) {
       : extra.name || extra.identifier ? "Tidak ada pasien yang cocok." : "Belum ada pasien yang ditugaskan kepada Anda.";
   } catch (err) {
     $("status").textContent = "";
-    if (err.message !== "logged out") $("error").textContent = `Daftar pasien gagal dimuat: ${err.message}`;
+    if (err.message !== "sudah keluar") $("error").textContent = `Daftar pasien gagal dimuat: ${err.message}`;
   }
 }
 

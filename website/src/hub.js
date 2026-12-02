@@ -73,7 +73,7 @@ export class LineHub {
       return "ended";
     } catch (e) {
       this.state = "failed";
-      this.error = e ?? new Error("line source failed");
+      this.error = e ?? new Error("sumber data papan gagal");
       for (const s of this.subs) s._end(this.error);
       return "disconnected";
     } finally {
