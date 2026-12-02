@@ -17,8 +17,8 @@ def get_principal(request: Request) -> Principal:
     header = request.headers.get("Authorization", "")
     if not header.startswith("Bearer "):
         raise FhirError([Issue(code="security",
-                               details_text="Authorization: Bearer <token>"
-                                            " is required",
+                               details_text="Header Authorization: Bearer <token>"
+                                            " wajib ada",
                                rule_number=20007)], 401)
     token = header.removeprefix("Bearer ").strip()
     try:
@@ -31,7 +31,7 @@ def get_principal(request: Request) -> Principal:
         if principal.account_id and not accounts_repo.get(
                 request.app.state.conn, principal.account_id):
             raise FhirError([Issue(code="security",
-                                   details_text="Account disabled",
+                                   details_text="Akun ini dinonaktifkan",
                                    rule_number=20007)], 401)
         return principal
     row = devices_repo.resolve_token(request.app.state.conn, token)
@@ -52,7 +52,7 @@ def get_principal(request: Request) -> Principal:
         return Principal(kind="device", device_id=board["device_id"],
                          patient_id=sess["patient_ref"] if sess else None)
     raise FhirError([Issue(code="security",
-                           details_text="Invalid or expired token",
+                           details_text="Sesi masuk Anda sudah habis. Silakan masuk lagi.",
                            rule_number=20007)], 401)
 
 

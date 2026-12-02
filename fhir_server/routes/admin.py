@@ -42,7 +42,7 @@ def _bad(text, status=400, code="value"):
 def _admin(request: Request):
     principal = get_principal(request)
     if principal.kind != "admin":
-        raise AuthzError("Only admins may manage accounts")
+        raise AuthzError("Hanya admin yang boleh mengatur akun")
     return principal
 
 
@@ -50,9 +50,9 @@ async def _json_object(request: Request) -> dict:
     try:
         body = await request.json()
     except Exception:
-        raise _bad("Body must be valid JSON", code="format") from None
+        raise _bad("Isi permintaan bukan JSON yang benar", code="format") from None
     if not isinstance(body, dict):
-        raise _bad("Body must be a JSON object", code="format")
+        raise _bad("Isi permintaan harus berupa objek JSON", code="format")
     return body
 
 
@@ -84,7 +84,7 @@ async def create_account(request: Request):
             raise AuthzError("Akun admin hanya dibuat di laptop")
         if not isinstance(username, str) or not isinstance(password, str) \
                 or role not in ROLE_TYPE:
-            raise _bad("username, password and role (doctor|patient) required")
+            raise _bad("Nama pengguna, kata sandi dan peran (doctor|patient) wajib diisi")
         if not policy.USERNAME.fullmatch(username):
             raise _bad("Nama pengguna 3 sampai 32 huruf, angka, titik,"
                        " garis bawah atau tanda hubung")
@@ -92,25 +92,25 @@ async def create_account(request: Request):
         if problem:
             raise _bad(problem)
         if any(a["username"] == username for a in accounts.list_all(conn)):
-            raise _bad(f"Found duplicate resource: Account {username}", 409,
+            raise _bad(f"Nama pengguna {username} sudah dipakai", 409,
                        "duplicate")
         rtype = ROLE_TYPE[role]
         if ref is not None:
             if not isinstance(ref, str) or not ref.startswith(rtype + "/"):
-                raise _bad(f"ref must be {rtype}/<id>")
+                raise _bad(f"ref harus berbentuk {rtype}/<id>")
             if not res.exists(conn, rtype, ref.split("/", 1)[1]):
                 raise FhirError([Issue(
-                    code="value", details_text=f"Unresolvable reference: {ref}",
+                    code="value", details_text=f"Referensi tidak ditemukan: {ref}",
                     expression="Account.ref", rule_number=20002)], 400)
         elif role == "doctor" and isinstance(name, str) and name.strip():
             prac = make_test_practitioner(get_service(request), name.strip())
             ref = f"Practitioner/{prac['id']}"
         else:
-            raise _bad("doctor needs ref or name; patient needs ref")
+            raise _bad("Akun dokter perlu ref atau nama; akun pasien perlu ref")
         try:
             accounts.create(conn, username, hash_password(password), role, ref)
         except sqlite3.IntegrityError:
-            raise _bad(f"Found duplicate resource: Account {username}", 409,
+            raise _bad(f"Nama pengguna {username} sudah dipakai", 409,
                        "duplicate") from None
         _log(request, principal, "account_create", username,
              {"role": role, "ref": ref})
@@ -164,7 +164,7 @@ async def reset_password(username: str, request: Request):
         _managed(conn, username)
         password = (await _json_object(request)).get("password")
         if not isinstance(password, str):
-            raise _bad("password required")
+            raise _bad("Kata sandi wajib diisi")
         problem = policy.check_password(username, password)
         if problem:
             raise _bad(problem)
@@ -185,7 +185,7 @@ async def audit_log(request: Request):
             limit = min(max(int(q.get("limit", 50)), 1), 200)
             before = int(q["before"]) if q.get("before") else None
         except ValueError:
-            raise _bad("limit and before must be whole numbers") from None
+            raise _bad("limit dan before harus bilangan bulat") from None
         return _ok(audit.list(request.app.state.conn, limit=limit,
                               before_id=before, actor=q.get("actor") or None,
                               action=q.get("action") or None))
@@ -237,7 +237,7 @@ RTYPE = {"patients": ("Patient", "patient"), "doctors": ("Practitioner", "doctor
 @router.post("/{kind}")
 async def create_person(kind: str, request: Request):
     if kind not in RTYPE:
-        return _err(_bad("Not found", 404, "not-found"))
+        return _err(_bad("Tidak ditemukan", 404, "not-found"))
     rtype, word = RTYPE[kind]
     try:
         principal = _admin(request)
@@ -254,7 +254,7 @@ async def create_person(kind: str, request: Request):
 @router.put("/{kind}/{rid}")
 async def update_person(kind: str, rid: str, request: Request):
     if kind not in RTYPE:
-        return _err(_bad("Not found", 404, "not-found"))
+        return _err(_bad("Tidak ditemukan", 404, "not-found"))
     rtype, word = RTYPE[kind]
     try:
         principal = _admin(request)
@@ -271,7 +271,7 @@ async def update_person(kind: str, rid: str, request: Request):
 @router.post("/{kind}/{rid}/active")
 async def set_person_active(kind: str, rid: str, request: Request):
     if kind not in RTYPE:
-        return _err(_bad("Not found", 404, "not-found"))
+        return _err(_bad("Tidak ditemukan", 404, "not-found"))
     rtype, word = RTYPE[kind]
     try:
         principal = _admin(request)

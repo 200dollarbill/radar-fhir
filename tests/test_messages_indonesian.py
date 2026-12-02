@@ -16,7 +16,8 @@ ENGLISH_WORDS = {
     "must", "not", "found", "invalid", "expected", "unknown", "unsupported", "required",
     "only", "may", "cannot", "failed", "failure", "disabled", "wrong", "missing",
     "already", "allowed", "error", "should", "does", "is", "are", "the", "with", "and",
-    "or", "of", "for", "to", "at", "be",
+    "or", "of", "for", "to", "at", "be", "needs", "requires", "illegal", "unresolvable",
+    "duplicate", "has", "no", "exactly", "characters", "account", "transition", "access", "denied",
 }
 # Hyphenated FHIR codes (entered-in-error, in-progress) count as one word.
 _WORD = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*")
@@ -25,6 +26,8 @@ _DEV_CALLS = {"print", "debug", "info", "warning", "warn", "exception", "critica
               "add_argument", "add_parser", "ArgumentParser", "ValueError", "KeyError",
               "TypeError", "RuntimeError", "AssertionError", "NotImplementedError",
               "SystemExit", "execute", "executescript"}
+
+_SQL = re.compile(r"\s*(SELECT|INSERT|UPDATE|DELETE|CREATE|WHERE|AND|ORDER|FROM)\b")
 
 
 def _call_name(node):
@@ -55,6 +58,8 @@ def english_hits(paths):
             text = node.value
             if id(node) in skip or " " not in text.strip():
                 continue
+            if _SQL.match(text):
+                continue
             if {w.lower() for w in _WORD.findall(text)} & ENGLISH_WORDS:
                 hits.append((str(path.relative_to(ROOT.parent)), node.lineno, text))
     return hits
@@ -77,4 +82,10 @@ def test_guard_catches_english():
 
 def test_validation_messages_indonesian():
     hits = english_hits(sorted((ROOT / "validation").glob("*.py")))
+    assert hits == [], _fmt(hits)
+
+
+def test_all_server_messages_indonesian():
+    paths = sorted(p for p in ROOT.rglob("*.py") if p.name != "cli.py")
+    hits = english_hits(paths)
     assert hits == [], _fmt(hits)

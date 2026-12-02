@@ -34,14 +34,14 @@ def _check_media(request: Request):
     accept = request.headers.get("accept")
     if accept and not any(t in accept for t in _ACCEPT_OK):
         raise FhirError([Issue(code="not-supported",
-                               details_text="Accept must allow"
+                               details_text="Header Accept harus mengizinkan"
                                             " application/fhir+json")], 406)
     if request.method in ("POST", "PUT"):
         ct = request.headers.get("content-type", "")
         if not any(ct.startswith(t) for t in _INPUT_CT):
             raise FhirError([Issue(code="not-supported",
-                                   details_text="Content-Type must be"
-                                                " application/json or"
+                                   details_text="Content-Type harus"
+                                                " application/json atau"
                                                 " application/fhir+json")], 415)
 
 
@@ -50,11 +50,11 @@ async def _payload(request: Request) -> dict:
         body = await request.json()
     except Exception:
         raise FhirError([Issue(code="format",
-                               details_text="Body must be valid JSON",
+                               details_text="Isi permintaan bukan JSON yang benar",
                                rule_number=10132)], 400)
     if not isinstance(body, dict):
         raise FhirError([Issue(code="format",
-                               details_text="Body must be a JSON object")], 400)
+                               details_text="Isi permintaan harus berupa objek JSON")], 400)
     return body
 
 
@@ -78,7 +78,7 @@ def _check_nik(type_, payload, previous=None):
 def _check_type(type_):
     if type_ not in _TYPES:
         raise FhirError([Issue(code="not-found",
-                               details_text=f"Unsupported resource type"
+                               details_text=f"Jenis resource tidak didukung:"
                                             f" {type_}")], 404)
 
 
@@ -91,7 +91,7 @@ async def provision(rid: str, request: Request):
         patient = body.get("patient")
         if not isinstance(patient, str) or not patient.startswith("Patient/"):
             raise FhirError([Issue(code="value",
-                                   details_text='body must be'
+                                   details_text='Isi permintaan harus berbentuk'
                                                ' {"patient": "Patient/{id}"}')],
                             400)
         token = svc.provision_device(principal, rid, patient)
@@ -179,7 +179,7 @@ def _if_match(request: Request):
     m = _IF_MATCH.match(raw.strip())
     if not m:
         raise FhirError([Issue(code="value",
-                               details_text='If-Match must be W/"<version>"',
+                               details_text='If-Match harus berbentuk W/"<version>"',
                                expression="If-Match")], 400)
     return int(m.group(1))
 

@@ -84,7 +84,7 @@ def validate_encounter(payload, *, existing, org_id, duplicate_fn=None):
         if new_status != old_status and not forward:
             out.append(Issue(
                 code="value",
-                details_text=f"Illegal Encounter.status transition"
+                details_text=f"Perubahan Encounter.status tidak diizinkan:"
                              f" {old_status} -> {new_status}",
                 expression="Encounter.status", rule_number=R_WAJIB_MISSING))
         if new_status == "in-progress" and new_seq != ["arrived", "in-progress"]:

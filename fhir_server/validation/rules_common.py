@@ -233,7 +233,7 @@ def check_references(payload, resource_type, exists_fn):
                     elif not exists_fn(t, rid):
                         issues.append(Issue(
                             code="value",
-                            details_text=f"Unresolvable reference: {ref}",
+                            details_text=f"Referensi tidak ditemukan: {ref}",
                             expression=f"{resource_type}.{path}",
                             rule_number=L_UNRESOLVABLE_REFERENCE))
             for k, v in node.items():

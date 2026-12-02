@@ -89,7 +89,7 @@ def recording_index(conn):
 
 def check_label(label):
     if not isinstance(label, str) or not LABEL.fullmatch(label):
-        raise _err(400, "label must be 1 to 32 letters, digits or hyphens")
+        raise _err(400, "Label harus 1 sampai 32 huruf, angka atau tanda hubung")
 
 
 def make_test_patient(svc: FhirService, label):
@@ -111,7 +111,7 @@ def make_test_patient(svc: FhirService, label):
         except FhirError as exc:
             if exc.status != 409:
                 raise
-    raise _err(500, "could not allocate a unique synthetic NIK", "exception")
+    raise _err(500, "Tidak bisa membuat NIK sintetis yang unik", "exception")
 
 
 def make_test_practitioner(svc: FhirService, name):
@@ -129,7 +129,7 @@ def make_test_practitioner(svc: FhirService, name):
         except FhirError as exc:
             if exc.status != 409:
                 raise
-    raise _err(500, "could not allocate a unique synthetic NIK", "exception")
+    raise _err(500, "Tidak bisa membuat NIK sintetis yang unik", "exception")
 
 
 def open_visit(svc: FhirService, principal, patient_id, practitioner_ref, label):
@@ -137,7 +137,7 @@ def open_visit(svc: FhirService, principal, patient_id, practitioner_ref, label)
     org = (res.list(svc.conn, "Organization") or [None])[0]
     loc = (res.list(svc.conn, "Location") or [None])[0]
     if not org or not loc:
-        raise _err(409, 'database not seeded: run "seed" first', "not-found")
+        raise _err(409, 'Database belum diisi: jalankan "seed" dulu', "not-found")
     now = _now()
     enc_id, enc, _ = svc.create(principal, "Encounter", {
         "resourceType": "Encounter",
@@ -184,20 +184,20 @@ class SessionService:
     @staticmethod
     def _staff(principal):
         if principal.kind not in ("admin", "doctor"):
-            raise authz.AuthzError("Only admins and doctors may manage sessions")
+            raise authz.AuthzError("Hanya admin dan dokter yang boleh mengatur sesi")
 
     @staticmethod
     def _admin(principal, what):
         if principal.kind != "admin":
-            raise authz.AuthzError(f"Only admins may {what}")
+            raise authz.AuthzError(f"Hanya admin yang boleh {what}")
 
     # --- boards ---
     def register_board(self, principal, serial, key):
-        self._admin(principal, "register boards")
+        self._admin(principal, "mendaftarkan papan")
         if not isinstance(serial, str) or not BOARD_ID.fullmatch(serial):
-            raise _err(400, "id must be 12 upper-case hex digits or SIM- and 8")
+            raise _err(400, "id harus 12 digit hex huruf besar, atau SIM- lalu 8 digit")
         if not isinstance(key, str) or not BOARD_KEY.fullmatch(key):
-            raise _err(400, "key must be 64 lower-case hex digits")
+            raise _err(400, "key harus 64 digit hex huruf kecil")
         known = boards_repo.get(self.conn, serial)
         if known:
             boards_repo.register(self.conn, serial, known["device_id"], key)
@@ -231,14 +231,14 @@ class SessionService:
         board = boards_repo.by_key(self.conn, key or "")
         if not board or board["serial"] != serial:
             raise FhirError([Issue(code="security", rule_number=20007,
-                                   details_text="Unknown board or wrong key")], 401)
+                                   details_text="Papan tidak dikenal atau kuncinya salah")], 401)
         if board_retired(self.conn, board):
             raise _err(409, f"Papan {serial} sudah dipensiunkan; pakai papan lain.",
                        "business-rule")
         sess = boards_repo.open_session(self.conn, serial)
         if not sess:
-            raise _err(404, f"Board {serial} has no open session. Open one on"
-                            " the Sessions page.", "not-found")
+            raise _err(404, f"Papan {serial} belum punya sesi yang terbuka. Buka sesi"
+                            " di halaman Sesi.", "not-found")
         org = (res.list(self.conn, "Organization") or [{}])[0].get("id", "")
         patient = res.get(self.conn, "Patient", _id(sess["patient_ref"]))
         return {"board": serial, "device": f"Device/{board['device_id']}",
@@ -247,10 +247,10 @@ class SessionService:
                 "label": sess["label"], "session": sess["id"]}
 
     def _board(self, principal, serial):
-        self._admin(principal, "manage boards")
+        self._admin(principal, "mengatur papan")
         board = boards_repo.get(self.conn, serial or "")
         if not board:
-            raise _err(404, f"Board {serial} is not registered", "not-found")
+            raise _err(404, f"Papan {serial} belum terdaftar", "not-found")
         return board, dict(res.get(self.conn, "Device", board["device_id"]))
 
     def rename_board(self, principal, serial, name):
@@ -274,7 +274,7 @@ class SessionService:
 
     # --- patients ---
     def create_test_patient(self, principal, label):
-        self._admin(principal, "create test patients")
+        self._admin(principal, "membuat pasien uji")
         p = make_test_patient(self.fhir, label)
         return {"patient": f"Patient/{p['id']}", "name": _name(p)}
 
@@ -321,10 +321,10 @@ class SessionService:
         check_label(label)
         board = boards_repo.get(self.conn, serial or "")
         if not board:
-            raise _err(404, f"Board {serial} is not registered", "not-found")
+            raise _err(404, f"Papan {serial} belum terdaftar", "not-found")
         pid = _id(patient_ref or "")
         if not pid or not res.exists(self.conn, "Patient", pid):
-            raise _err(404, f"Patient {patient_ref} not found", "not-found")
+            raise _err(404, f"Pasien {patient_ref} tidak ditemukan", "not-found")
         if principal.kind == "doctor":
             if not authz.assigned(self.conn, principal.ref, pid):  # Q4, D15
                 raise authz.AuthzError(authz.NOT_ASSIGNED)
@@ -337,14 +337,14 @@ class SessionService:
                            "business-rule")
             prac_ref = practitioner
             if not res.exists(self.conn, "Practitioner", _id(prac_ref)):
-                raise _err(404, f"{prac_ref} not found", "not-found")
+                raise _err(404, f"{prac_ref} tidak ditemukan", "not-found")
             if not authz.assigned(self.conn, prac_ref, pid):
                 raise _err(409, f"Dokter {prac_ref} tidak ditugaskan untuk pasien"
                                 " ini; tugaskan dulu di halaman Pasien.",
                            "business-rule")
         self._in_use(pid, prac_ref, board["device_id"])
         if boards_repo.open_session(self.conn, serial):
-            raise _err(409, f"Board {serial} already has an open session", "conflict")
+            raise _err(409, f"Papan {serial} sudah punya sesi yang terbuka", "conflict")
         enc_id, made = self._visit_for(principal, pid, prac_ref, label)
         try:
             sid = boards_repo.start_session(
@@ -354,7 +354,7 @@ class SessionService:
         except sqlite3.IntegrityError:
             if made:  # lost a race; close only the visit this call opened
                 finish_visit(self.fhir, ADMIN, enc_id)
-            raise _err(409, f"Board {serial} already has an open session",
+            raise _err(409, f"Papan {serial} sudah punya sesi yang terbuka",
                        "conflict") from None
         return self._view(boards_repo.get_session(self.conn, sid))
 
@@ -395,11 +395,11 @@ class SessionService:
         self._staff(principal)
         s = boards_repo.get_session(self.conn, session_id)
         if not s:
-            raise _err(404, "Session not found", "not-found")
+            raise _err(404, "Sesi tidak ditemukan", "not-found")
         if principal.kind == "doctor" and s["practitioner_ref"] != principal.ref:
-            raise authz.AuthzError("Doctors may end only their own sessions")
+            raise authz.AuthzError("Dokter hanya boleh mengakhiri sesinya sendiri")
         if s["ended"]:
-            raise _err(409, "Session already ended", "conflict")
+            raise _err(409, "Sesi ini sudah selesai", "conflict")
         # D22: the visit stays open; the doctor finishes it on the patient page
         boards_repo.end_session(self.conn, session_id)
         return self._view(boards_repo.get_session(self.conn, session_id))
@@ -413,15 +413,15 @@ def set_assignment(svc: FhirService, principal, patient_ref, practitioner_ref,
     def ref_of(value, rtype, field):
         if not isinstance(value, str) or not value.startswith(rtype + "/") \
                 or not _id(value):
-            raise _err(400, f"{field} must be {rtype}/<id>")
+            raise _err(400, f"{field} harus berbentuk {rtype}/<id>")
         if not res.exists(svc.conn, rtype, _id(value)):
-            raise _err(404, f"{value} not found", "not-found")
+            raise _err(404, f"{value} tidak ditemukan", "not-found")
         return value
 
     patient_ref = ref_of(patient_ref, "Patient", "patient")
     practitioner_ref = ref_of(practitioner_ref, "Practitioner", "practitioner")
     if not isinstance(assigned, bool):
-        raise _err(400, "assigned must be true or false")
+        raise _err(400, "assigned harus true atau false")
     if assigned and (res.get(svc.conn, "Practitioner", _id(practitioner_ref))
                      or {}).get("active") is False:
         raise _err(409, f"Dokter {practitioner_ref} tidak aktif; tidak dapat"

@@ -170,7 +170,7 @@ def test_board_session_errors(api, admin):
     assert api.post("/api/board/session", json=ok).status_code == 401
     r = api.post("/api/board/session", json=ok, headers=board_key(KEY_A))
     assert r.status_code == 404
-    assert "no open session" in r.text.lower()
+    assert "belum punya sesi yang terbuka" in r.text.lower()
 
 
 def test_ending_a_session_keeps_the_visit_open_and_stops_uploads(api, admin):

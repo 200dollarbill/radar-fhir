@@ -181,8 +181,8 @@ class FhirService:
         if res.exists(self.conn, resource_type, new_id):
             raise FhirError([Issue(
                 code="duplicate",
-                details_text=f"Id collision: {resource_type}/{new_id}"
-                             " already exists (refusing to overwrite)")], 409)
+                details_text=f"Id bentrok: {resource_type}/{new_id}"
+                             " sudah ada (tidak ditimpa)")], 409)
         res.put(self.conn, resource_type, new_id, doc)
         self._after_entry_write(resource_type, doc)
         return new_id, res.get(self.conn, resource_type, new_id), 1
@@ -207,12 +207,12 @@ class FhirService:
                                     expression="If-None-Exist")], 400)
         parts = (header or "").split("&")
         if len(parts) != 1 or not parts[0].startswith("identifier="):
-            raise bad("If-None-Exist must be exactly one identifier=value"
-                      " parameter")
+            raise bad("If-None-Exist harus berisi tepat satu parameter"
+                      " identifier=value")
         raw = parts[0][len("identifier="):]
         value = raw.partition("|")[2] if "|" in raw else raw
         if not value:
-            raise bad("If-None-Exist identifier value is empty")
+            raise bad("Nilai identifier di If-None-Exist kosong")
         return value
 
     def conditional_create(self, principal, resource_type, payload,
@@ -223,16 +223,16 @@ class FhirService:
         if resource_type != "Observation":
             raise FhirError([Issue(
                 code="not-supported",
-                details_text="Conditional create is supported for Observation"
-                             " only", expression="If-None-Exist")], 400)
+                details_text="Conditional create hanya untuk"
+                             " Observation", expression="If-None-Exist")], 400)
         idents = payload.get("identifier") if isinstance(payload, dict) else None
         if not isinstance(idents, list) or not any(
                 isinstance(i, dict) and i.get("value") == value
                 for i in idents):
             raise FhirError([Issue(
                 code="value",
-                details_text="If-None-Exist identifier value must equal an"
-                             " identifier.value in the payload",
+                details_text="Nilai identifier di If-None-Exist harus sama dengan"
+                             " salah satu identifier.value di isi permintaan",
                 expression="If-None-Exist")], 400)
         row = self.conn.execute(
             "SELECT resource_id FROM conditional_keys"
@@ -264,7 +264,7 @@ class FhirService:
         doc = res.get(self.conn, resource_type, id_)
         if doc is None:
             raise FhirError([Issue(code="not-found",
-                                   details_text=f"{resource_type}/{id_} not found")],
+                                   details_text=f"{resource_type}/{id_} tidak ditemukan")],
                             404)
         try:
             authz.check(principal, "read", resource_type, doc, conn=self.conn)
@@ -276,7 +276,7 @@ class FhirService:
         existing = res.get(self.conn, resource_type, id_)
         if existing is None:
             raise FhirError([Issue(code="not-found",
-                                   details_text=f"{resource_type}/{id_} not found")],
+                                   details_text=f"{resource_type}/{id_} tidak ditemukan")],
                             404)
         if if_match is not None and if_match != res.get_version(
                 self.conn, resource_type, id_):
@@ -339,21 +339,21 @@ class FhirService:
             raise _as_fhir_error(exc) from exc
         if not res.delete(self.conn, resource_type, id_):
             raise FhirError([Issue(code="not-found",
-                                   details_text=f"{resource_type}/{id_} not found")],
+                                   details_text=f"{resource_type}/{id_} tidak ditemukan")],
                             404)
 
     def provision_device(self, principal, device_id, patient_ref):
         if principal.kind != "admin":
             raise FhirError([Issue(code="forbidden",
-                                   details_text="Only admins may provision devices",
+                                   details_text="Hanya admin yang boleh mendaftarkan perangkat",
                                    rule_number=20007)], 403)
         if not res.exists(self.conn, "Device", device_id):
             raise FhirError([Issue(code="not-found",
-                                   details_text="Device not found")], 404)
+                                   details_text="Perangkat tidak ditemukan")], 404)
         pid = patient_ref.split("/", 1)[-1] if "/" in patient_ref else patient_ref
         if not res.exists(self.conn, "Patient", pid):
             raise FhirError([Issue(code="not-found",
-                                   details_text="Patient not found")], 404)
+                                   details_text="Pasien tidak ditemukan")], 404)
         token = secrets.token_urlsafe(32)
         devices_repo.create_token(self.conn, device_id, patient_ref, token)
         return token
@@ -415,14 +415,14 @@ def _search_impl(self, principal, resource_type, params):
     supported = SUPPORTED_PARAMS.get(resource_type)
     if supported is None:
         raise FhirError([Issue(code="not-found",
-                               details_text=f"Unsupported resource type"
+                               details_text=f"Jenis resource tidak didukung:"
                                             f" {resource_type}")], 404)
     unknown = [k for k in params if k not in supported and k != "_count"]
     if unknown:
-        raise bad_param(f"Unknown search parameter: {unknown[0]}",
+        raise bad_param(f"Parameter pencarian tidak dikenal: {unknown[0]}",
                         f"{resource_type}.{unknown[0]}")
     if "name" in params and len(params["name"]) < 3:
-        raise bad_param("name needs >= 3 characters", f"{resource_type}.name")
+        raise bad_param("name minimal 3 karakter", f"{resource_type}.name")
     try:
         effective = authz.filter_search(principal, resource_type, params,
                                         self.conn)
@@ -452,7 +452,7 @@ def _search_impl(self, principal, resource_type, params):
     try:
         count = int(effective.get("_count", 50))
     except (TypeError, ValueError):
-        raise bad_param("_count must be an integer", f"{resource_type}._count")
+        raise bad_param("_count harus bilangan bulat", f"{resource_type}._count")
     count = max(0, min(count, 100))
     bundle = {"resourceType": "Bundle", "type": "searchset",
               "total": len(matched)}
@@ -499,7 +499,7 @@ def _param_match(self, resource_type, doc, key, value):
         return (doc.get("encounter") or {}).get("reference") == value
     if key == "active":
         if value not in ("true", "false"):
-            raise _BadParam("active must be true or false")
+            raise _BadParam("active harus true atau false")
         return (doc.get("active") is not False) == (value == "true")
     if key == "general-practitioner":
         return any((gp or {}).get("reference") == value
@@ -519,7 +519,7 @@ def _param_match(self, resource_type, doc, key, value):
         if resource_type == "Location":
             return (doc.get("managingOrganization") or {}).get("reference") == value
         return False
-    raise _BadParam(f"Unsupported search parameter: {key}")
+    raise _BadParam(f"Parameter pencarian tidak didukung: {key}")
 
 
 FhirService.search = _search_impl

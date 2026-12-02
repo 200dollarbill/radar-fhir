@@ -21,8 +21,8 @@ def validate_condition(payload, *, org_id, icd10, is_create):
     codings = (payload.get("code") or {}).get("coding") or []
     if len(codings) != 1:
         out.append(Issue(code="value",
-                         details_text="Condition.code needs exactly one ICD-10"
-                                      " coding (one diagnosis per Condition)",
+                         details_text="Condition.code harus berisi tepat satu kode ICD-10"
+                                      " (satu diagnosis per Condition)",
                          expression="Condition.code.coding",
                          rule_number=R_CODE_NOT_FOUND))
     else:

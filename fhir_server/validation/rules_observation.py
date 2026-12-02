@@ -50,7 +50,7 @@ def _heart_rate_rules(payload, c0):
         if (vq.get("system") != "http://unitsofmeasure.org"
                 or vq.get("code") != "/min"):
             out.append(Issue(code="value",
-                             details_text="Heart rate requires UCUM /min",
+                             details_text="Denyut jantung harus memakai UCUM /min",
                              expression="Observation.valueQuantity",
                              rule_number=L_OBSERVATION_VALUE))
         val = vq.get("value")
@@ -83,7 +83,7 @@ def _quantity_issues(vq, unit, expr):
     if not isinstance(vq, dict):
         return [_wajib(f"{expr} ({unit})", expr)]
     if vq.get("system") != _UCUM or vq.get("code") != unit:
-        out.append(Issue(code="value", details_text=f"{expr} requires UCUM {unit}",
+        out.append(Issue(code="value", details_text=f"{expr} harus memakai UCUM {unit}",
                          expression=expr, rule_number=L_OBSERVATION_VALUE))
     val = vq.get("value")
     if isinstance(val, bool) or not isinstance(val, (int, float)) or val <= 0:
@@ -150,7 +150,7 @@ def _raw_capture_rules(payload):
                               "Observation.value"))
     idents = payload.get("identifier") or []
     if len(idents) != 1:
-        out.append(_raw_issue("Raw capture chunk needs exactly one identifier",
+        out.append(_raw_issue("Potongan rekaman mentah harus punya tepat satu identifier",
                               "Observation.identifier"))
     for idx, ident in enumerate(idents):
         if not ident.get("value"):
@@ -169,7 +169,7 @@ def _raw_capture_rules(payload):
             out.append(_raw_issue(f"Kode komponen mentah tidak dikenal: '{code}'",
                                   f"{base}.code"))
         elif code in seen:
-            out.append(_raw_issue(f"Duplicate raw component code: '{code}'",
+            out.append(_raw_issue(f"Kode komponen mentah ganda: '{code}'",
                                   f"{base}.code"))
         else:
             seen.add(code)
@@ -204,7 +204,7 @@ def _raw_capture_rules(payload):
                                   f"{base}.valueSampledData.data"))
     for need in ("i-voltage", "q-voltage"):
         if need not in seen:
-            out.append(_raw_issue(f"Raw capture requires component '{need}'",
+            out.append(_raw_issue(f"Rekaman mentah wajib punya component '{need}'",
                                   "Observation.component"))
     if len(periods) > 1:
         out.append(_raw_issue("Semua komponen harus memakai period yang sama",
