@@ -30,22 +30,22 @@ test("login posts JSON and returns who is logged in", async () => {
 });
 
 test("a failed login says so", async () => {
-  await assert.rejects(login(async () => ({ ok: false, status: 401 }), "x", "y"), /wrong username or password/);
+  await assert.rejects(login(async () => ({ ok: false, status: 401 }), "x", "y"), /nama pengguna atau kata sandi salah/);
 });
 
 const failing = (status, body) => async () => ({ ok: false, status, text: async () => body });
 
 test("a 401 login keeps the wrong-password message", async () => {
-  await assert.rejects(login(failing(401, ""), "x", "y"), { message: "Login failed: wrong username or password." });
+  await assert.rejects(login(failing(401, ""), "x", "y"), { message: "Gagal masuk: nama pengguna atau kata sandi salah." });
 });
 
 test("a throttled login shows the server's message", async () => {
-  const body = JSON.stringify({ resourceType: "OperationOutcome", issue: [{ severity: "error", code: "throttled", details: { text: "Too many login attempts. Try again in a minute." } }] });
-  await assert.rejects(login(failing(429, body), "x", "y"), { message: "Login failed: Too many login attempts. Try again in a minute." });
+  const body = JSON.stringify({ resourceType: "OperationOutcome", issue: [{ severity: "error", code: "throttled", details: { text: "Terlalu banyak percobaan masuk. Coba lagi dalam satu menit." } }] });
+  await assert.rejects(login(failing(429, body), "x", "y"), { message: "Gagal masuk: Terlalu banyak percobaan masuk. Coba lagi dalam satu menit." });
 });
 
 test("a login that reaches no server shows the status", async () => {
-  await assert.rejects(login(failing(503, "<html>"), "x", "y"), { message: "Login failed: HTTP 503" });
+  await assert.rejects(login(failing(503, "<html>"), "x", "y"), { message: "Gagal masuk: HTTP 503" });
 });
 
 test("saved login is returned until it expires, then dropped", () => {

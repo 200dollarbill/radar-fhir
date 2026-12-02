@@ -25,12 +25,12 @@ window.addEventListener("storage", () => { nav(); show(); });
 // fetch with the login; an expired or refused login sends the user back to the form.
 async function api(path, init = {}) {
   const a = auth();
-  if (!a) { logout(); throw new Error("logged out"); }
+  if (!a) { logout(); throw new Error("sudah keluar"); }
   const res = await fetch(path, {
     ...init,
     headers: { ...authHeaders(a), ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.headers ?? {}) },
   });
-  if (res.status === 401) { logout(); throw new Error("logged out"); }
+  if (res.status === 401) { logout(); throw new Error("sudah keluar"); }
   return res;
 }
 
@@ -64,17 +64,17 @@ function cell(tr, text, cls) {
 function endButton(session) {
   const b = document.createElement("button");
   b.className = "danger";
-  b.textContent = "End";
+  b.textContent = "Akhiri";
   b.addEventListener("click", async () => {
     if (b.dataset.armed !== "1") { // two clicks instead of a blocking dialog
       b.dataset.armed = "1";
-      b.textContent = "Confirm end";
-      setTimeout(() => { b.dataset.armed = ""; b.textContent = "End"; }, 4000);
+      b.textContent = "Yakin akhiri?";
+      setTimeout(() => { b.dataset.armed = ""; b.textContent = "Akhiri"; }, 4000);
       return;
     }
     b.disabled = true;
     const res = await api(`/api/sessions/${encodeURIComponent(session.id)}/end`, { method: "POST" });
-    if (!res.ok) $("error").textContent = `Could not end ${session.label}: ${await apiError(res)}`;
+    if (!res.ok) $("error").textContent = `Sesi ${session.label} gagal diakhiri: ${await apiError(res)}`;
     await load();
   });
   return b;
@@ -126,18 +126,18 @@ async function load() {
     $("board-rows").replaceChildren(...boards.map((b) => {
       const tr = document.createElement("tr");
       cell(tr, b.id, "mono");
-      cell(tr, b.id.startsWith("SIM-") ? "Simulated" : "Radar board");
+      cell(tr, b.id.startsWith("SIM-") ? "Simulasi" : "Papan radar");
       cell(tr, fmtTime(b.registered));
-      cell(tr, b.session ? `${b.session.label} · ${b.session.patientName ?? b.session.patient}` : "Free");
+      cell(tr, b.session ? `${b.session.label} · ${b.session.patientName ?? b.session.patient}` : "Kosong");
       return tr;
     }));
     $("boards-empty").hidden = boards.length > 0;
 
-    fill($("patient"), patients, admin ? "No patients: create a test patient" : "No patients you take part in");
-    fill($("board"), freeBoards(boards).map((b) => ({ value: b.id, label: b.id })), "No free board");
-    if (admin && pracRes) fill($("doctor"), practitionerOptions(await pracRes.json()), "No doctors");
+    fill($("patient"), patients, admin ? "Belum ada pasien: buat pasien uji dulu" : "Belum ada pasien yang Anda tangani");
+    fill($("board"), freeBoards(boards).map((b) => ({ value: b.id, label: b.id })), "Tidak ada papan yang kosong");
+    if (admin && pracRes) fill($("doctor"), practitionerOptions(await pracRes.json()), "Belum ada dokter");
   } catch (e) {
-    if (e.message !== "logged out") $("error").textContent = `Could not load: ${e.message}`;
+    if (e.message !== "sudah keluar") $("error").textContent = `Data gagal dimuat: ${e.message}`;
   }
 }
 
@@ -175,9 +175,9 @@ $("session-form").addEventListener("submit", async (ev) => {
   const body = { board: $("board").value, patient: $("patient").value, label: $("label").value };
   if (auth()?.role === "admin" && $("doctor").value) body.practitioner = $("doctor").value;
   const res = await api("/api/sessions", { method: "POST", body: JSON.stringify(body) });
-  if (!res.ok) { $("session-msg").textContent = `Not opened: ${await apiError(res)}`; return; }
+  if (!res.ok) { $("session-msg").textContent = `Sesi tidak dibuka: ${await apiError(res)}`; return; }
   const s = await res.json();
-  $("session-msg").textContent = `Opened ${s.label} on board ${s.board}. On the Capture page, click Check again or connect the board.`;
+  $("session-msg").textContent = `Sesi ${s.label} dibuka di papan ${s.board}. Di halaman Capture, klik Periksa lagi atau sambungkan papan.`;
   $("label").value = "";
   await load();
 });
@@ -185,9 +185,9 @@ $("session-form").addEventListener("submit", async (ev) => {
 $("patient-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const res = await api("/api/patients", { method: "POST", body: JSON.stringify({ label: $("patient-label").value }) });
-  if (!res.ok) { $("patient-msg").textContent = `Not created: ${await apiError(res)}`; return; }
+  if (!res.ok) { $("patient-msg").textContent = `Pasien uji tidak dibuat: ${await apiError(res)}`; return; }
   const p = await res.json();
-  $("patient-msg").textContent = `Created ${p.name} (${p.patient}).`;
+  $("patient-msg").textContent = `Pasien ${p.name} (${p.patient}) dibuat.`;
   $("patient-label").value = "";
   await load();
   $("patient").value = p.patient;

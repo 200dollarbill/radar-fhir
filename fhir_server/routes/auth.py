@@ -67,7 +67,7 @@ def _refused():
     return JSONResponse(status_code=401,
                         content=to_outcome([Issue(
                             code="security",
-                            details_text="Authentication failed",
+                            details_text="Nama pengguna atau kata sandi salah",
                             rule_number=20007)]),
                         media_type="application/fhir+json")
 

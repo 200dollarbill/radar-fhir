@@ -8,9 +8,9 @@ FHIR = "/fhir-r4/v1"
 PW = "kata-sandi-kuat-1"
 SEEDED_DOCTOR = "Practitioner/N10000000"
 SEEDED_PATIENT = "Patient/P10000000001"
-KINDS = ("condition", "vital", "prescription", "advice", "note")
+KINDS = ("condition", "vital", "advice", "note")
 TYPE_OF = {"condition": "Condition", "vital": "Observation",
-           "prescription": "MedicationRequest", "advice": "CarePlan",
+           "advice": "CarePlan",
            "note": "ClinicalImpression"}
 
 
@@ -114,13 +114,6 @@ def entry(kind, patient, enc_id, prac, code="I10"):
             "valueQuantity": {"value": 70, "unit": "kg",
                               "system": "http://unitsofmeasure.org", "code": "kg"},
             "performer": [{"reference": prac}], "effectiveDateTime": t}
-    if kind == "prescription":
-        return "MedicationRequest", {
-            "resourceType": "MedicationRequest", **base, "status": "active",
-            "intent": "order",
-            "medicationCodeableConcept": {"text": "Amlodipin 5 mg tablet"},
-            "dosageInstruction": [{"text": "1 tablet, sekali sehari, 30 hari"}],
-            "requester": {"reference": prac}, "authoredOn": t}
     if kind == "advice":
         return "CarePlan", {
             "resourceType": "CarePlan", **base, "status": "active",

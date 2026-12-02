@@ -25,13 +25,13 @@
     if (window.prataLoaded || repairing) return;
     var n = tries();
     if (n >= MAX_TRIES) {
-      show("This page failed to load (" + (e.message || "a file could not be fetched") +
-        "). Reload it with Ctrl+Shift+R. If that does not help, restart the server.");
+      show("Halaman ini gagal dimuat (" + (e.message || "ada file yang tidak bisa diambil") +
+        "). Muat ulang dengan Ctrl+Shift+R. Jika tetap gagal, jalankan ulang server.");
       return;
     }
     repairing = true;
     try { sessionStorage.setItem(KEY, String(n + 1)); } catch (err) { /* storage blocked */ }
-    show("Updating outdated files in the browser cache, then reloading…");
+    show("Memperbarui file lama di cache browser, lalu memuat ulang…");
     var site = location.origin + location.pathname.replace(/[^/]*$/, "");
     var urls = performance.getEntriesByType("resource")
       .map(function (r) { return r.name; })

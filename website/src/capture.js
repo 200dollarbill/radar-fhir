@@ -34,7 +34,7 @@ export class Capture {
               observation: buildObservation(chunk, this.card, { captureId, source: this.source }),
             });
           } catch (e) {
-            failure = e ?? new Error("outbox write failed");
+            failure = e ?? new Error("gagal menulis ke penyimpanan browser");
           }
         });
       },

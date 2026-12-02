@@ -33,7 +33,7 @@ async def _body(request):
         body = None
     if not isinstance(body, dict):
         raise FhirError([Issue(code="format",
-                               details_text="Body must be a JSON object")], 400)
+                               details_text="Isi permintaan harus berupa objek JSON")], 400)
     return body
 
 
@@ -105,7 +105,7 @@ async def list_sessions(request: Request):
         page = 0
     if page < 1:
         raise FhirError([Issue(code="value",
-                               details_text="page must be 1 or more")], 400)
+                               details_text="page harus 1 atau lebih")], 400)
     rows, total = _svc(request).list_sessions(
         get_principal(request), open_only, patient=q.get("patient"),
         doctor=q.get("doctor"), board=q.get("board"), page=page)

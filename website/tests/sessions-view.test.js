@@ -31,6 +31,9 @@ test("freeBoards keeps boards without an open session", () => {
 test("fmtTime shows a local date and time, and a dash for none", () => {
   assert.equal(fmtTime(null), "—");
   assert.match(fmtTime("2026-11-18T10:05:00+00:00"), /2026/);
+  // Indonesian format (2026-12-02 spec): "18 Nov 2026, 17.05", no AM/PM
+  assert.match(fmtTime("2026-11-18T10:05:00+00:00"), /\d{1,2} Nov 2026/);
+  assert.doesNotMatch(fmtTime("2026-11-18T10:05:00+00:00"), /AM|PM/);
 });
 
 test("apiError reads the OperationOutcome text, else the status", async () => {

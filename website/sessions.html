@@ -1,90 +1,90 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sessions</title>
+<title>Sesi · PRATA</title>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<nav class="top" id="topnav" aria-label="Site">
+<nav class="top" id="topnav" aria-label="Situs">
   <span class="brand">PRATA</span>
-  <ul><li><a href="sessions.html" aria-current="page">Sessions</a></li><li><a href="./">Capture</a></li><li><a href="review.html">Review</a></li></ul>
-  <span class="user"><a href="sessions.html">Log in</a></span>
+  <ul><li><a href="sessions.html" aria-current="page">Sesi</a></li><li><a href="./">Capture</a></li><li><a href="review.html">Review</a></li></ul>
+  <span class="user"><a href="sessions.html">Masuk</a></span>
 </nav>
 <main>
 <p id="load-error" class="notice warn" role="alert" hidden></p>
-<h1>Sessions</h1>
+<h1>Sesi</h1>
 
 <section id="login-panel" class="panel" hidden aria-labelledby="h-login">
-  <h2 id="h-login">Log in</h2>
-  <p class="muted">For admins and doctors. Test patients only; no real patient data.</p>
+  <h2 id="h-login">Masuk</h2>
+  <p class="muted">Untuk admin dan dokter. Hanya pasien uji; tidak ada data pasien asli.</p>
   <form id="login-form" class="stack">
-    <label>Username <input id="username" autocomplete="username" required></label>
-    <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
-    <div><button class="primary" type="submit">Log in</button></div>
+    <label>Nama pengguna <input id="username" autocomplete="username" required></label>
+    <label>Kata sandi <input id="password" type="password" autocomplete="current-password" required></label>
+    <div><button class="primary" type="submit">Masuk</button></div>
   </form>
   <p id="login-error" class="error" role="alert"></p>
 </section>
 
-<p id="not-staff" class="notice warn" hidden>This page is for admins and doctors.</p>
+<p id="not-staff" class="notice warn" hidden>Halaman ini untuk admin dan dokter.</p>
 
 <div id="dashboard" hidden>
   <section class="panel" aria-labelledby="h-open">
-    <h2 id="h-open">Open sessions</h2>
-    <p class="muted">A session is one visit with one board assigned. The capture page gets it from the board
-      that is plugged in. End a session only after the capture page shows <em>✓ Saved</em>.</p>
+    <h2 id="h-open">Sesi yang terbuka</h2>
+    <p class="muted">Satu sesi adalah satu kunjungan dengan satu papan. Halaman Capture mengambil sesi dari papan
+      yang sedang dicolokkan. Akhiri sesi hanya setelah halaman Capture menunjukkan <em>✓ Tersimpan</em>.</p>
     <table>
-      <thead><tr><th>Label</th><th>Patient</th><th>Board</th><th>Doctor</th><th>Started</th><th></th></tr></thead>
+      <thead><tr><th>Label</th><th>Pasien</th><th>Papan</th><th>Dokter</th><th>Mulai</th><th></th></tr></thead>
       <tbody id="open-rows"></tbody>
     </table>
-    <p id="open-empty" class="muted">No open sessions.</p>
+    <p id="open-empty" class="muted">Tidak ada sesi yang terbuka.</p>
   </section>
 
   <div class="grid">
     <p id="doctor-open-hint" class="notice" hidden>Dokter membuka sesi dari halaman pasien
       (<a href="/capture/dokter/">Pasien saya</a> → pasien → <em>Buka sesi</em>): sesi ikut kunjungan yang terbuka.</p>
     <section class="panel" id="new-panel" aria-labelledby="h-new">
-      <h2 id="h-new">Open a session</h2>
+      <h2 id="h-new">Buka sesi</h2>
       <form id="session-form" class="stack">
-        <label>Patient <select id="patient" required></select></label>
-        <label>Board <select id="board" required></select></label>
+        <label>Pasien <select id="patient" required></select></label>
+        <label>Papan <select id="board" required></select></label>
         <label>Label <input id="label" pattern="[A-Za-z0-9\-]{1,32}" maxlength="32" required
-          placeholder="S001" title="1 to 32 letters, digits or hyphens"></label>
-        <label id="doctor-field" hidden>Doctor <select id="doctor"></select></label>
-        <div><button class="primary" type="submit">Open session</button></div>
+          placeholder="S001" title="1 sampai 32 huruf, angka atau tanda hubung"></label>
+        <label id="doctor-field" hidden>Dokter <select id="doctor"></select></label>
+        <div><button class="primary" type="submit">Buka sesi</button></div>
       </form>
       <p id="session-msg" class="muted"></p>
     </section>
 
     <section class="panel" id="patients-panel" aria-labelledby="h-pat" hidden>
-      <h2 id="h-pat">Test patients</h2>
-      <p class="muted">Creates a synthetic patient named <em>Sesi &lt;label&gt;</em> with a generated test NIK.</p>
+      <h2 id="h-pat">Pasien uji</h2>
+      <p class="muted">Membuat pasien sintetis bernama <em>Sesi &lt;label&gt;</em> dengan NIK uji buatan.</p>
       <form id="patient-form" class="stack">
         <label>Label <input id="patient-label" pattern="[A-Za-z0-9\-]{1,32}" maxlength="32" required placeholder="S001"></label>
-        <div><button type="submit">Create test patient</button></div>
+        <div><button type="submit">Buat pasien uji</button></div>
       </form>
       <p id="patient-msg" class="muted"></p>
     </section>
   </div>
 
   <section class="panel" aria-labelledby="h-boards">
-    <h2 id="h-boards">Boards</h2>
-    <p class="muted">An admin registers a board on the Capture page: connect it, then click <em>Register this board</em>.</p>
+    <h2 id="h-boards">Papan</h2>
+    <p class="muted">Admin mendaftarkan papan di halaman Capture: sambungkan papan, lalu klik <em>Daftarkan papan ini</em>.</p>
     <table>
-      <thead><tr><th>Board</th><th>Kind</th><th>Registered</th><th>Current session</th></tr></thead>
+      <thead><tr><th>Papan</th><th>Jenis</th><th>Terdaftar</th><th>Sesi sekarang</th></tr></thead>
       <tbody id="board-rows"></tbody>
     </table>
-    <p id="boards-empty" class="muted">No boards registered yet.</p>
+    <p id="boards-empty" class="muted">Belum ada papan yang terdaftar.</p>
   </section>
 
   <section class="panel" aria-labelledby="h-history">
-    <h2 id="h-history">Ended sessions</h2>
+    <h2 id="h-history">Sesi yang sudah selesai</h2>
     <table>
-      <thead><tr><th>Label</th><th>Patient</th><th>Board</th><th>Doctor</th><th>Started</th><th>Ended</th></tr></thead>
+      <thead><tr><th>Label</th><th>Pasien</th><th>Papan</th><th>Dokter</th><th>Mulai</th><th>Selesai</th></tr></thead>
       <tbody id="ended-rows"></tbody>
     </table>
-    <p id="ended-empty" class="muted">None yet.</p>
+    <p id="ended-empty" class="muted">Belum ada.</p>
   </section>
 </div>
 

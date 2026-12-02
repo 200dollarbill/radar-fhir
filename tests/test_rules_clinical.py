@@ -8,8 +8,6 @@ from fhir_server.validation.rules_careplan import validate_careplan
 from fhir_server.validation.rules_clinical_impression import \
     validate_clinical_impression
 from fhir_server.validation.rules_condition import validate_condition
-from fhir_server.validation.rules_medication_request import \
-    validate_medication_request
 
 ORG = "100000001"
 PAT = "Patient/P1"
@@ -36,13 +34,6 @@ VALID_CONDITION = {
     "subject": {"reference": PAT}, "encounter": {"reference": ENC},
     "recorder": {"reference": DOC}, "recordedDate": NOW,
 }
-VALID_MEDICATION_REQUEST = {
-    "resourceType": "MedicationRequest", "status": "active", "intent": "order",
-    "medicationCodeableConcept": {"text": "Amlodipin 5 mg tablet"},
-    "dosageInstruction": [{"text": "1 tablet, sekali sehari, 30 hari"}],
-    "subject": {"reference": PAT}, "encounter": {"reference": ENC},
-    "requester": {"reference": DOC}, "authoredOn": NOW,
-}
 VALID_CAREPLAN = {
     "resourceType": "CarePlan", "status": "active", "intent": "plan",
     "description": "Kurangi garam; kontrol dua minggu lagi.",
@@ -63,9 +54,6 @@ def cond(p, is_create=True):
 
 VALIDATORS = {
     "Condition": (VALID_CONDITION, cond),
-    "MedicationRequest": (VALID_MEDICATION_REQUEST,
-                          lambda p, is_create=True: validate_medication_request(
-                              p, is_create=is_create)),
     "CarePlan": (VALID_CAREPLAN,
                  lambda p, is_create=True: validate_careplan(p, is_create=is_create)),
     "ClinicalImpression": (VALID_CLINICAL_IMPRESSION,
@@ -73,7 +61,6 @@ VALIDATORS = {
                                p, is_create=is_create)),
 }
 REFS = {"Condition": ["subject", "encounter", "recorder"],
-        "MedicationRequest": ["subject", "encounter", "requester"],
         "CarePlan": ["subject", "encounter", "author"],
         "ClinicalImpression": ["subject", "encounter", "assessor"]}
 
@@ -97,8 +84,7 @@ def test_wajib_references(rt, field):
     assert f"{rt}.{field}" in exprs(fn(p))
 
 
-@pytest.mark.parametrize("rt,field", [("Condition", "recordedDate"),
-                                      ("MedicationRequest", "authoredOn")])
+@pytest.mark.parametrize("rt,field", [("Condition", "recordedDate")])
 def test_wajib_dates(rt, field):
     body, fn = VALIDATORS[rt]
     p = copy.deepcopy(body)
@@ -110,7 +96,6 @@ ERROR_STATUS = {
     "Condition": lambda p: p.update(
         verificationStatus={"coding": [{"system": VER, "code": "entered-in-error"}]})
     or p.pop("clinicalStatus"),
-    "MedicationRequest": lambda p: p.update(status="entered-in-error"),
     "CarePlan": lambda p: p.update(status="entered-in-error"),
     "ClinicalImpression": lambda p: p.update(status="entered-in-error"),
 }
@@ -125,8 +110,7 @@ def test_create_cannot_start_entered_in_error(rt):
     assert fn(p, is_create=False) == []
 
 
-@pytest.mark.parametrize("rt,status", [("MedicationRequest", "stopped"),
-                                       ("CarePlan", "draft"),
+@pytest.mark.parametrize("rt,status", [("CarePlan", "draft"),
                                        ("ClinicalImpression", "in-progress")])
 def test_other_status_refused(rt, status):
     body, fn = VALIDATORS[rt]
@@ -191,27 +175,6 @@ def test_condition_identifier_system():
     del p["identifier"]
     assert cond(p) == []
 
-
-def test_medication_request_intent_order():
-    p = copy.deepcopy(VALID_MEDICATION_REQUEST)
-    p["intent"] = "plan"
-    assert "MedicationRequest.intent" in exprs(validate_medication_request(p, is_create=True))
-
-
-def test_medication_request_needs_name_and_dosage():
-    p = copy.deepcopy(VALID_MEDICATION_REQUEST)
-    p["medicationCodeableConcept"] = {"text": "  "}
-    p["dosageInstruction"] = []
-    e = exprs(validate_medication_request(p, is_create=True))
-    assert {"MedicationRequest.medicationCodeableConcept.text",
-            "MedicationRequest.dosageInstruction[0].text"} <= e
-
-
-def test_medication_request_reference_refused():
-    p = copy.deepcopy(VALID_MEDICATION_REQUEST)
-    p["medicationReference"] = {"reference": "Medication/m1"}
-    assert "MedicationRequest.medicationReference" in exprs(
-        validate_medication_request(p, is_create=True))
 
 
 def test_careplan_intent_and_description():

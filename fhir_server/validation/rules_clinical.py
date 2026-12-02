@@ -3,7 +3,7 @@ from .issues import Issue, L_OBSERVATION_VALUE, R_WAJIB_MISSING
 
 
 def _wajib(text, expr):
-    return Issue(code="value", details_text=f"Wajib element missing: {text}",
+    return Issue(code="value", details_text=f"Elemen wajib belum diisi: {text}",
                  expression=expr, rule_number=R_WAJIB_MISSING)
 
 
@@ -31,19 +31,19 @@ def status_issue(value, *, allowed, on_create, is_create, expr):
     if value is None:
         return [_wajib(expr, expr)]
     return [Issue(code="value",
-                  details_text=f"{expr} must be one of {sorted(ok)}, not '{value}'",
+                  details_text=f"{expr} harus salah satu dari {sorted(ok)}, bukan '{value}'",
                   expression=expr, rule_number=R_WAJIB_MISSING)]
 
 
 def text_required(value, expr):
     if isinstance(value, str) and value.strip():
         return []
-    return [Issue(code="value", details_text=f"{expr} must not be empty",
+    return [Issue(code="value", details_text=f"{expr} tidak boleh kosong",
                   expression=expr, rule_number=L_OBSERVATION_VALUE)]
 
 
 def fixed(value, want, expr):
     if value == want:
         return []
-    return [Issue(code="value", details_text=f"{expr} must be '{want}'",
+    return [Issue(code="value", details_text=f"{expr} harus '{want}'",
                   expression=expr, rule_number=R_WAJIB_MISSING)]

@@ -38,7 +38,7 @@ class AdminService:
     @staticmethod
     def _admin(principal):
         if principal.kind != "admin":
-            raise AuthzError("Only admins may manage patients and doctors")
+            raise AuthzError("Hanya admin yang boleh mengatur pasien dan dokter")
 
     # --- form checks (messages in Indonesian, field name as expression) ---
     def _common(self, form, *, need_birth):

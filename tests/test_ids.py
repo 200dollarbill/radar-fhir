@@ -29,6 +29,6 @@ def test_unknown_type_raises():
 def test_entry_types_get_uuids():
     import uuid
     from fhir_server.ids import mint
-    for t in ("Condition", "MedicationRequest", "CarePlan", "ClinicalImpression"):
+    for t in ("Condition", "CarePlan", "ClinicalImpression"):
         value = mint(t)
         assert str(uuid.UUID(value)) == value

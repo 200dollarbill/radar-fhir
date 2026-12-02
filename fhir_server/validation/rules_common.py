@@ -95,16 +95,16 @@ def check_datetimes(payload, resource_type, earliest_date=_FLOOR_DEFAULT):
             parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
         except ValueError:
             issues.append(Issue(code="format",
-                                details_text=f"Invalid date time format : {value}"
-                                             f". Format allowed : YYYY-MM-DDThh:mm:ss+00:00",
+                                details_text=f"Format tanggal dan waktu salah: {value}"
+                                             f". Format yang benar: YYYY-MM-DDThh:mm:ss+00:00",
                                 expression=f"{resource_type}.{path}",
                                 rule_number=R_DATETIME))
             continue
         date_only = bool(_DATE_ONLY.match(value))
         if not date_only and parsed.utcoffset() is None:
             issues.append(Issue(code="format",
-                                details_text=f"Invalid date time format : {value}"
-                                             f". Format allowed : YYYY-MM-DDThh:mm:ss+00:00",
+                                details_text=f"Format tanggal dan waktu salah: {value}"
+                                             f". Format yang benar: YYYY-MM-DDThh:mm:ss+00:00",
                                 expression=f"{resource_type}.{path}",
                                 rule_number=R_DATETIME))
             continue
@@ -115,22 +115,22 @@ def check_datetimes(payload, resource_type, earliest_date=_FLOOR_DEFAULT):
         is_birth = path.split(".")[-1].split("[")[0] == "birthDate"
         if as_date < floor and not is_birth:
             issues.append(Issue(code="value",
-                                details_text=f"Date {value} earlier than allowed"
-                                             f" earliest {earliest_date}",
+                                details_text=f"Tanggal {value} lebih awal dari batas"
+                                             f" paling awal {earliest_date}",
                                 expression=f"{resource_type}.{path}",
                                 rule_number=L_EARLIEST_DATE))
         if not path.endswith("period.end"):
             if date_only:
                 if as_date > now.date() + _GRACE:
                     issues.append(Issue(code="value",
-                                        details_text=f"Invalid date value : {value}"
-                                                     f" Not Allowed : Future Date",
+                                        details_text=f"Nilai tanggal salah: {value}."
+                                                     f" Tanggal di masa depan tidak diizinkan",
                                         expression=f"{resource_type}.{path}",
                                         rule_number=R_DATETIME))
             elif parsed > now + _GRACE:
                 issues.append(Issue(code="value",
-                                    details_text=f"Invalid date time value : {value}"
-                                                 f" Not Allowed : Future Date",
+                                    details_text=f"Nilai tanggal dan waktu salah: {value}."
+                                                 f" Tanggal di masa depan tidak diizinkan",
                                     expression=f"{resource_type}.{path}",
                                     rule_number=R_DATETIME))
     return issues
@@ -159,7 +159,7 @@ def canonicalize_datetimes(payload, resource_type="Resource"):
 
 
 def check_empty_strings(payload, resource_type):
-    return [Issue(code="value", details_text=f"Text is empty: '{value}'",
+    return [Issue(code="value", details_text=f"Teks kosong: '{value}'",
                   expression=f"{resource_type}.{path}",
                   rule_number=R_EMPTY_TEXT)
             for path, value in _walk(payload)
@@ -189,7 +189,7 @@ def check_coding_systems(payload, resource_type):
                         if norm not in ALLOWED_SYSTEMS:
                             issues.append(Issue(
                                 code="value",
-                                details_text=f"Invalid coding system: {sys_}",
+                                details_text=f"Sistem kode salah: {sys_}",
                                 expression=f"{resource_type}.{path}.coding[{idx}].system",
                                 rule_number=R_BAD_CODING_SYSTEM))
             for k, v in node.items():
@@ -210,7 +210,7 @@ def check_references(payload, resource_type, exists_fn):
             if not node and path:
                 issues.append(Issue(
                     code="value",
-                    details_text=f"Reference is mandatory : {resource_type}.{path}",
+                    details_text=f"Referensi wajib diisi: {resource_type}.{path}",
                     expression=f"{resource_type}.{path}",
                     rule_number=R_MISSING_REFERENCE))
                 return
@@ -219,7 +219,7 @@ def check_references(payload, resource_type, exists_fn):
                 if not isinstance(ref, str) or "/" not in ref:
                     issues.append(Issue(
                         code="value",
-                        details_text=f"Reference is mandatory : {resource_type}.{path}",
+                        details_text=f"Referensi wajib diisi: {resource_type}.{path}",
                         expression=f"{resource_type}.{path}",
                         rule_number=R_MISSING_REFERENCE))
                 else:
@@ -227,13 +227,13 @@ def check_references(payload, resource_type, exists_fn):
                     if not t or not rid:
                         issues.append(Issue(
                             code="value",
-                            details_text=f"Reference is mandatory : {resource_type}.{path}",
+                            details_text=f"Referensi wajib diisi: {resource_type}.{path}",
                             expression=f"{resource_type}.{path}",
                             rule_number=R_MISSING_REFERENCE))
                     elif not exists_fn(t, rid):
                         issues.append(Issue(
                             code="value",
-                            details_text=f"Unresolvable reference: {ref}",
+                            details_text=f"Referensi tidak ditemukan: {ref}",
                             expression=f"{resource_type}.{path}",
                             rule_number=L_UNRESOLVABLE_REFERENCE))
             for k, v in node.items():

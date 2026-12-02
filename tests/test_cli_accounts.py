@@ -112,7 +112,7 @@ def test_disabled_account_loses_login_and_live_token(seeded):  # noqa: F811
 
         r = c.get("/api/sessions", headers=auth)
         assert r.status_code == 401
-        assert "Account disabled" in r.text
+        assert "Akun ini dinonaktifkan" in r.text
         r = c.post("/auth/token", json={"username": "doctor", "password": "doctor-pw"})
         assert r.status_code == 401
     p = run_cli(["list-accounts"], seeded["env"])

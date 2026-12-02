@@ -3,7 +3,7 @@ import uuid
 
 R4_ID_RE = r"[A-Za-z0-9.\-]{1,64}"
 _UUID_TYPES = {"Location", "Device", "Encounter", "Observation", "Condition",
-               "MedicationRequest", "CarePlan", "ClinicalImpression"}
+               "CarePlan", "ClinicalImpression"}
 
 
 def mint(resource_type: str) -> str:

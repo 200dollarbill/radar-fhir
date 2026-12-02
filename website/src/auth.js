@@ -22,8 +22,8 @@ export async function login(fetchFn, username, password) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  if (res.status === 401) throw new Error("Login failed: wrong username or password.");
-  if (!res.ok) throw new Error(`Login failed: ${await apiError(res)}`);
+  if (res.status === 401) throw new Error("Gagal masuk: nama pengguna atau kata sandi salah.");
+  if (!res.ok) throw new Error(`Gagal masuk: ${await apiError(res)}`);
   const { access_token: token } = await res.json();
   const claims = decodeJwt(token) ?? {};
   return { token, username, role: claims.role ?? null, ref: claims.ref ?? null, expiresAt: (claims.exp ?? 0) * 1000 };
