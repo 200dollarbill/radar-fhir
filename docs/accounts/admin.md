@@ -43,8 +43,8 @@ Papan · Sesi · Log · Capture · Review**). Nothing is ever deleted: entries a
   enable. Admin accounts: laptop commands only ([README.md](README.md)).
 - **Papan:** registered boards with their session; rename; retire (*Pensiunkan*, two
   clicks). A board in use cannot be retired; a retired board's uploads are refused.
-  Registering stays on **Capture**: connect the board (or **Use simulated board**), then
-  **Register this board**.
+  Registering stays on **Capture**: connect the board (or **Pakai papan simulasi**), then
+  **Daftarkan papan ini**.
 - **Sesi:** open a session (patient, then one of **that patient's assigned, active
   doctors**, a free board, a label); end one (*Akhiri*, two clicks); filter by patient,
   doctor or board; each session shows its recording (number of chunks, first and last

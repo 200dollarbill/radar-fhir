@@ -120,6 +120,12 @@ test("asCorrection drops id and meta and names the original once", () => {
 });
 
 // --- rows -------------------------------------------------------------------
+test("entryRow shows the Indonesian ICD-10 name when given one", () => {
+  const c = { ...condition({ code: "I10", display: "Essential (primary) hypertension", verification: "confirmed" }, CTX), id: "c" };
+  assert.equal(entryRow(c, new Map([["I10", "Hipertensi esensial (primer)"]])).text, "I10 Hipertensi esensial (primer) (pasti)");
+  assert.equal(entryRow(c).text, "I10 Essential (primary) hypertension (pasti)");
+});
+
 test("entryRow for each kind", () => {
   assert.deepEqual(entryRow({ ...condition({ code: "I10", display: "Essential (primary) hypertension", verification: "confirmed" }, CTX), id: "c" }),
     { ref: "Condition/c", kind: "Diagnosis", text: "I10 Essential (primary) hypertension (pasti)", when: NOW, error: false, correctionOf: null });
@@ -129,6 +135,15 @@ test("entryRow for each kind", () => {
   assert.equal(entryRow(note({ text: "x" }, CTX)).kind, "Catatan klinis");
   assert.equal(entryRow(markError(advice({ text: "a" }, CTX))).error, true);
   assert.equal(entryRow(asCorrection(advice({ text: "a" }, CTX), "CarePlan/o")).correctionOf, "CarePlan/o");
+});
+
+test("byVisit rows a diagnosis, with Indonesian names when given", () => {
+  const enc = { resourceType: "Encounter", id: "e1", period: { start: NOW } };
+  const c = { ...condition({ code: "I10", display: "Essential (primary) hypertension", verification: "confirmed" },
+    { ...CTX, encounterRef: "Encounter/e1" }), id: "c" };
+  assert.equal(byVisit([enc], [c])[0].entries[0].text, "I10 Essential (primary) hypertension (pasti)");
+  assert.equal(byVisit([enc], [c], new Map([["I10", "Hipertensi esensial (primer)"]]))[0].entries[0].text,
+    "I10 Hipertensi esensial (primer) (pasti)");
 });
 
 test("byVisit: newest visit first, entries oldest first, only that visit's", () => {

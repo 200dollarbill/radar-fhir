@@ -86,6 +86,15 @@ function walk(dir) {
 }
 export const FILES = walk("").sort();
 
+test("dates and times are formatted in Indonesian (id-ID)", () => {
+  for (const file of FILES.filter((f) => f.endsWith(".js"))) {
+    const src = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+    for (const m of src.matchAll(/toLocale(?:Date|Time)?String\(([^,)]*)/g)) {
+      assert.equal(m[1].trim(), '"id-ID"', `${file}: ${m[0]}`);
+    }
+  }
+});
+
 test("guard catches English and passes Indonesian", () => {
   assert.deepEqual(englishWords("Connect board"), ["Connect", "board"]);
   assert.deepEqual(englishWords("Sambungkan papan"), []);

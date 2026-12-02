@@ -84,7 +84,7 @@ Step by step:
    in `data/fhir_server.db` (`fhir_server/repositories/resources.py`). A rejected
    Observation writes nothing and comes back as an error message (OperationOutcome).
 9. **Stop.** The page waits until the outbox is empty, then shows
-   **✓ Saved: … stored on the server** (`website/src/recstate.js`).
+   **✓ Tersimpan: … tersimpan di server** (`website/src/recstate.js`).
 
 ## 3. Logging in and roles
 

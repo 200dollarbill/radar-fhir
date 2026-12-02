@@ -26,6 +26,9 @@ const state = { encounters: [], resources: [], open: null, icd: [], chosen: null
 const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, "+00:00");
 const when = (iso) => (iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—");
 const fhir = (method, path, body, opts) => request(auth, method, path, body, opts);
+// Entry rows name diagnoses in Indonesian once the ICD-10 list has loaded
+const icdNames = () => new Map(state.icd.map((c) => [c.code, c.label]));
+const rowOf = (r) => entryRow(r, icdNames());
 
 function el(tag, text, cls) {
   const e = document.createElement(tag);
@@ -136,7 +139,7 @@ async function reload() {
 
 // --- rendering -----------------------------------------------------------------
 function entryRowEl(r, actions) {
-  const row = entryRow(r);
+  const row = rowOf(r);
   const tr = el("tr", null, row.error ? "salah-input" : "");
   tr.append(el("td", row.kind), el("td", row.text + (row.error ? " (salah input)" : "")
     + (row.correctionOf ? " (koreksi)" : "")), el("td", when(row.when)));
@@ -160,10 +163,10 @@ function render() {
   const tbody = $("visit-entries");
   tbody.replaceChildren();
   if (open) {
-    for (const v of byVisit([open], state.resources)) {
+    for (const v of byVisit([open], state.resources, icdNames())) {
       for (const row of v.entries) {
         const r = state.resources.find((x) => `${x.resourceType}/${x.id}` === row.ref);
-        tbody.append(entryRowEl(r, entryRow(r).error ? [] : [(res) => button("Ubah", () => startEdit(res))]));
+        tbody.append(entryRowEl(r, rowOf(r).error ? [] : [(res) => button("Ubah", () => startEdit(res))]));
       }
     }
     if (!tbody.children.length) tbody.append(emptyRow("Belum ada entri.", 4));
@@ -175,7 +178,7 @@ function renderHistory() {
   const finished = state.encounters.filter((e) => e.status === "finished");
   const box = $("history");
   box.replaceChildren();
-  for (const v of byVisit(finished, state.resources)) {
+  for (const v of byVisit(finished, state.resources, icdNames())) {
     const sec = el("section", null, "visit");
     const e = v.encounter;
     sec.append(el("h3", `${when(e.period?.start)} – ${when(e.period?.end)}`));
@@ -245,7 +248,7 @@ async function startEdit(r) {
     clearModes();
     state.editing = { resource: cur.body, version: cur.version };
     loadIntoForm(cur.body);
-    $("edit-text").textContent = `Mengubah: ${entryRow(cur.body).kind} — ${entryRow(cur.body).text}`;
+    $("edit-text").textContent = `Mengubah: ${rowOf(cur.body).kind} — ${rowOf(cur.body).text}`;
     $("edit-banner").hidden = false;
     $(FORM_OF_TYPE[r.resourceType]).scrollIntoView({ behavior: "smooth" });
   } catch (err) { showError($("error"), err); }
@@ -255,7 +258,7 @@ function startCorrection(r) {
   clearModes();
   state.correcting = r;
   loadIntoForm(r);
-  $("correction-text").textContent = `Koreksi untuk: ${entryRow(r).kind} — ${entryRow(r).text}. Isi formulir lalu simpan.`;
+  $("correction-text").textContent = `Koreksi untuk: ${rowOf(r).kind} — ${rowOf(r).text}. Isi formulir lalu simpan.`;
   $("correction-banner").hidden = false;
   location.hash = "#kunjungan";
   render();
@@ -266,7 +269,7 @@ function loadIntoForm(r) {
   const values = formOf(r);
   if (r.resourceType === "Condition") {
     state.chosen = { code: values.code, display: values.display };
-    $("icd-chosen").textContent = `${values.code} ${values.display}`;
+    $("icd-chosen").textContent = `${values.code} ${state.icd.find((c) => c.code === values.code)?.label ?? values.display}`;
     $("verification").value = values.verification;
   } else {
     fillForm(FORM_OF_TYPE[r.resourceType], values);
@@ -354,7 +357,7 @@ async function finishVisit() {
   if (Date.now() - state.finishArmed > 5000) {
     state.finishArmed = Date.now();
     const hasDiagnosis = state.resources.some((r) => r.resourceType === "Condition"
-      && r.encounter?.reference === `Encounter/${open.id}` && !entryRow(r).error);
+      && r.encounter?.reference === `Encounter/${open.id}` && !rowOf(r).error);
     $("visit-msg").textContent = (hasDiagnosis ? "" : "Kunjungan ini belum punya diagnosis. ")
       + "Klik Selesaikan kunjungan sekali lagi dalam 5 detik. Setelah selesai, entri tidak bisa diubah.";
     return;
@@ -412,7 +415,7 @@ if (auth) {
     $("error").textContent = "Pasien tidak disebut di alamat (…/pasien.html?id=…).";
   } else {
     loadHeader().catch((err) => showError($("error"), err));
-    fhir("GET", "/ValueSet/prata-icd10").then((r) => { state.icd = concepts(r.body); renderIcd(); })
+    fhir("GET", "/ValueSet/prata-icd10").then((r) => { state.icd = concepts(r.body); renderIcd(); render(); renderHistory(); })
       .catch((err) => showError($("msg-diagnosis"), err));
     reload();
   }

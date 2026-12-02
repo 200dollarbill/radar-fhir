@@ -68,7 +68,7 @@ $("file").addEventListener("change", async () => {
   }
   const seconds = rec.I.length / rec.fs;
   const gaps = rec.I.filter((v) => !Number.isFinite(v)).length;
-  $("summary").textContent = `${file.name}: ${rec.I.length} sampel, ${seconds.toFixed(1)} detik pada ${rec.fs} Hz, ${gaps} hilang.`;
+  $("summary").textContent = `${file.name}: ${rec.I.length} sampel, ${seconds.toFixed(1).replace(".", ",")} detik pada ${rec.fs} Hz, ${gaps} hilang.`;
   $("start").max = String(Math.max(0, Math.floor(seconds - WINDOW_S)));
   $("start").value = "0";
   $("start").disabled = false;

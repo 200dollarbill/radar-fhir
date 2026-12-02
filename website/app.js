@@ -236,7 +236,7 @@ async function refresh() {
     try { counts = await outbox.counts(key); } catch (e) { showError(`Penyimpanan bermasalah: ${e.message}`); }
   }
   if (rec.phase === "stopped" && counts.pending === 0 && !rec.savedAt) {
-    rec.savedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    rec.savedAt = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
   }
   const summary = recordingSummary({
     phase: rec.phase, label: rec.label, fs: sampleFs, samples: stats.samples,
