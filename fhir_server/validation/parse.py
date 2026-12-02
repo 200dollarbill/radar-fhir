@@ -232,13 +232,21 @@ def _pydantic_issues(exc, resource_type) -> list[Issue]:
     for err in getattr(exc, "errors", lambda: [])():
         loc = ".".join(str(p) for p in err.get("loc", ()) if p != "body")
         expr = f"{resource_type}.{loc}" if loc else resource_type
-        msg = err.get("msg", "invalid")
         err_type = str(err.get("type", ""))
         is_time = "date" in err_type or "datetime" in err_type
+        # The library's own text is English; users get a simple Indonesian sentence
+        # (2026-12-02 spec, Part 2). The issue code and expression still say where.
+        if err_type == "missing":
+            msg = f"Elemen wajib belum diisi: {expr}"
+        elif is_time:
+            msg = f"Format tanggal atau waktu salah: {expr}"
+        else:
+            msg = f"Nilai tidak sesuai aturan FHIR R4: {expr}"
         out.append(Issue(code="format" if is_time else "value",
                          details_text=msg, expression=expr,
                          rule_number=R_DATETIME if is_time else None))
     if not out:
-        out.append(Issue(code="processing", details_text=str(exc),
+        out.append(Issue(code="processing",
+                         details_text=f"Data {resource_type} tidak sesuai aturan FHIR R4",
                          expression=resource_type))
     return out

@@ -18,6 +18,8 @@ ENGLISH_WORDS = {
     "already", "allowed", "error", "should", "does", "is", "are", "the", "with", "and",
     "or", "of", "for", "to", "at", "be", "needs", "requires", "illegal", "unresolvable",
     "duplicate", "has", "no", "exactly", "characters", "account", "transition", "access", "denied",
+    "in", "system", "slice", "board", "session", "visit", "signs", "simulated",
+    "field", "any",
 }
 # Hyphenated FHIR codes (entered-in-error, in-progress) count as one word.
 _WORD = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*")
@@ -89,3 +91,17 @@ def test_all_server_messages_indonesian():
     paths = sorted(p for p in ROOT.rglob("*.py") if p.name != "cli.py")
     hits = english_hits(paths)
     assert hits == [], _fmt(hits)
+
+
+def test_library_validation_text_is_indonesian():
+    """pydantic's own messages are English; parse.py replaces them (final review I3)."""
+    from fhir_server.validation import parse
+    issues, _ = parse.structural_issues("Observation", {"resourceType": "Observation"})
+    texts = [i.details_text for i in issues]
+    assert texts and all(t.startswith("Elemen wajib belum diisi") for t in texts), texts
+    issues, _ = parse.structural_issues("Observation", {
+        "resourceType": "Observation", "status": "final", "code": {"text": "x"},
+        "valueString": "a", "valueBoolean": True})
+    texts = [i.details_text for i in issues]
+    assert texts and not any({w.lower() for w in _WORD.findall(t)} & ENGLISH_WORDS
+                             for t in texts), texts

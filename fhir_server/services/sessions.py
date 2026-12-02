@@ -207,8 +207,8 @@ class SessionService:
             "resourceType": "Device", "status": "active",
             "identifier": [{"system": "urn:prata:board", "value": serial}],
             "serialNumber": serial, "manufacturer": "PRATA",
-            "deviceName": [{"name": ("Simulated board " if simulated else
-                                     "Radar board ") + serial,
+            "deviceName": [{"name": ("Papan simulasi " if simulated else
+                                     "Papan radar ") + serial,
                             "type": "user-friendly-name"}]})
         boards_repo.register(self.conn, serial, dev_id, key)
         return True, dev_id

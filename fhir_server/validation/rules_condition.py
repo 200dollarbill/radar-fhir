@@ -34,8 +34,8 @@ def validate_condition(payload, *, org_id, icd10, is_create):
                              rule_number=R_CODE_NOT_FOUND))
         elif c.get("code") not in icd10:
             out.append(Issue(code="value",
-                             details_text=f"Kode tidak ditemukan: '{c.get('code')}'"
-                                          " in ValueSet prata-icd10",
+                             details_text=f"Kode '{c.get('code')}' tidak ada"
+                                          " di ValueSet prata-icd10",
                              expression="Condition.code.coding[0].code",
                              rule_number=R_CODE_NOT_FOUND))
     cats = [_code_of(cat, CATEGORY) for cat in payload.get("category") or []]

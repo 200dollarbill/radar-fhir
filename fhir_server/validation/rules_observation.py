@@ -29,8 +29,8 @@ def _heart_rate_rules(payload, c0):
     if c0 is not None and (c0.get("system") != "http://loinc.org"
                            or c0.get("code") != "8867-4"):
         out.append(Issue(code="value",
-                         details_text=f"Kode tidak ditemukan: '{c0.get('code')}' in system:"
-                                      " http://loinc.org (heart-rate slice)",
+                         details_text=f"Kode '{c0.get('code')}' tidak ada di sistem"
+                                      " http://loinc.org (denyut jantung)",
                          expression="Observation.code.coding[0]",
                          rule_number=R_CODE_NOT_FOUND))
     categories = payload.get("category") or []
@@ -44,7 +44,7 @@ def _heart_rate_rules(payload, c0):
                          rule_number=R_CODE_NOT_FOUND))
     vq = payload.get("valueQuantity")
     if vq is None:
-        out.append(_wajib("Observation.valueQuantity (heart-rate slice)",
+        out.append(_wajib("Observation.valueQuantity (denyut jantung)",
                           "Observation.valueQuantity"))
     else:
         if (vq.get("system") != "http://unitsofmeasure.org"
@@ -235,8 +235,8 @@ def validate_observation(payload, *, org_id, device_ref, assigned_patient,
             out.extend(_vital_rules(payload, code))
         else:
             out.append(Issue(code="value",
-                             details_text=f"Kode tidak ditemukan: '{code}' in system:"
-                                          " http://loinc.org (vital signs)",
+                             details_text=f"Kode '{code}' tidak ada di sistem"
+                                          " http://loinc.org (tanda vital)",
                              expression="Observation.code.coding[0]",
                              rule_number=R_CODE_NOT_FOUND))
         if doctor_entry:
