@@ -4,7 +4,7 @@ _ORDER = ["arrived", "in-progress", "finished"]
 
 
 def _wajib(text, expr):
-    return Issue(code="value", details_text=f"Wajib element missing: {text}",
+    return Issue(code="value", details_text=f"Elemen wajib belum diisi: {text}",
                  expression=expr, rule_number=R_WAJIB_MISSING)
 
 
@@ -17,7 +17,7 @@ def _check_base(payload, org_id, out):
         if idents[0].get("system") != want:
             out.append(Issue(
                 code="value",
-                details_text=f"Invalid identifier system:"
+                details_text=f"Sistem identifier salah:"
                              f" {idents[0].get('system')}",
                 expression="Encounter.identifier[0].system",
                 rule_number=R_BAD_IDENTIFIER_SYSTEM))
@@ -45,25 +45,25 @@ def validate_encounter(payload, *, existing, org_id, duplicate_fn=None):
     _check_base(payload, org_id, out)
     sp = (payload.get("serviceProvider") or {}).get("reference", "")
     if sp and sp != f"Organization/{org_id}":
-        out.append(_wajib(f"Encounter.serviceProvider must be Organization/{org_id}",
+        out.append(_wajib(f"Encounter.serviceProvider harus Organization/{org_id}",
                           "Encounter.serviceProvider"))
     if existing is None:
         hist = payload.get("statusHistory") or []
         if payload.get("status") != "arrived":
-            out.append(_wajib("Encounter.status must be 'arrived' on create",
+            out.append(_wajib("Encounter.status harus 'arrived' saat dibuat",
                               "Encounter.status"))
         if (len(hist) != 1 or hist[0].get("status") != "arrived"
                 or not (hist[0].get("period") or {}).get("start")
                 or "end" in (hist[0].get("period") or {})):
             out.append(_wajib(
-                "Encounter.statusHistory must be one arrived entry"
-                " with period.start only",
+                "Encounter.statusHistory harus berisi satu entri"
+                " arrived dengan period.start saja",
                 "Encounter.statusHistory[0]"))
         if duplicate_fn:
             idents = payload.get("identifier") or []
             if idents and duplicate_fn(idents[0].get("value")):
                 out.append(Issue(code="duplicate",
-                                 details_text="Found duplicate resource: Encounter",
+                                 details_text="Data ganda ditemukan: Encounter",
                                  expression="Encounter.identifier"))
     else:
         old_status = existing.get("status")
@@ -75,8 +75,8 @@ def validate_encounter(payload, *, existing, org_id, duplicate_fn=None):
         if new_seq[:len(old_seq)] != old_seq or \
                 new_hist[:len(old_hist)] != old_hist:
             out.append(_wajib(
-                "Encounter.statusHistory prior entries must be preserved"
-                " byte-for-byte", "Encounter.statusHistory"))
+                "Entri lama Encounter.statusHistory"
+                " tidak boleh diubah", "Encounter.statusHistory"))
         try:
             forward = _ORDER.index(new_status) == _ORDER.index(old_status) + 1
         except ValueError:
@@ -88,12 +88,12 @@ def validate_encounter(payload, *, existing, org_id, duplicate_fn=None):
                              f" {old_status} -> {new_status}",
                 expression="Encounter.status", rule_number=R_WAJIB_MISSING))
         if new_status == "in-progress" and new_seq != ["arrived", "in-progress"]:
-            out.append(_wajib("Encounter.statusHistory must be arrived,in-progress",
+            out.append(_wajib("Encounter.statusHistory harus arrived,in-progress",
                               "Encounter.statusHistory"))
         if new_status == "finished":
             if new_seq != ["arrived", "in-progress", "finished"]:
                 out.append(_wajib(
-                    "Encounter.statusHistory must be arrived,in-progress,finished",
+                    "Encounter.statusHistory harus arrived,in-progress,finished",
                     "Encounter.statusHistory"))
             last = (payload.get("statusHistory") or [{}])[-1]
             if not (last.get("period") or {}).get("end"):

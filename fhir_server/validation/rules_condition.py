@@ -29,19 +29,19 @@ def validate_condition(payload, *, org_id, icd10, is_create):
         c = codings[0]
         if c.get("system") != ICD10:
             out.append(Issue(code="value",
-                             details_text=f"Condition.code system must be {ICD10}",
+                             details_text=f"Sistem Condition.code harus {ICD10}",
                              expression="Condition.code.coding[0].system",
                              rule_number=R_CODE_NOT_FOUND))
         elif c.get("code") not in icd10:
             out.append(Issue(code="value",
-                             details_text=f"Code not found: '{c.get('code')}'"
+                             details_text=f"Kode tidak ditemukan: '{c.get('code')}'"
                                           " in ValueSet prata-icd10",
                              expression="Condition.code.coding[0].code",
                              rule_number=R_CODE_NOT_FOUND))
     cats = [_code_of(cat, CATEGORY) for cat in payload.get("category") or []]
     if "encounter-diagnosis" not in cats:
         out.append(Issue(code="value",
-                         details_text="Condition.category must include"
+                         details_text="Condition.category harus memuat"
                                       " condition-category | encounter-diagnosis",
                          expression="Condition.category",
                          rule_number=R_CODE_NOT_FOUND))
@@ -53,20 +53,20 @@ def validate_condition(payload, *, org_id, icd10, is_create):
     if ver == "entered-in-error":
         if payload.get("clinicalStatus") is not None:  # con-5
             out.append(Issue(code="value",
-                             details_text="Condition.clinicalStatus SHALL NOT be"
-                                          " present when entered-in-error (con-5)",
+                             details_text="Condition.clinicalStatus tidak boleh"
+                                          " ada jika entered-in-error (con-5)",
                              expression="Condition.clinicalStatus",
                              rule_number=R_CODE_NOT_FOUND))
     elif clin != "active":
         out.append(Issue(code="value",
-                         details_text="Condition.clinicalStatus must be active",
+                         details_text="Condition.clinicalStatus harus active",
                          expression="Condition.clinicalStatus",
                          rule_number=R_CODE_NOT_FOUND))
     want = f"http://sys-ids.kemkes.go.id/condition/{org_id}"
     for idx, ident in enumerate(payload.get("identifier") or []):
         if ident.get("system") != want:
             out.append(Issue(code="value",
-                             details_text=f"Invalid identifier system:"
+                             details_text=f"Sistem identifier salah:"
                                           f" {ident.get('system')}",
                              expression=f"Condition.identifier[{idx}].system",
                              rule_number=R_BAD_IDENTIFIER_SYSTEM))

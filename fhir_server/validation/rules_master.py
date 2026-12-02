@@ -8,7 +8,7 @@ def _identifier_system_issue(payload, prefix):
         system = ident.get("system")
         if system is not None and not system.startswith(prefix):
             out.append(Issue(code="value",
-                             details_text=f"Invalid identifier system: {system}",
+                             details_text=f"Sistem identifier salah: {system}",
                              expression=f"{payload.get('resourceType', 'X')}"
                                         f".identifier[{idx}].system",
                              rule_number=R_BAD_IDENTIFIER_SYSTEM))
@@ -22,13 +22,13 @@ def validate_organization(payload):
         purpose = contact.get("purpose")
         if not purpose:
             out.append(Issue(code="value",
-                             details_text="Wajib element missing:"
+                             details_text="Elemen wajib belum diisi:"
                                           " Organization.contact.purpose",
                              expression=f"Organization.contact[{idx}].purpose",
                              rule_number=R_WAJIB_MISSING))
         elif not purpose.get("coding"):
             out.append(Issue(code="value",
-                             details_text="Wajib element missing:"
+                             details_text="Elemen wajib belum diisi:"
                                           " Organization.contact.purpose.coding",
                              expression=f"Organization.contact[{idx}].purpose.coding",
                              rule_number=R_WAJIB_MISSING))
@@ -43,7 +43,7 @@ def validate_location(payload):
         missing = [k for k in ("longitude", "latitude") if k not in pos]
         if missing:
             out.append(Issue(code="value",
-                             details_text="Wajib element missing:"
+                             details_text="Elemen wajib belum diisi:"
                                           f" Location.position.{'/'.join(missing)}",
                              expression="Location.position",
                              rule_number=L_LOCATION_POSITION))
@@ -55,7 +55,7 @@ def validate_practitioner(payload):
     for idx, qual in enumerate(payload.get("qualification") or []):
         if not (qual.get("code") or {}).get("coding"):
             out.append(Issue(code="value",
-                             details_text="Wajib element missing:"
+                             details_text="Elemen wajib belum diisi:"
                                           " Practitioner.qualification.code.coding",
                              expression=f"Practitioner.qualification[{idx}]"
                                         f".code.coding",
@@ -68,7 +68,7 @@ def validate_device(payload):
     status = payload.get("status")
     if status is not None and status not in allowed:
         return [Issue(code="value",
-                      details_text=f"Invalid device status: {status}",
+                      details_text=f"Status perangkat salah: {status}",
                       expression="Device.status",
                       rule_number=L_DEVICE_RULE)]
     return []
