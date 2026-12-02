@@ -34,7 +34,7 @@ export async function requestBoard(hub, send, { timeoutMs = 3000, retryMs = 1000
   let pending = null;
   try {
     for (;;) {
-      if (now() >= deadline) throw boardError("no-reply", "The board did not answer BOARD?. Flash the current firmware.");
+      if (now() >= deadline) throw boardError("no-reply", "Papan tidak menjawab BOARD?. Pasang firmware terbaru ke papan.");
       if (now() >= nextSend) {
         await send("BOARD?\n");
         nextSend = now() + retryMs;
@@ -45,11 +45,11 @@ export async function requestBoard(hub, send, { timeoutMs = 3000, retryMs = 1000
       try {
         step = await Promise.race([pending, sleep(wait).then(() => TIMER)]);
       } catch {
-        throw boardError("disconnected", "The board disconnected.");
+        throw boardError("disconnected", "Sambungan papan terputus.");
       }
       if (step === TIMER) continue;
       pending = null;
-      if (step.done) throw boardError("disconnected", "The board disconnected.");
+      if (step.done) throw boardError("disconnected", "Sambungan papan terputus.");
       const board = parseBoardLine(step.value);
       if (board) return board;
     }

@@ -2,31 +2,31 @@
 // phase: "idle" | "recording" | "stopped". saved = chunks this recording confirmed by
 // the server; pending/rejected = this session's chunks still in the browser.
 
-const chunks = (n) => `${n} chunk${n === 1 ? "" : "s"}`;
-const seconds = (samples, fs) => `${Math.round(samples / (fs || 100))} s`;
+const chunks = (n) => `${n} potongan`;
+const seconds = (samples, fs) => `${Math.round(samples / (fs || 100))} detik`;
 
 export function recordingSummary({ phase, label, fs, samples, saved, pending, rejected, uploader, reason, savedAt }) {
   if (phase === "idle") return null;
   if (phase === "recording") {
-    return { kind: "rec", text: `● Recording ${label}: ${seconds(samples, fs)} · ${chunks(saved)} saved so far.` };
+    return { kind: "rec", text: `● Merekam ${label}: ${seconds(samples, fs)} · ${chunks(saved)} sudah tersimpan.` };
   }
   if (samples === 0 && saved === 0 && pending === 0) {
-    return { kind: "warn", text: "Nothing was recorded: no samples arrived while recording." };
+    return { kind: "warn", text: "Tidak ada yang terekam: tidak ada sampel yang masuk selama merekam." };
   }
   if (pending > 0) {
-    const kept = `${chunks(pending)} ${pending === 1 ? "is" : "are"} kept in this browser.`;
+    const kept = `${chunks(pending)} masih disimpan di browser ini.`;
     if (uploader === "retry" || uploader === "error") {
-      return { kind: "warn", text: `Not saved yet: the server is unreachable, retrying. ${kept}` };
+      return { kind: "warn", text: `Belum tersimpan: server tidak bisa dihubungi, mencoba lagi. ${kept}` };
     }
     if (uploader === "auth") {
-      return { kind: "warn", text: `Not saved: the server refused the board key (session ended?). ${kept}` };
+      return { kind: "warn", text: `Tidak tersimpan: server menolak kunci papan (sesi sudah selesai?). ${kept}` };
     }
-    return { kind: "busy", text: `Saving ${label}: ${chunks(pending)} left to upload…` };
+    return { kind: "busy", text: `Menyimpan ${label}: ${chunks(pending)} lagi akan diunggah…` };
   }
   if (rejected > 0) {
     return { kind: "warn",
-      text: `Saved with problems: ${chunks(saved)} stored, ${rejected} rejected by the server` +
+      text: `Tersimpan dengan masalah: ${chunks(saved)} tersimpan, ${rejected} ditolak server` +
         (reason ? ` (${reason}).` : ".") };
   }
-  return { kind: "ok", text: `✓ Saved: ${seconds(samples, fs)} of ${label} (${chunks(saved)}) stored on the server at ${savedAt}.` };
+  return { kind: "ok", text: `✓ Tersimpan: ${seconds(samples, fs)} dari ${label} (${chunks(saved)}) tersimpan di server pada ${savedAt}.` };
 }

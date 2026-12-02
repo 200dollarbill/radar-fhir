@@ -53,9 +53,9 @@ test("parseRecording picks the format from the first character", () => {
 });
 
 test("a CSV without I and Q columns is refused", () => {
-  assert.throws(() => parseCsv("a,b\n1,2\n"), /I and Q/);
+  assert.throws(() => parseCsv("a,b\n1,2\n"), /I dan Q/);
 });
 
 test("a Bundle without raw captures is refused", () => {
-  assert.throws(() => parseBundle({ resourceType: "Bundle", entry: [] }), /no raw-capture/);
+  assert.throws(() => parseBundle({ resourceType: "Bundle", entry: [] }), /tidak berisi Observation raw-capture/);
 });
