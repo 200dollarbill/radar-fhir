@@ -237,7 +237,7 @@ On **Pasien saya** click a patient. The patient page (`/capture/dokter/pasien.ht
 1. **Buka kunjungan**, with the chief complaint. Only a doctor assigned to the patient can
    open a visit, and only one visit per doctor and patient can be open.
 2. Tab **Kunjungan**: one form each for *Diagnosis* (search the ICD-10 list by code or
-   name; *Sementara* or *Pasti*), *Tanda vital*, *Resep*, *Saran dokter* (the patient sees
+   name; *Sementara* or *Pasti*), *Tanda vital*, *Saran dokter* (the patient sees
    it) and *Catatan klinis* (doctors only). **Ubah** edits an entry while the visit is
    open; if someone changed it meanwhile, the page says *Data sudah berubah* and offers
    *Muat ulang*.
@@ -247,7 +247,7 @@ On **Pasien saya** click a patient. The patient page (`/capture/dokter/pasien.ht
 5. Tabs *Sesi dan rekaman* (the patient's sessions and recordings), *EKG* and *Tampilan
    terpadu* (placeholders until project 5).
 
-Stated gaps: prescriptions are free text (no KFA code); the chief complaint is text (no
+Prescriptions (*Resep*) were removed on 2026-12-02. Stated gaps: the chief complaint is text (no
 SNOMED code); the SpO₂ code LOINC 59408-5 is our choice (none in the SATUSEHAT pages); the
 ICD-10 list (`fhir_server/data/icd10-prata.json`, 56 codes) is a draft awaiting the
 supervisor. After editing it, run `.venv/bin/python -m fhir_server reload-icd10`.

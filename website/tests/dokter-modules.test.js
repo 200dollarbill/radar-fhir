@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { FHIR, request, versionOf } from "../src/dokter/fhir.js";
 import { newVisit, toInProgress, toFinished, openVisitOf } from "../src/dokter/visit.js";
-import { condition, vitals, prescription, advice, note, markError, asCorrection,
+import { condition, vitals, advice, note, markError, asCorrection,
   formOf, edited, CORRECTION_URL } from "../src/dokter/entries.js";
 import { entryRow, byVisit } from "../src/dokter/rows.js";
 import { concepts, search } from "../src/dokter/icd10.js";
@@ -33,6 +33,14 @@ test("fixture: note", () => assert.deepEqual(note({ text: "Berdebar sejak seming
 test("fixture: correction", () => {
   assert.deepEqual(asCorrection(advice({ text: "Kurangi garam dan gula." }, CTX), "CarePlan/{original}"),
     fixture("correction"));
+});
+
+test("no prescription builder or row (Resep removed 2026-12-02)", async () => {
+  const entries = await import("../src/dokter/entries.js");
+  assert.equal("prescription" in entries, false);
+  for (const f of ["entries.js", "rows.js"]) {
+    assert.doesNotMatch(readFileSync(new URL(`../src/dokter/${f}`, import.meta.url), "utf8"), /MedicationRequest/);
+  }
 });
 
 // --- visit ------------------------------------------------------------------
@@ -74,13 +82,6 @@ test("vitals: only filled measures; blood pressure needs both", () => {
   assert.throws(() => vitals({ weight: "0" }, CTX), /angka/);
 });
 
-test("prescription dosage joins only filled parts and splits back", () => {
-  const mr = prescription({ name: "Parasetamol", dose: "500 mg", frequency: "", duration: "3 hari" }, CTX);
-  assert.equal(mr.dosageInstruction[0].text, "500 mg · 3 hari");
-  assert.deepEqual(formOf(prescription({ name: "A", dose: "1", frequency: "2x", duration: "3 hari" }, CTX)),
-    { name: "A", dose: "1", frequency: "2x", duration: "3 hari" });
-});
-
 test("formOf for each kind", () => {
   assert.deepEqual(formOf(condition({ code: "I48", display: "AF", verification: "provisional" }, CTX)),
     { code: "I48", display: "AF", verification: "provisional" });
@@ -105,7 +106,7 @@ test("markError on each kind; Condition drops clinicalStatus", () => {
   const c = markError(condition({ code: "I10", display: "x", verification: "confirmed" }, CTX));
   assert.equal(c.verificationStatus.coding[0].code, "entered-in-error");
   assert.equal("clinicalStatus" in c, false);
-  for (const r of [vitals({ hr: "70" }, CTX)[0], prescription({ name: "a", dose: "b" }, CTX), advice({ text: "a" }, CTX), note({ text: "a" }, CTX)]) {
+  for (const r of [vitals({ hr: "70" }, CTX)[0], advice({ text: "a" }, CTX), note({ text: "a" }, CTX)]) {
     assert.equal(markError(r).status, "entered-in-error");
     assert.notEqual(r.status, "entered-in-error", "input is not changed");
   }
@@ -124,7 +125,6 @@ test("entryRow for each kind", () => {
     { ref: "Condition/c", kind: "Diagnosis", text: "I10 Essential (primary) hypertension (pasti)", when: NOW, error: false, correctionOf: null });
   assert.equal(entryRow(vitals({ sys: "120", dia: "80" }, CTX)[0]).text, "Tekanan darah 120/80 mmHg");
   assert.equal(entryRow(vitals({ weight: "70" }, CTX)[0]).text, "Berat badan 70 kg");
-  assert.equal(entryRow(prescription({ name: "Amlodipin", dose: "5 mg" }, CTX)).text, "Amlodipin — 5 mg");
   assert.equal(entryRow(advice({ text: "Kurangi garam." }, CTX)).kind, "Saran dokter");
   assert.equal(entryRow(note({ text: "x" }, CTX)).kind, "Catatan klinis");
   assert.equal(entryRow(markError(advice({ text: "a" }, CTX))).error, true);

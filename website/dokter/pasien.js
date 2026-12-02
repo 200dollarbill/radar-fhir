@@ -6,15 +6,15 @@ import { enforceRole, LOGIN } from "../src/roles.js";
 import { clearAuth } from "../src/auth.js";
 import { request } from "../src/dokter/fhir.js";
 import { newVisit, toInProgress, toFinished, openVisitOf } from "../src/dokter/visit.js";
-import { condition, vitals, prescription, advice, note, markError, asCorrection, formOf, edited } from "../src/dokter/entries.js";
+import { condition, vitals, advice, note, markError, asCorrection, formOf, edited } from "../src/dokter/entries.js";
 import { entryRow, byVisit } from "../src/dokter/rows.js";
 import { concepts, search } from "../src/dokter/icd10.js";
 
 const $ = (id) => document.getElementById(id);
 const NIK = "https://fhir.kemkes.go.id/id/nik";
 const TABS = ["kunjungan", "riwayat", "sesi", "ekg", "terpadu"];
-const ENTRY_TYPES = ["Condition", "MedicationRequest", "CarePlan", "ClinicalImpression"];
-const FORM_OF_TYPE = { Condition: "form-diagnosis", Observation: "form-vital", MedicationRequest: "form-resep",
+const ENTRY_TYPES = ["Condition", "CarePlan", "ClinicalImpression"];
+const FORM_OF_TYPE = { Condition: "form-diagnosis", Observation: "form-vital",
   CarePlan: "form-saran", ClinicalImpression: "form-catatan" };
 
 const auth = enforceRole(location, localStorage);
@@ -306,10 +306,6 @@ function wireForms() {
   $("form-vital").addEventListener("submit", (ev) => {
     ev.preventDefault();
     save("vital", (c) => vitals(formValues("form-vital"), c), "msg-vital");
-  });
-  $("form-resep").addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    save("resep", (c) => prescription(formValues("form-resep"), c), "msg-resep");
   });
   $("form-saran").addEventListener("submit", (ev) => {
     ev.preventDefault();

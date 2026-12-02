@@ -91,10 +91,17 @@ test("dokter/pasien.html: five tabs, the forms, the visit buttons", () => {
     assert.match(html, new RegExp(`href="#${tab}"`), `tab ${tab}`);
     assert.match(html, new RegExp(`id="tab-${tab}"`), `panel ${tab}`);
   }
-  for (const id of ["form-diagnosis", "form-vital", "form-resep", "form-saran", "form-catatan",
+  for (const id of ["form-diagnosis", "form-vital", "form-saran", "form-catatan",
     "btn-open-visit", "btn-finish-visit", "btn-open-session", "icd-search", "icd-results"]) {
     assert.match(html, new RegExp(`id="${id}"`), id);
   }
+});
+
+test("dokter/pasien.html: no Resep (removed 2026-12-02)", () => {
+  const html = read("dokter/pasien.html");
+  assert.doesNotMatch(html, /form-resep/);
+  assert.doesNotMatch(html, />Resep</);
+  assert.doesNotMatch(read("dokter/pasien.js"), /MedicationRequest|prescription/);
 });
 
 test("doctors open sessions from the patient page, not from Sessions (D23)", () => {

@@ -1,7 +1,7 @@
 // Entries as rows the pages show (text only), grouped by visit.
 import { VITALS, BP_CODE, DATE_FIELD, CORRECTION_URL } from "./entries.js";
 
-const KIND = { Condition: "Diagnosis", Observation: "Tanda vital", MedicationRequest: "Resep",
+const KIND = { Condition: "Diagnosis", Observation: "Tanda vital",
   CarePlan: "Saran dokter", ClinicalImpression: "Catatan klinis" };
 const VER = { confirmed: "pasti", provisional: "sementara" };
 const UNIT = { "/min": "/menit", Cel: "°C", "%": "%", cm: "cm", kg: "kg" };
@@ -28,10 +28,6 @@ function textOf(r) {
       const q = r.valueQuantity ?? {};
       const unit = UNIT[q.code] ?? q.code ?? "";
       return `${v?.label ?? code} ${q.value}${unit === "%" || unit === "°C" || unit === "/menit" ? "" : " "}${unit}`;
-    }
-    case "MedicationRequest": {
-      const dose = r.dosageInstruction?.[0]?.text;
-      return dose ? `${r.medicationCodeableConcept?.text} — ${dose}` : r.medicationCodeableConcept?.text ?? "";
     }
     case "CarePlan": return r.description ?? "";
     case "ClinicalImpression": return r.summary ?? "";

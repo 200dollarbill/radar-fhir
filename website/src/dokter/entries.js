@@ -6,7 +6,6 @@ export const CORRECTION_URL = "https://prata.haifa.workers.dev/fhir/StructureDef
 const VER = "http://terminology.hl7.org/CodeSystem/condition-ver-status";
 const UCUM = "http://unitsofmeasure.org";
 const LOINC = "http://loinc.org";
-const SEP = " · ";
 
 // form field -> LOINC code, display, UCUM code (D4; SpO2 59408-5 is our choice)
 export const VITALS = [
@@ -71,18 +70,6 @@ export function vitals(form, ctx) {
   return out;
 }
 
-export function prescription({ name, dose, frequency, duration }, ctx) {
-  const parts = [dose, frequency, duration].map((p) => (p ?? "").trim()).filter(Boolean);
-  return {
-    resourceType: "MedicationRequest", status: "active", intent: "order",
-    medicationCodeableConcept: { text: (name ?? "").trim() },
-    ...on(ctx),
-    authoredOn: ctx.now,
-    requester: { reference: ctx.practitionerRef },
-    dosageInstruction: [{ text: parts.join(SEP) }],
-  };
-}
-
 export function advice({ text }, ctx) {
   return { resourceType: "CarePlan", status: "active", intent: "plan", description: (text ?? "").trim(),
     ...on(ctx), created: ctx.now, author: { reference: ctx.practitionerRef } };
@@ -106,7 +93,7 @@ export function asCorrection(resource, originalRef) {
   return { ...rest, extension: [{ url: CORRECTION_URL, valueReference: { reference: originalRef } }] };
 }
 
-const DATE = { Condition: "recordedDate", Observation: "effectiveDateTime", MedicationRequest: "authoredOn",
+const DATE = { Condition: "recordedDate", Observation: "effectiveDateTime",
   CarePlan: "created", ClinicalImpression: "date" };
 
 // Ubah: the fresh resource from the form, keeping what identifies the old one
@@ -132,10 +119,6 @@ export function formOf(r) {
       }
       const v = VITALS.find((x) => x.code === code0(r));
       return { [v.field]: String(r.valueQuantity.value) };
-    }
-    case "MedicationRequest": {
-      const [dose = "", frequency = "", duration = ""] = (r.dosageInstruction?.[0]?.text ?? "").split(SEP);
-      return { name: r.medicationCodeableConcept?.text ?? "", dose, frequency, duration };
     }
     case "CarePlan": return { text: r.description ?? "" };
     case "ClinicalImpression": return { text: r.summary ?? "" };

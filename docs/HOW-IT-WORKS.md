@@ -174,8 +174,7 @@ read it at `GET /fhir-r4/v1/admin/audit` (newest first; `limit`, `before`, `acto
 - **A visit** is one Encounter (`arrived`, then `in-progress`, then `finished`). Only a
   doctor assigned to the patient (`Patient.generalPractitioner`) opens one, and only one per
   doctor and patient is open at a time. Entries: diagnosis (Condition, one code from
-  `ValueSet/prata-icd10`), vital signs (Observation, LOINC and UCUM), prescription
-  (MedicationRequest, free text), advice (CarePlan, patient-visible), clinical note
+  `ValueSet/prata-icd10`), vital signs (Observation, LOINC and UCUM), advice (CarePlan, patient-visible), clinical note
   (ClinicalImpression, doctors only). Rules: `fhir_server/validation/rules_*.py`.
 - **The lock** (`fhir_server/services/visits.py`): entries are written and edited only
   while the visit is `in-progress`. After finish only two writes pass: marking an entry
@@ -188,7 +187,7 @@ read it at `GET /fhir-r4/v1/admin/audit` (newest first; `limit`, `before`, `acto
   (409) when the stored version has moved on.
 - **Who reads what**: an assigned doctor reads the patient's whole record; a doctor who is
   no longer assigned reads only visits they took part in; the patient reads their own
-  prescriptions and advice, never diagnoses or clinical notes, and never *salah input*.
+  advice, never diagnoses or clinical notes, and never *salah input*.
 
 ## 5. What is stored
 
@@ -196,7 +195,7 @@ Everything is in `data/fhir_server.db`:
 
 | Table | Holds |
 |---|---|
-| `resources` | Every FHIR resource as JSON: Organization and Location (the clinic, from seeding), Practitioner (doctors), Patient, Device (boards), Encounter (visits), Observation (recorded chunks and vital signs), Condition, MedicationRequest, CarePlan, ClinicalImpression (the medical record), ValueSet (the ICD-10 list) |
+| `resources` | Every FHIR resource as JSON: Organization and Location (the clinic, from seeding), Practitioner (doctors), Patient, Device (boards), Encounter (visits), Observation (recorded chunks and vital signs), Condition, CarePlan, ClinicalImpression (the medical record; one old MedicationRequest row remains from before prescriptions were removed on 2026-12-02, unreachable), ValueSet (the ICD-10 list) |
 | `accounts` | Logins: username, password hash, role, linked record, active or not |
 | `boards`, `board_sessions` | Registered boards (key hash only) and their sessions |
 | `resource_history` | Every version of every resource (doctor workspace D13) |
