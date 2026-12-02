@@ -12,8 +12,8 @@ class AuthzError(Exception):
 
 
 # Doctor workspace D16: the doctor's entries and their author element.
-ENTRY_TYPES = {"Condition", "MedicationRequest", "CarePlan", "ClinicalImpression"}
-AUTHOR_FIELD = {"Condition": "recorder", "MedicationRequest": "requester",
+ENTRY_TYPES = {"Condition", "CarePlan", "ClinicalImpression"}
+AUTHOR_FIELD = {"Condition": "recorder",
                 "CarePlan": "author", "ClinicalImpression": "assessor",
                 "Observation": "performer"}
 CLINICAL_TYPES = {"Encounter", "Observation"} | ENTRY_TYPES
@@ -23,11 +23,10 @@ NOT_ASSIGNED = "Anda tidak ditugaskan untuk pasien ini"
 
 _DOCTOR_READABLE = {"Organization", "Location", "Practitioner", "Patient",
                     "Device"} | CLINICAL_TYPES
-# D18: patients read their plan (advice, prescription), never a diagnosis or
-# the clinical note
-_PATIENT_READABLE = {"Patient", "Encounter", "Observation", "MedicationRequest",
-                     "CarePlan"}
-_PATIENT_SEARCHABLE = ("Encounter", "Observation", "MedicationRequest", "CarePlan")
+# D18: patients read their advice, never a diagnosis or the clinical note
+# (Resep removed 2026-12-02)
+_PATIENT_READABLE = {"Patient", "Encounter", "Observation", "CarePlan"}
+_PATIENT_SEARCHABLE = ("Encounter", "Observation", "CarePlan")
 
 
 def is_doctor_entry(resource_type, doc) -> bool:

@@ -11,7 +11,6 @@ from fhir.resources.R4B.condition import Condition
 from fhir.resources.R4B.device import Device
 from fhir.resources.R4B.encounter import Encounter
 from fhir.resources.R4B.location import Location
-from fhir.resources.R4B.medicationrequest import MedicationRequest
 from fhir.resources.R4B.observation import Observation
 from fhir.resources.R4B.organization import Organization
 from fhir.resources.R4B.patient import Patient
@@ -24,7 +23,7 @@ SUPPORTED_TYPES = {
     "Patient": Patient, "Practitioner": Practitioner, "Organization": Organization,
     "Location": Location, "Device": Device, "Encounter": Encounter,
     "Observation": Observation, "ValueSet": ValueSet,
-    "Condition": Condition, "MedicationRequest": MedicationRequest,
+    "Condition": Condition,
     "CarePlan": CarePlan, "ClinicalImpression": ClinicalImpression,
 }
 

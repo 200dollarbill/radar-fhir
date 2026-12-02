@@ -92,7 +92,7 @@ def test_patient_reads_plan_not_diagnosis(api, admin, doctor, visit,  # noqa: F8
         r = post_entry(api, doctor, kind, SEEDED_PATIENT, visit, SEEDED_DOCTOR)
         assert r.status_code == 201, r.text
         ids[kind] = r.json()["id"]
-    for kind, want in (("prescription", 200), ("advice", 200),
+    for kind, want in (("advice", 200),
                        ("condition", 403), ("note", 403)):
         r = api.get(f"{FHIR}/{TYPE_OF[kind]}/{ids[kind]}", headers=patient_login)
         assert r.status_code == want, (kind, r.text)
@@ -106,19 +106,19 @@ def test_patient_reads_plan_not_diagnosis(api, admin, doctor, visit,  # noqa: F8
 
 def test_patient_search_hides_diagnosis_and_errors(api, admin, doctor, visit,  # noqa: F811
                                                    patient_login):
-    kept = post_entry(api, doctor, "prescription", SEEDED_PATIENT, visit,
+    kept = post_entry(api, doctor, "advice", SEEDED_PATIENT, visit,
                       SEEDED_DOCTOR).json()
-    wrong = post_entry(api, doctor, "prescription", SEEDED_PATIENT, visit,
+    wrong = post_entry(api, doctor, "advice", SEEDED_PATIENT, visit,
                        SEEDED_DOCTOR).json()
-    res.put(api.conn, "MedicationRequest", wrong["id"], mark_error(wrong))
+    res.put(api.conn, "CarePlan", wrong["id"], mark_error(wrong))
     for rt in ("Condition", "ClinicalImpression"):
         r = api.get(f"{FHIR}/{rt}", params={"subject": SEEDED_PATIENT},
                     headers=patient_login)
         assert r.status_code == 403, (rt, r.text)
-    r = api.get(f"{FHIR}/MedicationRequest", headers=patient_login)
+    r = api.get(f"{FHIR}/CarePlan", headers=patient_login)
     assert r.status_code == 200, r.text
     assert [e["resource"]["id"] for e in r.json()["entry"]] == [kept["id"]]
-    assert api.get(f"{FHIR}/MedicationRequest/{wrong['id']}",
+    assert api.get(f"{FHIR}/CarePlan/{wrong['id']}",
                    headers=patient_login).status_code == 403
 
 

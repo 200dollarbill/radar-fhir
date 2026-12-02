@@ -18,7 +18,7 @@ FILES = sorted(p.name for p in DIR.glob("*.json"))
 def test_all_fixtures_present():
     assert FILES == sorted(f"{n}.json" for n in (
         "encounter-arrived", "condition", "vitals-hr", "vitals-bp",
-        "medication-request", "careplan", "clinical-impression", "correction"))
+        "careplan", "clinical-impression", "correction"))
 
 
 def _fill(text, values):

@@ -9,7 +9,7 @@ from . import visits
 from .. import terminology
 from ..validation import parse, rules_careplan, rules_clinical_impression, \
     rules_common, rules_condition, rules_encounter, rules_master, \
-    rules_medication_request, rules_observation, rules_patient
+    rules_observation, rules_patient
 from ..validation.issues import Issue
 
 
@@ -108,9 +108,6 @@ class FhirService:
             out += rules_condition.validate_condition(
                 payload, org_id=org, icd10=terminology.icd10_concepts(self.conn),
                 is_create=existing is None)
-        elif resource_type == "MedicationRequest":
-            out += rules_medication_request.validate_medication_request(
-                payload, is_create=existing is None)
         elif resource_type == "CarePlan":
             out += rules_careplan.validate_careplan(
                 payload, is_create=existing is None)
@@ -373,7 +370,6 @@ SUPPORTED_PARAMS = {
     "Device": {"identifier", "patient", "id"},
     "ValueSet": {"id"},
     "Condition": {"subject", "patient", "encounter", "id"},
-    "MedicationRequest": {"subject", "patient", "encounter", "id"},
     "CarePlan": {"subject", "patient", "encounter", "id"},
     "ClinicalImpression": {"subject", "patient", "encounter", "id"},
 }

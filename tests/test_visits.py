@@ -108,10 +108,10 @@ def test_salah_input_is_final(api, doctor, visit):  # noqa: F811
 
 
 def test_correction_on_finished_visit(api, doctor, visit):  # noqa: F811
-    doc = post_entry(api, doctor, "prescription", SEEDED_PATIENT, visit,
+    doc = post_entry(api, doctor, "note", SEEDED_PATIENT, visit,
                      SEEDED_DOCTOR).json()
     assert finish_visit(api, doctor, visit).status_code == 200
-    rt, body = correction("prescription", visit, f"MedicationRequest/{doc['id']}")
+    rt, body = correction("note", visit, f"ClinicalImpression/{doc['id']}")
     r = api.post(f"{FHIR}/{rt}", headers=doctor, json=body)
     assert r.status_code == 201, r.text
 

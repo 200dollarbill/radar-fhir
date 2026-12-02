@@ -28,10 +28,6 @@ test("fixture: diagnosis", () => {
 });
 test("fixture: heart rate", () => assert.deepEqual(vitals({ hr: "72" }, CTX), [fixture("vitals-hr")]));
 test("fixture: blood pressure", () => assert.deepEqual(vitals({ sys: "120", dia: "80" }, CTX), [fixture("vitals-bp")]));
-test("fixture: prescription", () => {
-  assert.deepEqual(prescription({ name: "Amlodipin 5 mg tablet", dose: "1 tablet", frequency: "sekali sehari", duration: "30 hari" }, CTX),
-    fixture("medication-request"));
-});
 test("fixture: advice", () => assert.deepEqual(advice({ text: "Kurangi garam." }, CTX), fixture("careplan")));
 test("fixture: note", () => assert.deepEqual(note({ text: "Berdebar sejak seminggu." }, CTX), fixture("clinical-impression")));
 test("fixture: correction", () => {
