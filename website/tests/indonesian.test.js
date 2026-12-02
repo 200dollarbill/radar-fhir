@@ -20,7 +20,7 @@ export const ENGLISH_WORDS = new Set([
   "samples", "chunks", "rejected", "lines", "gaps", "storage",
   "unreachable", "running", "nothing", "it", "its", "this", "that", "here", "show", "load",
   "username", "password", "log", "login", "logout", "plane", "band", "breathing", "keeps",
-  "shape", "loses", "means", "simulated", "end", "default", "sees", "same", "right", "left",
+  "shape", "loses", "means", "simulated", "end", "default", "fit", "points", "circle", "arc", "under", "spread", "radius", "limit", "sign", "arbitrary", "used", "because", "around", "fitted", "flat", "wiring", "aim", "compares", "six", "ways", "turning", "into", "on", "units", "loaded", "could", "read", "missing", "sees", "same", "right", "left",
 ]);
 // Technical terms the glossary keeps; removed before the word check.
 const KEEP = [/pulse band/gi, /\bwaveform\b/gi, /\bI\/Q\b/g, /\bmethod\b/gi, /\bBOARD\?/g];
@@ -51,7 +51,7 @@ function jsTexts(src) {
   src.split("\n").forEach((line, i) => {
     const code = line.replace(/^\s*\/\/.*$/, "").replace(/\s\/\/ .*$/, "");
     if (/console\.|^\s*import |^\s*\*|^\s*\/\*/.test(code)) return;
-    if (/`BOARD /.test(code)) return; // serial protocol line to the firmware, not user text
+    if (/`BOARD |className\s*=/.test(code)) return; // firmware protocol line; CSS class names
     for (const m of code.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
       const text = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ");
       if (/\s/.test(text.trim())) out.push({ line: i + 1, text });
@@ -69,6 +69,7 @@ export function englishHits(file) {
 export const FILES = [
   "index.html", "app.js", "src/card.js", "src/recstate.js", "src/board.js",
   "src/recording.js", "src/plot.js", "src/serial.js",
+  "review.html", "review.js", "src/dsp/describe.js",
 ];
 
 test("guard catches English and passes Indonesian", () => {
