@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2150" height="744" viewBox="0 0 2150 744" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
-<rect x="0" y="0" width="2150" height="744" fill="#fff"/>
-<line x1="30" y1="372" x2="1500" y2="372" stroke="#000" stroke-width="4"/>
-<line x1="432" y1="56" x2="510" y2="372" stroke="#000" stroke-width="2.5"/>
-<line x1="432" y1="688" x2="510" y2="372" stroke="#000" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="2150" height="776" viewBox="0 0 2150 776" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+<rect x="0" y="0" width="2150" height="776" fill="#fff"/>
+<line x1="30" y1="388" x2="1500" y2="388" stroke="#000" stroke-width="4"/>
+<line x1="432" y1="56" x2="510" y2="388" stroke="#000" stroke-width="2.5"/>
+<line x1="432" y1="720" x2="510" y2="388" stroke="#000" stroke-width="2.5"/>
 <rect x="30" y="10" width="420" height="46" fill="#000"/>
 <text x="240" y="38.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">1. Penilaian JVP/CVP konvensional terbatas</text>
 <text x="35" y="82" font-size="12.5" fill="#000" text-anchor="start">• Das 2025 [6]: CVP akurat butuh kateterisasi vena sentral</text>
@@ -12,33 +12,34 @@
 <text x="45" y="153" font-size="12.5" fill="#000" text-anchor="start">atau pendek dan bergantung posisi pasien</text>
 <text x="35" y="176" font-size="12.5" fill="#000" text-anchor="start">• Brennan 2007 [8]: pemeriksaan JVP oleh residen hanya</text>
 <text x="45" y="192" font-size="12.5" fill="#000" text-anchor="start">mengenali tekanan atrium kanan tinggi dengan sensitivitas</text>
-<text x="45" y="208" font-size="12.5" fill="#000" text-anchor="start">14%, USG genggam 82%</text>
+<text x="45" y="208" font-size="12.5" fill="#000" text-anchor="start">14%, USG genggam 82% (40 pasien, 4 residen)</text>
 <text x="35" y="231" font-size="12.5" fill="#000" text-anchor="start">• Kenny 2025 [7]: gelombang JVP mencerminkan tekanan atrium</text>
 <text x="45" y="247" font-size="12.5" fill="#000" text-anchor="start">kanan (puncak a, c, v; lembah x, y), perlu diselaraskan</text>
-<text x="45" y="263" font-size="12.5" fill="#000" text-anchor="start">dengan ECG agar fase siklus jantung terbaca</text>
+<text x="45" y="263" font-size="12.5" fill="#000" text-anchor="start">dengan EKG agar fase siklus jantung terbaca</text>
 <text x="35" y="286" font-size="12.5" fill="#000" text-anchor="start">• Suzuki 2021 [10]: denyut vena bertekanan rendah mudah</text>
 <text x="45" y="302" font-size="12.5" fill="#000" text-anchor="start">tertekan oleh sensor mekanis konvensional</text>
 <text x="35" y="325" font-size="12.5" fill="#000" text-anchor="start">• Mullens 2009 [5]: kenaikan CVP menjadi determinan utama</text>
 <text x="45" y="341" font-size="12.5" fill="#000" text-anchor="start">perburukan fungsi ginjal (kardiorenal)</text>
-<rect x="30" y="688" width="420" height="46" fill="#000"/>
-<text x="240" y="716.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">4. Data RADAR: modalitas baru, belum standar</text>
-<text x="35" y="398" font-size="12.5" fill="#000" text-anchor="start">• Schellenberger 2020 [9]: CW 24 GHz Six-Port; dataset 30</text>
-<text x="45" y="414" font-size="12.5" fill="#000" text-anchor="start">sukarelawan sehat, tersinkron ECG dan impedansi</text>
-<text x="45" y="430" font-size="12.5" fill="#000" text-anchor="start">kardiografi</text>
-<text x="35" y="453" font-size="12.5" fill="#000" text-anchor="start">• Suzuki 2021 [10]: 24 GHz, hanya 8 sukarelawan sehat;</text>
-<text x="45" y="469" font-size="12.5" fill="#000" text-anchor="start">bentuk gelombang JVP berubah mengikuti kemiringan tubuh</text>
-<text x="35" y="492" font-size="12.5" fill="#000" text-anchor="start">• Das 2025 [6]: FMCW 60 GHz, studi kelayakan awal dengan</text>
-<text x="45" y="508" font-size="12.5" fill="#000" text-anchor="start">sampel sangat kecil</text>
-<text x="35" y="531" font-size="12.5" fill="#000" text-anchor="start">• Shi 2018 [34]: pergeseran fase radar berhubungan linear</text>
-<text x="45" y="547" font-size="12.5" fill="#000" text-anchor="start">dengan perpindahan dinding karotis (acuan USG)</text>
-<text x="35" y="570" font-size="12.5" fill="#000" text-anchor="start">• Yen 2022 [11]: rentan derau gerakan; mutu sinyal perlu</text>
-<text x="45" y="586" font-size="12.5" fill="#000" text-anchor="start">dievaluasi sebelum dipakai sebagai data klinis (SVM 93,2</text>
-<text x="45" y="602" font-size="12.5" fill="#000" text-anchor="start">sampai 100%)</text>
-<text x="35" y="625" font-size="12.5" fill="#000" text-anchor="start">• Riech 2021 [23]: struktur data perangkat (ISO/IEEE 11073)</text>
-<text x="45" y="641" font-size="12.5" fill="#000" text-anchor="start">berbeda dari model RME; pemetaan dapat kehilangan makna</text>
-<text x="45" y="657" font-size="12.5" fill="#000" text-anchor="start">meski formatnya sah</text>
-<line x1="912" y1="56" x2="990" y2="372" stroke="#000" stroke-width="2.5"/>
-<line x1="912" y1="688" x2="990" y2="372" stroke="#000" stroke-width="2.5"/>
+<rect x="30" y="720" width="420" height="46" fill="#000"/>
+<text x="240" y="748.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">4. Data RADAR: modalitas baru, belum standar</text>
+<text x="35" y="414" font-size="12.5" fill="#000" text-anchor="start">• Schellenberger 2020 [9]: CW 24 GHz Six Port; dataset 30</text>
+<text x="45" y="430" font-size="12.5" fill="#000" text-anchor="start">sukarelawan sehat, tersinkron EKG dan impedansi</text>
+<text x="45" y="446" font-size="12.5" fill="#000" text-anchor="start">kardiografi</text>
+<text x="35" y="469" font-size="12.5" fill="#000" text-anchor="start">• Suzuki 2021 [10]: 24 GHz, hanya 8 sukarelawan sehat;</text>
+<text x="45" y="485" font-size="12.5" fill="#000" text-anchor="start">bentuk gelombang JVP berubah mengikuti kemiringan tubuh</text>
+<text x="35" y="508" font-size="12.5" fill="#000" text-anchor="start">• Das 2025 [6]: FMCW 60 GHz, studi kelayakan awal dengan</text>
+<text x="45" y="524" font-size="12.5" fill="#000" text-anchor="start">sampel sangat kecil</text>
+<text x="35" y="547" font-size="12.5" fill="#000" text-anchor="start">• Shi 2018 [34]: perubahan diameter pembuluh dari RADAR</text>
+<text x="45" y="563" font-size="12.5" fill="#000" text-anchor="start">berhubungan linear dengan sinyal kecepatan aliran dari</text>
+<text x="45" y="579" font-size="12.5" fill="#000" text-anchor="start">USG (3 orang)</text>
+<text x="35" y="602" font-size="12.5" fill="#000" text-anchor="start">• Yen 2022 [11]: rentan derau gerakan; mutu sinyal perlu</text>
+<text x="45" y="618" font-size="12.5" fill="#000" text-anchor="start">dievaluasi sebelum dipakai sebagai data klinis (SVM 93,2</text>
+<text x="45" y="634" font-size="12.5" fill="#000" text-anchor="start">sampai 100%)</text>
+<text x="35" y="657" font-size="12.5" fill="#000" text-anchor="start">• Riech 2021 [23]: struktur data perangkat (ISO/IEEE 11073)</text>
+<text x="45" y="673" font-size="12.5" fill="#000" text-anchor="start">berbeda dari model RME; pemetaan dapat kehilangan makna</text>
+<text x="45" y="689" font-size="12.5" fill="#000" text-anchor="start">meski formatnya sah</text>
+<line x1="912" y1="56" x2="990" y2="388" stroke="#000" stroke-width="2.5"/>
+<line x1="912" y1="720" x2="990" y2="388" stroke="#000" stroke-width="2.5"/>
 <rect x="510" y="10" width="420" height="46" fill="#000"/>
 <text x="720" y="38.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">2. Satu parameter tidak cukup, butuh konteks klinis</text>
 <text x="515" y="82" font-size="12.5" fill="#000" text-anchor="start">• Meyer 2009 [12]: JVP tinggi penanda beban penyakit;</text>
@@ -48,32 +49,33 @@
 <text x="525" y="153" font-size="12.5" fill="#000" text-anchor="start">jantung dalam 1 tahun (246 pasien)</text>
 <text x="515" y="176" font-size="12.5" fill="#000" text-anchor="start">• Fudim 2025 [14]: aturan berat badan mendeteksi 35%</text>
 <text x="525" y="192" font-size="12.5" fill="#000" text-anchor="start">perburukan vs multiparameter 70% (SCALE HF 1, 329 pasien)</text>
-<text x="515" y="215" font-size="12.5" fill="#000" text-anchor="start">• Stevenson 2023 [32]: berat badan dan sesak muncul 24</text>
-<text x="525" y="231" font-size="12.5" fill="#000" text-anchor="start">sampai 48 jam sebelum dekompensasi; tekanan pengisian</text>
-<text x="525" y="247" font-size="12.5" fill="#000" text-anchor="start">naik berminggu minggu lebih awal</text>
-<text x="515" y="270" font-size="12.5" fill="#000" text-anchor="start">• Núñez 2022 [31]: kenaikan tekanan intravaskular sistemik</text>
-<text x="525" y="286" font-size="12.5" fill="#000" text-anchor="start">(JVP/CVP) mendahului edema jaringan</text>
-<text x="515" y="309" font-size="12.5" fill="#000" text-anchor="start">• Weiner 2022 [15]: CDSS dengan konteks pasien dari RME</text>
-<text x="525" y="325" font-size="12.5" fill="#000" text-anchor="start">membuat rencana perawatan lebih kontekstual (aOR 2,67),</text>
-<text x="525" y="341" font-size="12.5" fill="#000" text-anchor="start">tanpa hasil pasien yang lebih baik (aOR 0,96)</text>
-<rect x="510" y="688" width="420" height="46" fill="#000"/>
-<text x="720" y="716.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">5. Data RME terfragmentasi dan format berbeda</text>
-<text x="515" y="398" font-size="12.5" fill="#000" text-anchor="start">• Aisyah 2025 [18]: 2.606 dari 10.260 Puskesmas, rerata 30</text>
-<text x="525" y="414" font-size="12.5" fill="#000" text-anchor="start">sistem informasi per Puskesmas</text>
-<text x="515" y="437" font-size="12.5" fill="#000" text-anchor="start">• Aisyah 2025 [18]: tenaga kesehatan input ke hingga 6</text>
-<text x="525" y="453" font-size="12.5" fill="#000" text-anchor="start">sistem; 49% sistem menuntut entri data berlebihan; 29%</text>
-<text x="525" y="469" font-size="12.5" fill="#000" text-anchor="start">tanpa analisis otomatis</text>
-<text x="515" y="492" font-size="12.5" fill="#000" text-anchor="start">• Savandha 2026 [24]: keterikatan vendor dan format data</text>
-<text x="525" y="508" font-size="12.5" fill="#000" text-anchor="start">SIMRS tidak standar di 12 RSUD (240 responden); perlu</text>
-<text x="525" y="524" font-size="12.5" fill="#000" text-anchor="start">pendampingan teknis dan standar vendor</text>
-<text x="515" y="547" font-size="12.5" fill="#000" text-anchor="start">• Kamil 2020 [30]: satu bangsal; catatan kertas tanpa nama</text>
-<text x="525" y="563" font-size="12.5" fill="#000" text-anchor="start">dan tanda tangan pemberi layanan, verifikasi terlambat</text>
-<text x="515" y="586" font-size="12.5" fill="#000" text-anchor="start">• Purnama 2026 [17]: data tersebar di sistem independen;</text>
-<text x="525" y="602" font-size="12.5" fill="#000" text-anchor="start">akses pasien perlu kendali</text>
-<text x="515" y="625" font-size="12.5" fill="#000" text-anchor="start">• Regulasi [16][21][22]: RME wajib, interoperabilitas</text>
-<text x="525" y="641" font-size="12.5" fill="#000" text-anchor="start">SATUSEHAT, variabel standar, hak akses pasien (konteks)</text>
-<line x1="1392" y1="56" x2="1470" y2="372" stroke="#000" stroke-width="2.5"/>
-<line x1="1392" y1="688" x2="1470" y2="372" stroke="#000" stroke-width="2.5"/>
+<text x="515" y="215" font-size="12.5" fill="#000" text-anchor="start">• Stevenson 2023 [32]: berat badan dan keluhan sering baru</text>
+<text x="525" y="231" font-size="12.5" fill="#000" text-anchor="start">berubah sesaat sebelum dekompensasi, bahkan kadang tidak;</text>
+<text x="525" y="247" font-size="12.5" fill="#000" text-anchor="start">tekanan pengisian naik bertahap sekitar tiga sampai empat</text>
+<text x="525" y="263" font-size="12.5" fill="#000" text-anchor="start">pekan sebelumnya</text>
+<text x="515" y="286" font-size="12.5" fill="#000" text-anchor="start">• Núñez 2022 [31]: kenaikan tekanan intravaskular sistemik</text>
+<text x="525" y="302" font-size="12.5" fill="#000" text-anchor="start">(JVP/CVP) mendahului edema jaringan</text>
+<text x="515" y="325" font-size="12.5" fill="#000" text-anchor="start">• Weiner 2022 [15]: CDSS dengan konteks pasien dari RME</text>
+<text x="525" y="341" font-size="12.5" fill="#000" text-anchor="start">membuat rencana perawatan lebih kontekstual (aOR 2,67),</text>
+<text x="525" y="357" font-size="12.5" fill="#000" text-anchor="start">tanpa hasil pasien yang lebih baik (aOR 0,96)</text>
+<rect x="510" y="720" width="420" height="46" fill="#000"/>
+<text x="720" y="748.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">5. Data RME terfragmentasi dan format berbeda</text>
+<text x="515" y="414" font-size="12.5" fill="#000" text-anchor="start">• Aisyah 2025 [18]: 2.606 dari 10.260 Puskesmas, rerata 30</text>
+<text x="525" y="430" font-size="12.5" fill="#000" text-anchor="start">sistem informasi per Puskesmas</text>
+<text x="515" y="453" font-size="12.5" fill="#000" text-anchor="start">• Aisyah 2025 [18]: tenaga kesehatan input ke hingga 6</text>
+<text x="525" y="469" font-size="12.5" fill="#000" text-anchor="start">sistem; 49% sistem menuntut entri data berlebihan; 29%</text>
+<text x="525" y="485" font-size="12.5" fill="#000" text-anchor="start">tanpa analisis otomatis</text>
+<text x="515" y="508" font-size="12.5" fill="#000" text-anchor="start">• Savandha 2026 [24]: keterikatan vendor dan format data</text>
+<text x="525" y="524" font-size="12.5" fill="#000" text-anchor="start">SIMRS tidak standar di 12 RSUD (240 responden); perlu</text>
+<text x="525" y="540" font-size="12.5" fill="#000" text-anchor="start">pendampingan teknis dan standar vendor</text>
+<text x="515" y="563" font-size="12.5" fill="#000" text-anchor="start">• Kamil 2020 [30]: satu bangsal; catatan kertas tanpa nama</text>
+<text x="525" y="579" font-size="12.5" fill="#000" text-anchor="start">dan tanda tangan pemberi layanan, verifikasi terlambat</text>
+<text x="515" y="602" font-size="12.5" fill="#000" text-anchor="start">• Purnama 2026 [17]: data tersebar di sistem independen;</text>
+<text x="525" y="618" font-size="12.5" fill="#000" text-anchor="start">akses pasien perlu kendali</text>
+<text x="515" y="641" font-size="12.5" fill="#000" text-anchor="start">• Regulasi [16][21][22]: RME wajib, interoperabilitas</text>
+<text x="525" y="657" font-size="12.5" fill="#000" text-anchor="start">SATUSEHAT, variabel standar, hak akses pasien (konteks)</text>
+<line x1="1392" y1="56" x2="1470" y2="388" stroke="#000" stroke-width="2.5"/>
+<line x1="1392" y1="720" x2="1470" y2="388" stroke="#000" stroke-width="2.5"/>
 <rect x="990" y="10" width="420" height="46" fill="#000"/>
 <text x="1200" y="38.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">3. Beban gagal jantung tinggi, risiko rawat ulang</text>
 <text x="995" y="82" font-size="12.5" fill="#000" text-anchor="start">• WHO [1]: 19,8 juta kematian CVD (2022), sekitar 32%</text>
@@ -86,46 +88,48 @@
 <text x="1005" y="215" font-size="12.5" fill="#000" text-anchor="start">bulan pertama pascapulang</text>
 <text x="995" y="238" font-size="12.5" fill="#000" text-anchor="start">• Metra 2023 [4]: kongesti sisa 30,9% saat pulang, sering</text>
 <text x="1005" y="254" font-size="12.5" fill="#000" text-anchor="start">subklinis sehingga luput dari pemeriksaan fisik</text>
-<text x="995" y="277" font-size="12.5" fill="#000" text-anchor="start">• Køber 2026 [33]: pedoman ESC menekankan penilaian</text>
-<text x="1005" y="293" font-size="12.5" fill="#000" text-anchor="start">euvolemia berkelanjutan dan integrasi data multidimensi</text>
-<rect x="990" y="688" width="420" height="46" fill="#000"/>
-<text x="1200" y="716.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">6. CDSS terdahulu terisolasi</text>
-<text x="995" y="398" font-size="12.5" fill="#000" text-anchor="start">• Papadopoulos 2022 [36]: dari 1.731 makalah, 15 evaluasi</text>
-<text x="1005" y="414" font-size="12.5" fill="#000" text-anchor="start">luaran klinis, hanya 2 terintegrasi EHR dan 3 pakai</text>
-<text x="1005" y="430" font-size="12.5" fill="#000" text-anchor="start">standar HL7</text>
-<text x="995" y="453" font-size="12.5" fill="#000" text-anchor="start">• Hak 2022 [37]: 27 dari 52 studi CDSS (51,92%) berdiri</text>
-<text x="1005" y="469" font-size="12.5" fill="#000" text-anchor="start">sendiri, hanya 11 (21,15%) terintegrasi rekam kesehatan</text>
-<text x="1005" y="485" font-size="12.5" fill="#000" text-anchor="start">elektronik</text>
-<text x="995" y="508" font-size="12.5" fill="#000" text-anchor="start">• Susanto 2023 [38]: CDSS yang diadopsi bersifat bantuan</text>
-<text x="1005" y="524" font-size="12.5" fill="#000" text-anchor="start">dan menyatu dengan alur kerja</text>
-<text x="995" y="547" font-size="12.5" fill="#000" text-anchor="start">• Morgan 2022 [41]: CDS Hooks menaikkan pemakaian aplikasi</text>
-<text x="1005" y="563" font-size="12.5" fill="#000" text-anchor="start">130% (70 dokter)</text>
-<text x="995" y="586" font-size="12.5" fill="#000" text-anchor="start">• Isabelle 2025 [40]: CDSS berbasis standar akurasi 96</text>
-<text x="1005" y="602" font-size="12.5" fill="#000" text-anchor="start">sampai 100%, alarm palsu 0 sampai 11,1%</text>
-<rect x="1500" y="162.5" width="620" height="419" fill="#fff" stroke="#000" stroke-width="3"/>
-<rect x="1500" y="162.5" width="620" height="94" fill="#000"/>
-<text x="1810.0" y="192.5" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Pengembangan Sistem Pendukung Keputusan Klinis</text>
-<text x="1810.0" y="214.5" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Berbasis Interoperabilitas Data Rekam Medis</text>
-<text x="1810.0" y="236.5" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Elektronik dan Pengukuran Kardiovaskular RADAR</text>
-<text x="1524" y="287.5" font-size="13.5" fill="#000" text-anchor="start">1.</text>
-<text x="1546" y="287.5" font-size="13.5" fill="#000" text-anchor="start">Hasil observasi JVP adalah pertimbangan penting untuk menilai penyakit</text>
-<text x="1546" y="304.5" font-size="13.5" fill="#000" text-anchor="start">kardiovaskular.</text>
-<text x="1524" y="328.5" font-size="13.5" fill="#000" text-anchor="start">2.</text>
-<text x="1546" y="328.5" font-size="13.5" fill="#000" text-anchor="start">Modalitas RADAR memungkinkan observasi JVP secara kuantitatif dan dapat</text>
-<text x="1546" y="345.5" font-size="13.5" fill="#000" text-anchor="start">menjadi sumber data observasi yang bernilai.</text>
-<text x="1524" y="369.5" font-size="13.5" fill="#000" text-anchor="start">3.</text>
-<text x="1546" y="369.5" font-size="13.5" fill="#000" text-anchor="start">Data RME dan alat kesehatan lain memakai standar serta format yang</text>
-<text x="1546" y="386.5" font-size="13.5" fill="#000" text-anchor="start">berbeda, sehingga data RADAR tidak dapat langsung diubah formatnya menjadi</text>
-<text x="1546" y="403.5" font-size="13.5" fill="#000" text-anchor="start">satu rekaman klinis pasien.</text>
-<text x="1524" y="427.5" font-size="13.5" fill="#000" text-anchor="start">4.</text>
-<text x="1546" y="427.5" font-size="13.5" fill="#000" text-anchor="start">Penggabungan format tersebut memerlukan platform interoperabilitas yang</text>
-<text x="1546" y="444.5" font-size="13.5" fill="#000" text-anchor="start">menampilkan data RADAR, RME, dan ECG 12 lead dalam satu tampilan, dengan</text>
-<text x="1546" y="461.5" font-size="13.5" fill="#000" text-anchor="start">interoperabilitas dalam sistem kesehatan rumah sakit.</text>
-<text x="1524" y="485.5" font-size="13.5" fill="#000" text-anchor="start">5.</text>
-<text x="1546" y="485.5" font-size="13.5" fill="#000" text-anchor="start">Ragam sistem informasi kesehatan yang digunakan Fasyankes di Indonesia</text>
-<text x="1546" y="502.5" font-size="13.5" fill="#000" text-anchor="start">menyulitkan integrasi data dan pemanfaatan data secara efektif untuk</text>
-<text x="1546" y="519.5" font-size="13.5" fill="#000" text-anchor="start">menangani pasien.</text>
-<text x="1524" y="543.5" font-size="13.5" fill="#000" text-anchor="start">6.</text>
-<text x="1546" y="543.5" font-size="13.5" fill="#000" text-anchor="start">Dibutuhkan solusi berupa sistem pendukung keputusan klinis yang</text>
-<text x="1546" y="560.5" font-size="13.5" fill="#000" text-anchor="start">mengintegrasikan data RME, RADAR, dan ECG secara interoperabel.</text>
+<text x="995" y="277" font-size="12.5" fill="#000" text-anchor="start">• Køber 2026 [33]: pedoman ESC menyebut evaluasi kongesti</text>
+<text x="1005" y="293" font-size="12.5" fill="#000" text-anchor="start">dengan beberapa parameter (klinis, biomarker, pencitraan)</text>
+<text x="1005" y="309" font-size="12.5" fill="#000" text-anchor="start">dan menilai kongesti sisa sebelum pulang</text>
+<rect x="990" y="720" width="420" height="46" fill="#000"/>
+<text x="1200" y="748.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">6. CDSS terdahulu terisolasi</text>
+<text x="995" y="414" font-size="12.5" fill="#000" text-anchor="start">• Papadopoulos 2022 [36]: dari 1.731 makalah, 15 evaluasi</text>
+<text x="1005" y="430" font-size="12.5" fill="#000" text-anchor="start">luaran klinis, hanya 2 terintegrasi EHR dan 3 pakai</text>
+<text x="1005" y="446" font-size="12.5" fill="#000" text-anchor="start">standar HL7</text>
+<text x="995" y="469" font-size="12.5" fill="#000" text-anchor="start">• Hak 2022 [37]: 27 dari 52 studi CDSS (51,92%) berdiri</text>
+<text x="1005" y="485" font-size="12.5" fill="#000" text-anchor="start">sendiri, hanya 11 (21,15%) terintegrasi rekam kesehatan</text>
+<text x="1005" y="501" font-size="12.5" fill="#000" text-anchor="start">elektronik</text>
+<text x="995" y="524" font-size="12.5" fill="#000" text-anchor="start">• Susanto 2023 [38]: tinjauan CDSS pembelajaran mesin</text>
+<text x="1005" y="540" font-size="12.5" fill="#000" text-anchor="start">lintas bidang klinis; 23 dari 32 studi menguji sistem</text>
+<text x="1005" y="556" font-size="12.5" fill="#000" text-anchor="start">bantuan yang usulannya perlu dikonfirmasi klinisi</text>
+<text x="995" y="579" font-size="12.5" fill="#000" text-anchor="start">• Morgan 2022 [41]: CDS Hooks menaikkan pemakaian aplikasi</text>
+<text x="1005" y="595" font-size="12.5" fill="#000" text-anchor="start">130% (70 dokter)</text>
+<text x="995" y="618" font-size="12.5" fill="#000" text-anchor="start">• Isabelle 2025 [40]: CDSS berbasis standar akurasi 96</text>
+<text x="1005" y="634" font-size="12.5" fill="#000" text-anchor="start">sampai 100%, alarm palsu 0 sampai 11,1%</text>
+<rect x="1500" y="178.5" width="620" height="419" fill="#fff" stroke="#000" stroke-width="3"/>
+<rect x="1500" y="178.5" width="620" height="94" fill="#000"/>
+<text x="1810.0" y="208.5" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Pengembangan Sistem Pendukung Keputusan Klinis</text>
+<text x="1810.0" y="230.5" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Berbasis Interoperabilitas Data Rekam Medis</text>
+<text x="1810.0" y="252.5" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Elektronik dan Pengukuran Kardiovaskular RADAR</text>
+<text x="1524" y="303.5" font-size="13.5" fill="#000" text-anchor="start">1.</text>
+<text x="1546" y="303.5" font-size="13.5" fill="#000" text-anchor="start">Hasil observasi JVP adalah pertimbangan penting untuk menilai penyakit</text>
+<text x="1546" y="320.5" font-size="13.5" fill="#000" text-anchor="start">kardiovaskular.</text>
+<text x="1524" y="344.5" font-size="13.5" fill="#000" text-anchor="start">2.</text>
+<text x="1546" y="344.5" font-size="13.5" fill="#000" text-anchor="start">Modalitas RADAR memungkinkan observasi JVP secara kuantitatif dan dapat</text>
+<text x="1546" y="361.5" font-size="13.5" fill="#000" text-anchor="start">menjadi sumber data observasi yang bernilai.</text>
+<text x="1524" y="385.5" font-size="13.5" fill="#000" text-anchor="start">3.</text>
+<text x="1546" y="385.5" font-size="13.5" fill="#000" text-anchor="start">Data RME dan alat kesehatan lain memakai standar serta format yang</text>
+<text x="1546" y="402.5" font-size="13.5" fill="#000" text-anchor="start">berbeda, sehingga data RADAR tidak dapat langsung diubah formatnya menjadi</text>
+<text x="1546" y="419.5" font-size="13.5" fill="#000" text-anchor="start">satu rekaman klinis pasien.</text>
+<text x="1524" y="443.5" font-size="13.5" fill="#000" text-anchor="start">4.</text>
+<text x="1546" y="443.5" font-size="13.5" fill="#000" text-anchor="start">Penggabungan format tersebut memerlukan platform interoperabilitas yang</text>
+<text x="1546" y="460.5" font-size="13.5" fill="#000" text-anchor="start">menampilkan data RADAR, RME, dan EKG 12 sadapan dalam satu tampilan,</text>
+<text x="1546" y="477.5" font-size="13.5" fill="#000" text-anchor="start">dengan interoperabilitas dalam sistem kesehatan rumah sakit.</text>
+<text x="1524" y="501.5" font-size="13.5" fill="#000" text-anchor="start">5.</text>
+<text x="1546" y="501.5" font-size="13.5" fill="#000" text-anchor="start">Ragam sistem informasi kesehatan yang digunakan Fasyankes di Indonesia</text>
+<text x="1546" y="518.5" font-size="13.5" fill="#000" text-anchor="start">menyulitkan integrasi data dan pemanfaatan data secara efektif untuk</text>
+<text x="1546" y="535.5" font-size="13.5" fill="#000" text-anchor="start">menangani pasien.</text>
+<text x="1524" y="559.5" font-size="13.5" fill="#000" text-anchor="start">6.</text>
+<text x="1546" y="559.5" font-size="13.5" fill="#000" text-anchor="start">Dibutuhkan solusi berupa sistem pendukung keputusan klinis yang</text>
+<text x="1546" y="576.5" font-size="13.5" fill="#000" text-anchor="start">mengintegrasikan data RME, RADAR, dan EKG secara interoperabel.</text>
 </svg>

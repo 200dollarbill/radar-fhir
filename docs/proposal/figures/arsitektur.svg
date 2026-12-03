@@ -346,11 +346,11 @@ z
     <text style="fill: #ffffff; font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="73.8" y="34.46875" transform="rotate(-0 73.8 34.46875)">Akuisisi</text>
    </g>
    <g id="text_2">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(173.07875 30.16025)">Sensor radar</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(168.413125 30.16025)">Sensor RADAR</text>
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(174.864375 38.77725)">CW 24 GHz</text>
    </g>
    <g id="text_3">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(343.38625 30.16025)">Papan radar</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(338.720625 30.16025)">Papan RADAR</text>
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(345.619375 38.77725)">(AtomS3R)</text>
    </g>
    <g id="text_4">

@@ -196,7 +196,7 @@ BARC = BX0 + BARW / 2
 rows = ["Akuisisi", "Penangkapan\n(peramban)", "Antarmuka\nkerja\n(peramban)", "Hosting",
         "Akses\n(laptop)", "Data\n(laptop)"]
 cells = [
-    [(27.25, 20.5, "Sensor radar\nCW 24 GHz", 0), (50.75, 20.5, "Papan radar\n(AtomS3R)", 0)],
+    [(27.25, 20.5, "Sensor RADAR\nCW 24 GHz", 0), (50.75, 20.5, "Papan RADAR\n(AtomS3R)", 0)],
     [(27.25, 20.5, "Halaman Capture\n(potongan 10 detik)", 0),
      (50.75, 20.5, "Salinan sementara\nsampai server konfirmasi", 0)],
     [(21.1, 8.2, "Beranda\ntiap peran", 0), (29.95, 8.2, "Halaman\ndokter", 0),
@@ -229,7 +229,7 @@ f.save("arsitektur")
 # ---------------------------------------------------------------- usecase (3.4.2)
 RH, RG, PAD, GG = 4.0, 0.6, 0.7, 0.8
 groups = [
-    ("Admin", "Admin", [("Daftarkan papan radar", 0), ("Buat pasien uji, akun dokter\ndan akun pasien", 0),
+    ("Admin", "Admin", [("Daftarkan papan RADAR", 0), ("Buat pasien uji, akun dokter\ndan akun pasien", 0),
                         ("Tugaskan dokter ke pasien", 0), ("Buka dan tutup sesi", 0),
                         ("Baca log audit", 0), ("Tinjau seluruh rekaman", 0)]),
     ("Dokter", "Dokter", [("Buka kunjungan\n(pasien yang ditugaskan)", 0), ("Buka dan tutup sesi", 0),
@@ -238,7 +238,7 @@ groups = [
                           ("Perbaiki lewat salah input\natau koreksi", 0), ("Selesaikan kunjungan", 0),
                           ("Tinjau rekaman\n(halaman Review)", 0),
                           ("Lihat tampilan terpadu", 1)]),
-    ("Papan\nradar", "Papan radar", [("Kirim potongan sinyal ke\nsesi yang terbuka", 0)]),
+    ("Papan\nRADAR", "Papan RADAR", [("Kirim potongan sinyal ke\nsesi yang terbuka", 0)]),
     ("Pasien", "Pasien", [("Baca data sendiri di server", 0), ("Portal pasien", 1)]),
 ]
 
@@ -334,7 +334,7 @@ class Seq:
 
 
 # ---------------------------------------------------------------- seq_sesi (3.4.4)
-s = Seq(["Dokter atau\nadmin", "Sessions atau\nhalaman pasien", "Halaman\nCapture", "Papan\nradar",
+s = Seq(["Dokter atau\nadmin", "Sessions atau\nhalaman pasien", "Halaman\nCapture", "Papan\nRADAR",
          "Server\nFHIR R4"], [6.5, 18.9, 31.3, 43.7, 56.1])
 s.msg(0, 1, "buka sesi:\npasien dan papan")
 s.msg(1, 4, "buat sesi (admin menyebut\ndokter yang ditugaskan)")
@@ -366,7 +366,7 @@ s.own(3, "tulis daftar diagnosis pada Encounter;\nkunjungan terkunci", left=True
 s.msg(3, 1, "kunjungan selesai")
 s.lane("Tampilan terpadu (direncanakan)")
 s.msg(0, 2, "pilih pasien dan kunjungan", dashed=True)
-s.msg(2, 3, "ambil RME sintetis,\nradar, dan EKG", dashed=True)
+s.msg(2, 3, "ambil RME sintetis,\nRADAR, dan EKG", dashed=True)
 s.msg(3, 2, "resource FHIR", dashed=True)
 s.own(2, "selaraskan pada\nsatu sumbu waktu", dashed=True)
 s.msg(2, 0, "tampilkan dalam satu layar", dashed=True)
@@ -380,8 +380,8 @@ f.bar(X, 2.8, 61, 3.6, "Tim cabang A sampai C (protokol etik bersama)")
 f.box(X, 8.9, 40, 5, "Persetujuan etik bersama,\nrekrutmen dan persetujuan subjek")
 f.line([(X, 11.4), (X, 13.4)])
 f.line([(11.5, 13.4), (51.5, 13.4)])
-for cx, t in [(11.5, "Cabang A\nradar dan EKG"), (X, "Cabang B\nradar"),
-              (51.5, "Cabang C\nradar dan USG mode A")]:
+for cx, t in [(11.5, "Cabang A\nRADAR dan EKG"), (X, "Cabang B\nRADAR"),
+              (51.5, "Cabang C\nRADAR dan USG mode A")]:
     f.box(cx, 18.0, 18.5, 5.2, t)
     f.arrow((cx, 13.4), (cx, 15.4))
     f.line([(cx, 20.6), (cx, 22.6)])
@@ -399,7 +399,7 @@ f.arrow((X + 10, 47.3), (46.5, 47.3), "tidak", dashed=True, off=(0, -1.4))
 f.line([(X, 51.0), (X, 53.0)], dashed=True)
 f.text(X + 2.2, 52.0, "ya", italic=True)
 f.line([(16, 53.0), (47, 53.0)], dashed=True)
-f.box(16, 57.6, 30, 5.2, "Cabang A: selaraskan radar dengan EKG;\nbila tidak selaras, kembalikan ke tim cabang", dashed=True)
+f.box(16, 57.6, 30, 5.2, "Cabang A: selaraskan RADAR dengan EKG;\nbila tidak selaras, kembalikan ke tim cabang", dashed=True)
 f.box(47, 57.6, 29, 5.2, "Cabang B dan C: tampilkan\ntanpa acuan EKG", dashed=True)
 f.arrow((16, 53.0), (16, 55.0), dashed=True)
 f.arrow((47, 53.0), (47, 55.0), dashed=True)

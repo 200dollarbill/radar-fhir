@@ -1,7 +1,7 @@
 """Fishbone of the research problem (fishbone_v2), black and white.
 
 Same layout and items as docs/proposal/figures/fishbone.jpg, with the claims that were
-corrected in docs/proposal/notes/klaim_bab3_bab4.md. Layout parameters follow
+corrected in docs/proposal/notes/klaim_bab3_bab4.md (kolom koreksi). Layout parameters follow
 docs/proposal/notes/fishbone-styling.md.
 
 Usage: python3 tools/proposal/fishbone.py OUT_DIR
@@ -29,15 +29,15 @@ PROBLEMS = [
     "Data RME dan alat kesehatan lain memakai standar serta format yang berbeda, sehingga data "
     "RADAR tidak dapat langsung diubah formatnya menjadi satu rekaman klinis pasien.",
     "Penggabungan format tersebut memerlukan platform interoperabilitas yang menampilkan data "
-    "RADAR, RME, dan ECG 12 lead dalam satu tampilan, dengan interoperabilitas dalam sistem "
+    "RADAR, RME, dan EKG 12 sadapan dalam satu tampilan, dengan interoperabilitas dalam sistem "
     "kesehatan rumah sakit.",
     "Ragam sistem informasi kesehatan yang digunakan Fasyankes di Indonesia menyulitkan "
     "integrasi data dan pemanfaatan data secara efektif untuk menangani pasien.",
     "Dibutuhkan solusi berupa sistem pendukung keputusan klinis yang mengintegrasikan data "
-    "RME, RADAR, dan ECG secara interoperabel.",
+    "RME, RADAR, dan EKG secara interoperabel.",
 ]
 
-# (title, items). Items marked CHANGED differ from fishbone.jpg; see the task report.
+# (title, items). Items marked CHANGED differ from fishbone.jpg; see klaim_bab3_bab4.md.
 TOP = [
     ("1. Penilaian JVP/CVP konvensional terbatas", [
         "Das 2025 [6]: CVP akurat butuh kateterisasi vena sentral (baku emas), invasif "
@@ -45,9 +45,9 @@ TOP = [
         "Das 2025 [6]: penilaian visual JVP sulit pada leher tebal atau pendek dan "
         "bergantung posisi pasien",                                                   # CHANGED year
         "Brennan 2007 [8]: pemeriksaan JVP oleh residen hanya mengenali tekanan atrium kanan "
-        "tinggi dengan sensitivitas 14%, USG genggam 82%",                          # CHANGED
+        "tinggi dengan sensitivitas 14%, USG genggam 82% (40 pasien, 4 residen)",                          # CHANGED
         "Kenny 2025 [7]: gelombang JVP mencerminkan tekanan atrium kanan (puncak a, c, v; "
-        "lembah x, y), perlu diselaraskan dengan ECG agar fase siklus jantung terbaca",
+        "lembah x, y), perlu diselaraskan dengan EKG agar fase siklus jantung terbaca",
         "Suzuki 2021 [10]: denyut vena bertekanan rendah mudah tertekan oleh sensor "
         "mekanis konvensional",
         "Mullens 2009 [5]: kenaikan CVP menjadi determinan utama perburukan fungsi ginjal "
@@ -60,8 +60,9 @@ TOP = [
         "inap karena perburukan gagal jantung dalam 1 tahun (246 pasien)",           # CHANGED outcome
         "Fudim 2025 [14]: aturan berat badan mendeteksi 35% perburukan vs multiparameter "
         "70% (SCALE HF 1, 329 pasien)",
-        "Stevenson 2023 [32]: berat badan dan sesak muncul 24 sampai 48 jam sebelum "
-        "dekompensasi; tekanan pengisian naik berminggu minggu lebih awal",
+        "Stevenson 2023 [32]: berat badan dan keluhan sering baru berubah sesaat sebelum "
+        "dekompensasi, bahkan kadang tidak; tekanan pengisian naik bertahap sekitar tiga "
+        "sampai empat pekan sebelumnya",
         "Núñez 2022 [31]: kenaikan tekanan intravaskular sistemik (JVP/CVP) mendahului "
         "edema jaringan",
         "Weiner 2022 [15]: CDSS dengan konteks pasien dari RME membuat rencana perawatan "
@@ -76,19 +77,19 @@ TOP = [
         "Metra 2023 [4]: mortalitas naik lebih dari 6 kali di bulan pertama pascapulang",
         "Metra 2023 [4]: kongesti sisa 30,9% saat pulang, sering subklinis sehingga luput "
         "dari pemeriksaan fisik",
-        "Køber 2026 [33]: pedoman ESC menekankan penilaian euvolemia berkelanjutan dan "
-        "integrasi data multidimensi",
+        "Køber 2026 [33]: pedoman ESC menyebut evaluasi kongesti dengan beberapa parameter "
+        "(klinis, biomarker, pencitraan) dan menilai kongesti sisa sebelum pulang",
     ]),
 ]
 BOTTOM = [
     ("4. Data RADAR: modalitas baru, belum standar", [
-        "Schellenberger 2020 [9]: CW 24 GHz Six-Port; dataset 30 sukarelawan sehat, "
-        "tersinkron ECG dan impedansi kardiografi",
+        "Schellenberger 2020 [9]: CW 24 GHz Six Port; dataset 30 sukarelawan sehat, "
+        "tersinkron EKG dan impedansi kardiografi",
         "Suzuki 2021 [10]: 24 GHz, hanya 8 sukarelawan sehat; bentuk gelombang JVP berubah "
         "mengikuti kemiringan tubuh",
         "Das 2025 [6]: FMCW 60 GHz, studi kelayakan awal dengan sampel sangat kecil",  # CHANGED
-        "Shi 2018 [34]: pergeseran fase radar berhubungan linear dengan perpindahan "
-        "dinding karotis (acuan USG)",
+        "Shi 2018 [34]: perubahan diameter pembuluh dari RADAR berhubungan linear dengan "
+        "sinyal kecepatan aliran dari USG (3 orang)",
         "Yen 2022 [11]: rentan derau gerakan; mutu sinyal perlu dievaluasi sebelum dipakai "
         "sebagai data klinis (SVM 93,2 sampai 100%)",
         "Riech 2021 [23]: struktur data perangkat (ISO/IEEE 11073) berbeda dari model RME; "
@@ -112,7 +113,8 @@ BOTTOM = [
         "terintegrasi EHR dan 3 pakai standar HL7",
         "Hak 2022 [37]: 27 dari 52 studi CDSS (51,92%) berdiri sendiri, hanya 11 (21,15%) "
         "terintegrasi rekam kesehatan elektronik",
-        "Susanto 2023 [38]: CDSS yang diadopsi bersifat bantuan dan menyatu dengan alur kerja",
+        "Susanto 2023 [38]: tinjauan CDSS pembelajaran mesin lintas bidang klinis; 23 dari "
+        "32 studi menguji sistem bantuan yang usulannya perlu dikonfirmasi klinisi",
         "Morgan 2022 [41]: CDS Hooks menaikkan pemakaian aplikasi 130% (70 dokter)",
         "Isabelle 2025 [40]: CDSS berbasis standar akurasi 96 sampai 100%, alarm palsu "
         "0 sampai 11,1%",

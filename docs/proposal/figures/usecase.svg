@@ -413,7 +413,7 @@ L 57.6 416.88
     <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(119.06875 101.003125) rotate(-90)">Admin</text>
    </g>
    <g id="text_3">
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="214.2" y="57.50875" transform="rotate(-0 214.2 57.50875)">Daftarkan papan radar</text>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="214.2" y="57.50875" transform="rotate(-0 214.2 57.50875)">Daftarkan papan RADAR</text>
    </g>
    <g id="text_4">
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(316.038125 53.20025)">Buat pasien uji, akun dokter</text>
@@ -471,14 +471,14 @@ L 57.6 416.88
    </g>
    <g id="text_20">
     <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(114.76025 337.443125) rotate(-90)">Papan</text>
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(123.37725 335.445625) rotate(-90)">radar</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(123.37725 339.88375) rotate(-90)">RADAR</text>
    </g>
    <g id="text_21">
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(170.624375 323.20025)">Kirim potongan sinyal ke</text>
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(182.850625 331.81725)">sesi yang terbuka</text>
    </g>
    <g id="text_22">
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="46.8" y="353.42875" transform="rotate(-0 46.8 353.42875)">Papan radar</text>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="46.8" y="353.42875" transform="rotate(-0 46.8 353.42875)">Papan RADAR</text>
    </g>
    <g id="text_23">
     <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(119.06875 413.215625) rotate(-90)">Pasien</text>

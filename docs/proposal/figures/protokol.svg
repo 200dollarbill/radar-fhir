@@ -287,15 +287,15 @@ z
    </g>
    <g id="text_3">
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(65.23 127.36025)">Cabang A</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(56.12 135.97725)">radar dan EKG</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(51.454375 135.97725)">RADAR dan EKG</text>
    </g>
    <g id="text_4">
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(209.01 127.36025)">Cabang B</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(217.463125 135.97725)">radar</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(212.7975 135.97725)">RADAR</text>
    </g>
    <g id="text_5">
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(352.789375 127.36025)">Cabang C</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(329.22375 135.97725)">radar dan USG mode A</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(324.558125 135.97725)">RADAR dan USG mode A</text>
    </g>
    <g id="text_6">
     <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="226.8" y="195.74875" transform="rotate(-0 226.8 195.74875)">Anonimkan data dan serahkan berkas</text>
@@ -329,7 +329,7 @@ z
     <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="242.64" y="376.46875" transform="rotate(-0 242.64 376.46875)">ya</text>
    </g>
    <g id="text_13">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(40.489375 412.48025)">Cabang A: selaraskan radar dengan EKG;</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(35.82375 412.48025)">Cabang A: selaraskan RADAR dengan EKG;</text>
     <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(36.943125 421.09725)">bila tidak selaras, kembalikan ke tim cabang</text>
    </g>
    <g id="text_14">
