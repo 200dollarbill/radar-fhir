@@ -1,5 +1,5 @@
 // Indonesian research-role answers, in the layout of
-// docs/proposal_guide/proposal_questions_template/template.docx.
+// docs/ethics_proposal/proposal_questions_template/template.docx.
 // Usage: node tools/proposal/role_answers_id.mjs OUT.docx
 import fs from "node:fs";
 import path from "node:path";

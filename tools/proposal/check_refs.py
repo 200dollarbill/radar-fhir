@@ -7,12 +7,16 @@ import re
 import sys
 
 LIST_HEAD = re.compile(r"^#*\s*DAFTAR PUSTAKA", re.M)
-RANGE = re.compile(r"\[(\d+)\]\s+sampai\s+\[(\d+)\]")
 CITE = re.compile(r"\[(\d+)\]")
 ENTRY = re.compile(r"^\[(\d+)\]", re.M)
-PLACEHOLDER = re.compile(r"\[(?:insert data|new)[^\]]*\]")
-XREF = re.compile(r"\b(?:Gambar|Tabel|subbab|Persamaan|Bab|BAB)\s+\d+(?:\.\d+)*", re.I)
-NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+PLACEHOLDER = re.compile(r"\[(?:insert data|new|cite)[^\]]*\]")
+SEC = r"\d+\.\d+"
+XREF = re.compile(rf"\b(?:Gambar|Tabel|subbab|Persamaan|Bab)\s+\d+(?:\.\d+)*"
+                  rf"(?:\s*(?:,|dan|sampai)\s*{SEC})*", re.I)
+EQ_LABEL = re.compile(r"\([34]\.\d+\)")
+IDENT = re.compile(r"\b[A-Za-z]+\d[\w-]*|\bICD[- ]10\b|\d+(?:-\d+)+|\b\d+-[A-Za-z]+")
+LIST_MARK = re.compile(r"^\s*\d+\.\s")
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*%?")
 FIRST_NEW = 42
 
 
@@ -59,15 +63,41 @@ def _scope(body):
     return keep
 
 
+def _cells(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def evidence(claims):
+    """Claims text without citations; only the `angka` columns when a table has them."""
+    lines, cols, out, any_angka = claims.splitlines(), None, [], False
+    for line in lines:
+        if not line.lstrip().startswith("|"):
+            cols = None
+            continue
+        cells = _cells(line)
+        if cols is None:
+            cols = [i for i, c in enumerate(cells) if c.lower() == "angka"]
+            any_angka = any_angka or bool(cols)
+            out.append((cols, None))
+        else:
+            out.append((cols, cells))
+    if not any_angka:
+        return CITE.sub("", claims)
+    text = [cells[i] for cols, cells in out if cells for i in cols if i < len(cells)]
+    return CITE.sub("", "\n".join(text))
+
+
 def missing_numbers(text, claims):
     """Numbers in the prose and tables of BAB III and IV that are absent from claims."""
-    out = []
+    out, claims = [], evidence(claims)
     for line in _scope(split(text)[0]):
         line = PLACEHOLDER.sub("", line)
-        line = XREF.sub("", CITE.sub("", line))
+        line = LIST_MARK.sub("", line)
+        line = EQ_LABEL.sub("", XREF.sub("", CITE.sub("", line)))
+        line = IDENT.sub("", line)
         for m in NUMBER.finditer(line):
             tok = m.group(0)
-            if tok in out or re.search(rf"(?<![\d.,]){re.escape(tok)}(?![\d])", claims):
+            if tok in out or re.search(rf"(?<![\d.,]){re.escape(tok)}(?!\d|[.,]\d)", claims):
                 continue
             out.append(tok)
     return out
