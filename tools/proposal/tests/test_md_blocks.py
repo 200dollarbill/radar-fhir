@@ -75,3 +75,17 @@ def test_real_proposal():
     assert len(d.abstrak) == 1 and len(d.abstract) == 1
     h2 = [x.text for x in d.body if x.kind == "h2"]
     assert "3.1 Pendekatan dan Alur Penelitian" in h2 and "3.12 Rencana Kerja" in h2
+
+
+def test_gantt_block():
+    b = body("Tabel 4.2 Jadwal\n\n```gantt\nStudi literatur\nPembangunan sistem\n```")
+    g = b[-1]
+    assert g.kind == "gantt"
+    assert g.text == "Tabel 4.2 Jadwal"
+    assert g.lines == ["Studi literatur", "Pembangunan sistem"]
+    assert not any(x.kind == "p" and x.text.startswith("Tabel 4.2") for x in b)
+
+
+def test_gantt_without_caption_raises():
+    with pytest.raises(ValueError, match="gantt block needs a Tabel caption"):
+        body("Biasa.\n\n```gantt\nA\n```")

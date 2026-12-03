@@ -144,3 +144,52 @@ def test_front_matter_formatting_kept(built):
               if ptext(p).startswith("Pengembangan Sistem Pendukung")]
     assert sum(all(_on(r, "b") for r in p.findall(W + "r")) for p in titles) >= 2
     assert all(_on(r, "i") for r in _runs_of(built, "Patients with heart failure"))
+
+
+def _gantt(acts):
+    from build_docx import Builder
+    with zipfile.ZipFile(TEMPLATE) as z:
+        return Builder(z).gantt(acts)
+
+
+def test_gantt_table_structure():
+    long = "K" * 60
+    acts = ["Studi literatur", long, "Penulisan"]
+    t = _gantt(acts)
+    assert t.tag == W + "tbl"
+    assert t.find(f"{W}tblPr/{W}tblLayout").get(W + "type") == "fixed"
+    cols = [int(c.get(W + "w")) for c in t.findall(f"{W}tblGrid/{W}gridCol")]
+    assert len(cols) == 18
+    assert cols[1] >= 2200
+    assert sum(cols) <= 9071
+    rows = t.findall(W + "tr")
+    assert len(rows) == 3 + len(acts)
+    assert sum(1 for r in rows if r.find(f"{W}trPr/{W}tblHeader") is not None) == 3
+    assert not list(t.iter(W + "shd"))
+    for r in rows[3:]:
+        cells = r.findall(W + "tc")
+        assert len(cells) == 18
+        assert all(ptext(c) == "" for c in cells[2:])
+    assert [ptext(r.findall(W + "tc")[1]) for r in rows[3:]] == acts
+    assert [ptext(r.findall(W + "tc")[0]) for r in rows[3:]] == ["1", "2", "3"]
+    assert ptext(rows[0].findall(W + "tc")[2]) == "Bulan"
+    h2 = [ptext(c) for c in rows[1].findall(W + "tc")]
+    assert [x for x in h2 if x] == ["I", "II", "III", "IV"]
+    h3 = [ptext(c) for c in rows[2].findall(W + "tc")]
+    assert [x for x in h3 if x] == ["1", "2", "3", "4"] * 4
+    # No. and Kegiatan merge down the three header rows
+    assert rows[0].findall(W + "tc")[0].find(f"{W}tcPr/{W}vMerge").get(W + "val") == "restart"
+    assert rows[1].findall(W + "tc")[0].find(f"{W}tcPr/{W}vMerge") is not None
+
+
+def test_gantt_end_to_end(tmp_path):
+    md = tmp_path / "p.md"
+    md.write_text("## Judul:\nT\n\n## Judul (Inggris):\nE\n\n## ABSTRAK\nIsi.\n\nKata kunci: a\n\n## ABSTRACT\nBody.\n\nKeywords: a\n\n## BAB I PENDAHULUAN\n\n"
+                  "Tabel 4.2 Jadwal penelitian\n\n```gantt\nStudi literatur\nPembangunan sistem\n```\n\n"
+                  "## DAFTAR PUSTAKA\n[1] A.\n", encoding="utf-8")
+    out = tmp_path / "o.docx"
+    build(TEMPLATE, md, out)
+    root = etree.fromstring(zipfile.ZipFile(out).read("word/document.xml"))
+    tbls = [t for t in root.iter(W + "tbl") if len(t.findall(f"{W}tblGrid/{W}gridCol")) == 18]
+    assert len(tbls) == 1
+    assert any(ptext(p) == "Tabel 4.2 Jadwal penelitian" for p in root.iter(W + "p"))

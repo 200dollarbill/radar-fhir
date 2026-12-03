@@ -249,6 +249,54 @@ class Builder:
             tbl.append(tr)
         return tbl
 
+    def gantt(self, activities):
+        """Empty schedule table: No., Kegiatan and 16 week columns (4 months of 4 weeks).
+
+        Fixed layout, 9071 twips = the text width of the template body section.
+        Week cells stay empty and unshaded: the owner shades them by hand in Word.
+        """
+        no_w, week_w = 450, 390
+        act_w = 9071 - no_w - 16 * week_w
+        border = lambda tag: el(tag, {"val": "single", "sz": 4, "space": 0, "color": "000000"})
+        tblpr = el("tblPr", children=[
+            el("tblW", {"w": 9071, "type": "dxa"}), el("jc", {"val": "center"}),
+            el("tblBorders", children=[border(t) for t in
+                                       ("top", "left", "bottom", "right", "insideH", "insideV")]),
+            el("tblLayout", {"type": "fixed"}),
+            el("tblCellMar", children=[el("left", {"w": 40, "type": "dxa"}),
+                                       el("right", {"w": 40, "type": "dxa"})])])
+        widths = [no_w, act_w] + [week_w] * 16
+        tbl = el("tbl", children=[tblpr, el("tblGrid", children=[el("gridCol", {"w": w}) for w in widths])])
+
+        def cell(t, w, bold=False, span=1, vmerge=None, left=False):
+            tcpr = el("tcPr", children=[el("tcW", {"w": w, "type": "dxa"})])
+            if span > 1:
+                tcpr.append(el("gridSpan", {"val": span}))
+            if vmerge is not None:
+                tcpr.append(el("vMerge", {"val": "restart"} if vmerge == "restart" else {}))
+            tcpr.append(el("vAlign", {"val": "center"}))
+            rp = el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])
+            p = para([run(t, bold=bold, rpr=rp)] if t else [], no_indent=True,
+                     extra_ppr=[el("spacing", {"before": 0, "after": 0, "line": 240, "lineRule": "auto"}),
+                                el("jc", {"val": "left" if left else "center"})])
+            return el("tc", children=[order(tcpr, ["tcW", "gridSpan", "vMerge", "vAlign"]), p])
+
+        def row(cells, header):
+            trpr = el("trPr", children=[el("cantSplit"), el("tblHeader")] if header else [el("cantSplit")])
+            return el("tr", children=[trpr] + cells)
+
+        tbl.append(row([cell("No.", no_w, True, vmerge="restart"),
+                        cell("Kegiatan", act_w, True, vmerge="restart"),
+                        cell("Bulan", 16 * week_w, True, span=16)], True))
+        tbl.append(row([cell("", no_w, vmerge="cont"), cell("", act_w, vmerge="cont")]
+                       + [cell(m, 4 * week_w, True, span=4) for m in ("I", "II", "III", "IV")], True))
+        tbl.append(row([cell("", no_w, vmerge="cont"), cell("", act_w, vmerge="cont")]
+                       + [cell(str(w), week_w, True) for _ in range(4) for w in range(1, 5)], True))
+        for i, a in enumerate(activities, start=1):
+            tbl.append(row([cell(str(i), no_w), cell(a, act_w, left=True)]
+                           + [cell("", week_w) for _ in range(16)], False))
+        return tbl
+
     def blocks(self, body):
         out, first_h1 = [], True
         for b in body:
@@ -274,6 +322,10 @@ class Builder:
                 if b.text:
                     out.append(caption(b.text, "Heading6"))
                 out.append(self.table(b.rows))
+                out.append(para([], no_indent=True))
+            elif b.kind == "gantt":
+                out.append(caption(b.text, "Heading6"))
+                out.append(self.gantt(b.lines))
                 out.append(para([], no_indent=True))
             elif b.kind == "listing":
                 for line in b.lines:
