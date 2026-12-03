@@ -54,8 +54,8 @@ file). "Selesai" means the current `proposal.md` already resolves it.
 | # | Komentar | Pada teks | Status |
 |---|---|---|---|
 | 0 | tambahin author | 1.1 "dengan **studi** kohort ... 10,9% ... 27%" [3] | Masih terbuka: now "Pada satu kohort", author not named |
-| 1 | DOI: 10.4103/JCPC.JCPC_4_20 | 1.1 two object method "[8][new]" | Masih terbuka: see *Usulan referensi* R1 |
-| 2 | https://doi.org/10.1016/j.cjco.2025.12.001 | 1.1 "sensitivitas rendah (43.3%), dan spesifitas rendah (67.7%) [new]" | Masih terbuka: now `[cite: sumber angka two object method]`; see R2 |
+| 1 | DOI: 10.4103/JCPC.JCPC_4_20 | 1.1 two object method "[8][new]" | Dipakai sebagai [42] (R1), 2026-12-03 |
+| 2 | https://doi.org/10.1016/j.cjco.2025.12.001 | 1.1 "sensitivitas rendah (43.3%), dan spesifitas rendah (67.7%) [new]" | Ditolak (R2): angka dihapus dari 1.1 |
 | 3 | tambahi author | 1.1 "beberapa **studi** menggunakan RADAR CW ataupun FMCW" | Masih terbuka |
 | 4 | tambahin data ntar | 1.1 "akurasi tinggi **saat** divalidasikan" | Masih terbuka: no number given yet |
 | 5 | diganti ntar | 1.1 "[9]. **[10].**" | Selesai: now "[9], [10]" |
@@ -71,14 +71,14 @@ file). "Selesai" means the current `proposal.md` already resolves it.
 
 ## Usulan referensi
 
-Not yet in the reference list. They enter as [42] and [43] only after the student confirms
+Not yet in the reference list. (Update 2026-12-03: R1 entered as [42].) They enter as [42] and [43] only after the student confirms
 them; the full IEEE entries need author, title and journal from the papers (no metadata was
 looked up, to avoid an outside call without permission).
 
 | # | DOI | Proposed use |
 |---|---|---|
-| R1 | 10.4103/JCPC.JCPC_4_20 | 1.1, description of the two object method, next to [8] |
-| R2 | 10.1016/j.cjco.2025.12.001 | 1.1, reliability 82,9%, sensitivity 43,3%, specificity 67,7%, replacing `[cite: sumber angka two object method]` |
+| R1 | 10.4103/JCPC.JCPC_4_20 | 1.1, description of the two object method, next to [8]. USED 2026-12-03 as [42], for the sentence that JVP is measured with card and ruler (abstract only) |
+| R2 | 10.1016/j.cjco.2025.12.001 | 1.1, reliability 82,9%, sensitivity 43,3%, specificity 67,7%, replacing `[cite: sumber angka two object method]`. REJECTED 2026-12-03: the paper is a two case series; the 82,9% came from R1 (Mondal ICC for its own ruler) |
 
 ## Perubahan struktur Bab III
 
