@@ -195,3 +195,30 @@ def test_gantt_end_to_end(tmp_path):
     tbls = [t for t in root.iter(W + "tbl") if len(t.findall(f"{W}tblGrid/{W}gridCol")) == 18]
     assert len(tbls) == 1
     assert any(ptext(p) == "Tabel 4.2 Jadwal penelitian" for p in root.iter(W + "p"))
+
+
+def test_bab4_headings_and_tables(built):
+    h1 = paras_by_style(built, "Heading1")
+    assert any("BAB IV" in t and "RENCANA KERJA DAN JADWAL KEGIATAN" in t for t in h1)
+    h2 = paras_by_style(built, "Heading2")
+    for h in ("4.1 Tempat dan Waktu Penelitian", "4.2 Rencana Kerja",
+              "4.3 Jadwal Penelitian", "4.4 Hasil yang Diharapkan"):
+        assert h in h2
+    caps = paras_by_style(built, "Heading6")
+    assert any(t.startswith("Tabel 4.1 Status komponen sistem") for t in caps)
+    assert any(t == "Tabel 4.2 Jadwal penelitian" for t in caps)
+    root = doc_root(built)
+    gantt = [t for t in root.iter(W + "tbl") if len(t.findall(f"{W}tblGrid/{W}gridCol")) == 18]
+    assert len(gantt) == 1
+    rows = gantt[0].findall(W + "tr")
+    assert len(rows) == 3 + 8
+    assert gantt[0].find(f".//{W}shd") is None
+
+
+def test_gantt_activities_match_stage_names():
+    md = (ROOT / "docs/proposal/proposal.md").read_text(encoding="utf-8")
+    block = md.split("```gantt\n", 1)[1].split("```", 1)[0].strip().splitlines()
+    assert block == ["Studi literatur", "Kesepakatan format data dengan cabang A sampai C",
+                     "Penerimaan rekaman radar dan EKG", "Impor RME sintetis",
+                     "Tampilan terpadu bagi dokter", "Pengujian sistem", "Analisis hasil",
+                     "Penulisan buku tugas akhir"]
