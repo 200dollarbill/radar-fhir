@@ -106,3 +106,10 @@ def test_gantt_empty_fence_raises():
 def test_gantt_caption_separated_from_fence_raises():
     with pytest.raises(ValueError, match="gantt block needs a Tabel caption"):
         body("Tabel 4.2 Jadwal\n\nParagraf lain.\n\n```gantt\nA\n```")
+
+
+def test_heading_directly_after_text_or_before_text_is_its_own_block():
+    b = body("## BAB II A\n### 2.1 Satu\nIsi satu.\n### 2.2 Dua\nIsi dua.")
+    kinds = [(x.kind, x.text) for x in b]
+    assert ("h2", "2.1 Satu") in kinds and ("h2", "2.2 Dua") in kinds
+    assert ("p", "Isi satu.") in kinds and ("p", "Isi dua.") in kinds

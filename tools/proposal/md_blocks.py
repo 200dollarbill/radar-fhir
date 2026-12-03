@@ -68,6 +68,11 @@ def _paragraphs(lines):
             continue
         if fence:
             cur.append(line)
+        elif line.startswith("#"):          # a heading is its own block, blank line or not
+            if cur:
+                groups.append(cur)
+            groups.append([line])
+            cur = []
         elif not line.strip():
             if cur:
                 groups.append(cur)

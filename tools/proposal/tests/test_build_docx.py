@@ -293,3 +293,17 @@ def test_gantt_empty_cells_have_sized_paragraph_mark():
     t = _gantt(["A"])
     cell = t.findall(W + "tr")[3].findall(W + "tc")[5]
     assert cell.find(f"{W}p/{W}pPr/{W}rPr/{W}sz").get(W + "val") == "20"
+
+
+def test_gantt_caption_starts_a_page_and_listing_stays_with_its_caption(built):
+    root = doc_root(built)
+    cap = next(p for p in root.iter(W + "p") if ptext(p) == "Tabel 4.2 Jadwal penelitian")
+    assert cap.find(f"{W}pPr/{W}pageBreakBefore") is not None
+    cap = next(p for p in root.iter(W + "p") if ptext(p).startswith("Listing 3.1"))
+    lines = []
+    p = cap.getprevious()
+    while p is not None and p.find(f"{W}pPr/{W}pStyle") is not None \
+            and p.find(f"{W}pPr/{W}pStyle").get(W + "val") == "Listing":
+        lines.append(p)
+        p = p.getprevious()
+    assert len(lines) > 5 and all(_kn(l) for l in lines)

@@ -129,11 +129,11 @@ def para(runs_, style=None, center=False, no_indent=False, page_break=False, kee
     return p
 
 
-def caption(t, style):
+def caption(t, style, page_break=False):
     m = re.match(r"((?:Gambar|Tabel|Listing) [\d.]+)(.*)", t)
     head, rest = (m.group(1), m.group(2)) if m else (t, "")
     return para([run(head, bold=True), run(rest, unbold=True)], style=style, center=True,
-                keep_next=style == "Heading6")
+                keep_next=style == "Heading6", page_break=page_break)
 
 
 class Builder:
@@ -330,12 +330,14 @@ class Builder:
                 out.append(self.table(b.rows))
                 out.append(para([], no_indent=True))
             elif b.kind == "gantt":
-                out.append(caption(b.text, "Heading6"))
+                # LibreOffice strands a keep-with-next caption above this table; the grid is a
+                # full width table, so it starts on its own page in every renderer
+                out.append(caption(b.text, "Heading6", page_break=True))
                 out.append(self.gantt(b.lines))
                 out.append(para([], no_indent=True))
             elif b.kind == "listing":
-                for line in b.lines:
-                    out.append(para([run(line)], style="Listing"))
+                for line in b.lines:           # the listing stays whole and with its caption
+                    out.append(para([run(line)], style="Listing", keep_next=bool(b.text)))
                 if b.text:
                     out.append(caption(b.text, None))
             elif b.kind == "formula":
