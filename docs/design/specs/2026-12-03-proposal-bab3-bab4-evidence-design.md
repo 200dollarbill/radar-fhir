@@ -23,7 +23,7 @@ Out of scope: the plain-language program guide and the presentation slides (sepa
 | D3 | Papers in `docs/papers/` first; online search only for the gaps in "Evidence" | owner |
 | D4 | The schedule table (Tabel 4.2, after the status table) is an empty Gantt grid. The owner shades it | owner |
 | D5 | Bab I and II get corrections only, no restructuring | proposed, owner approved |
-| D6 | New references start at [42] and first appear in Bab III, so [1] to [41] keep their numbers | proposed, owner approved |
+| D6 | New references start at [42] in order of first appearance (a few in Bab II where a `[cite: ...]` marker is filled, the rest in Bab III), so [1] to [41] keep their numbers | proposed, owner approved |
 | D7 | All proposal work is tracked in git, one commit per unit of work. Never pushed without asking | owner |
 | D8 | Figures follow `docs/proposal/notes/fishbone-styling.md` | owner |
 
