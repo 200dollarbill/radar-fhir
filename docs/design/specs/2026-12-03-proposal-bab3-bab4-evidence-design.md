@@ -21,7 +21,7 @@ Out of scope: the plain-language program guide and the presentation slides (sepa
 | D1 | Evidence sits inside each design section. No summary table of features and evidence | owner |
 | D2 | Full evidence for the integrated view, capture and data integrity, FHIR mapping, doctor workspace, roles and audit. Admin is covered as part of access control. The patient portal gets one short paragraph marked as planned | proposed, owner approved |
 | D3 | Papers in `docs/papers/` first; online search only for the gaps in "Evidence" | owner |
-| D4 | Tabel 4.1 is an empty Gantt grid. The owner shades it | owner |
+| D4 | The schedule table (Tabel 4.2, after the status table) is an empty Gantt grid. The owner shades it | owner |
 | D5 | Bab I and II get corrections only, no restructuring | proposed, owner approved |
 | D6 | New references start at [42] and first appear in Bab III, so [1] to [41] keep their numbers | proposed, owner approved |
 | D7 | All proposal work is tracked in git, one commit per unit of work. Never pushed without asking | owner |
@@ -54,7 +54,7 @@ technique, analysis, report) must each be answered somewhere in Bab III or IV.
 |---|---|
 | 4.1 Tempat dan Waktu Penelitian | ITS; RSUD Dr. Soetomo as the place where branches A to C collect data; one semester, 16 weeks |
 | 4.2 Rencana Kerja | Stages from literature to report, plus progress and the component status table (today's 3.11, 3.12) |
-| 4.3 Jadwal Penelitian | Tabel 4.1: No., Kegiatan, Bulan I to IV with four weeks each, all week cells empty. Activities match the stages in 4.2 |
+| 4.3 Jadwal Penelitian | Tabel 4.2: No., Kegiatan, Bulan I to IV with four weeks each, all week cells empty. Activities match the stages in 4.2 |
 | 4.4 Hasil yang Diharapkan | Working system and measured test results. No clinical claim |
 
 ## Evidence
@@ -133,7 +133,9 @@ for fishbones only.
 
 - All generated figures are redrawn in this style, so the set is consistent: posisi, alur,
   arsitektur, usecase, seq_sesi, seq_dokter, protokol, pengujian. `fishbone.jpg` is the
-  owner's and is not touched.
+  owner's and is not touched. It repeats claims corrected below (Drazner [12], 49% repeated
+  entry [18], outcome aOR [15], Das as preprint [6]), so a corrected `fishbone_v2` in the same
+  layout goes into the proposal.
 - Content changes: arsitektur, usecase and seq_dokter follow the current system. The others
   change only where the text does. Planned parts have dashed outlines, with a legend.
 - A Python script writes each figure as a standalone `.svg` and renders a `.png` beside it,
@@ -165,15 +167,17 @@ radar; the contribution is the system.
 
 Placeholders stay for the mapping target, time tolerance, subjects and criteria, ethics
 details, synthetic RME source, and whether branch A's ECG is 12 lead. The owner also shades
-Tabel 4.1, changes the cover year (2023), and adds the approval page.
+Tabel 4.2, changes the cover year (2023), and adds the approval page.
 
 ## Acceptance
 
 1. Every section from 3.4 to 3.8 opens with at least one cited problem before its design.
 2. Every number in Bab III and IV is in the claim table, or comes from code or a test named there.
-3. Every citation has a reference entry and every entry is cited. Numbers follow first appearance.
+3. Every citation has a reference entry and every entry is cited. [42] onwards follow first
+   appearance. [1] to [41] keep their numbers even though their order is not strictly first
+   appearance (checked 2026-12-03), because the fishbone and the notes use them.
 4. `tools/proposal/check_text.py` reports 0 problems, and the proposal tool tests pass.
-5. The format's fixed sections are present with their titles, and Tabel 4.1 has no shading.
+5. The format's fixed sections are present with their titles, and Tabel 4.2 has no shading.
 6. v3 is rendered to PDF and every page is looked at: no broken tables, figures or captions.
    Word itself is not available here, so the owner does the final check in Word.
 7. The only placeholders left are those under "Left for the owner".
