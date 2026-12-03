@@ -7,8 +7,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from build_docx import build  # noqa: E402
 from check_text import check, read  # noqa: E402
 
-TEMPLATE = ROOT / "docs/proposal_md/proposal_revised/proposal_prata_revised.docx"
-MD = ROOT / "docs/proposal_md/proposal.md"
+TEMPLATE = ROOT / "docs/proposal/revised_proposal/proposal_prata_revised.docx"
+MD = ROOT / "docs/proposal/proposal.md"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 NS = {"w": W[1:-1],
       "wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",

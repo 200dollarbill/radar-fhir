@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType } from "docx";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const FIG = path.join(ROOT, "docs/proposal_md/figures");
+const FIG = path.join(ROOT, "docs/proposal/figures");
 const TNR = "Times New Roman";
 const SP = { before: 240, after: 240, line: 276 };
 

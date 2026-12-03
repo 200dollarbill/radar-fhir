@@ -1,4 +1,4 @@
-"""Style checker for proposal text (rules from docs/proposal_guide/panduan_proposal.md).
+"""Style checker for proposal text (rules from docs/ethics_proposal/panduan_proposal.md).
 
 Usage: python3 tools/proposal/check_text.py FILE [FILE...]   (.md, .txt or .docx)
 Prints one line per problem and "N problem(s)"; exits 1 if any.
@@ -33,8 +33,16 @@ def _banned(w):
     return w in BANNED or (w.startswith(("me", "di", "ter", "pe")) and any(st in w for st in BANNED_STEMS))
 
 
+def max_ref(text):
+    """Highest entry number after DAFTAR PUSTAKA; 41 when there is no list."""
+    m = re.search(r"^#*\s*DAFTAR PUSTAKA", text, re.M)
+    nums = re.findall(r"^\[(\d+)\]", text[m.end():], re.M) if m else []
+    return max(map(int, nums)) if nums else 41
+
+
 def check(text):
     problems = []
+    limit = max_ref(text)
     in_fence = False
     for n, line in enumerate(text.splitlines(), 1):
         if line.strip().startswith("```"):
@@ -52,7 +60,7 @@ def check(text):
             problems.append(f"line {n}: dash: {body[max(0, m.start() - 20):m.end() + 20]}")
         for m in CITE.finditer(body):
             v = m.group(1)
-            if v == "new" or not 1 <= int(v) <= 41:
+            if v == "new" or not 1 <= int(v) <= limit:
                 problems.append(f"line {n}: citation: {m.group(0)}")
         for m in ADJ.finditer(body):
             problems.append(f"line {n}: citation: {m.group(0)} (use [a], [b])")

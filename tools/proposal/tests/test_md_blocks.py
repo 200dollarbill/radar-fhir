@@ -9,7 +9,7 @@ HEAD = "## Judul:\nT\n\n## BAB I PENDAHULUAN\n\n"
 TAIL = "\n\n## DAFTAR PUSTAKA\n[1] A.\n"
 
 
-def body(md, base=ROOT / "docs/proposal_md"):
+def body(md, base=ROOT / "docs/proposal"):
     return parse(HEAD + md + TAIL, base).body
 
 
@@ -66,8 +66,8 @@ def test_image_block():
 
 
 def test_real_proposal():
-    d = parse((ROOT / "docs/proposal_md/proposal.md").read_text(encoding="utf-8"),
-              ROOT / "docs/proposal_md")
+    d = parse((ROOT / "docs/proposal/proposal.md").read_text(encoding="utf-8"),
+              ROOT / "docs/proposal")
     assert len(d.references) == 41 and d.references[0].startswith("[1] ")
     assert d.title_id.startswith("Pengembangan Sistem Pendukung")
     assert d.title_en.startswith("Development of a Clinical")
