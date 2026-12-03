@@ -1,7 +1,6 @@
 # Proposal: evidence for each feature, Bab III and Bab IV
 
-Date: 2026-12-03. Status: design approved by the owner in conversation; this file awaits
-their review. Follows `2026-11-26-proposal-merge-and-bab3-design.md`.
+Date: 2026-12-03. Status: approved by the owner (2026-12-03). Follows `2026-11-26-proposal-merge-and-bab3-design.md`.
 
 ## Goal
 
@@ -26,6 +25,7 @@ Out of scope: the plain-language program guide and the presentation slides (sepa
 | D5 | Bab I and II get corrections only, no restructuring | proposed, owner approved |
 | D6 | New references start at [42] and first appear in Bab III, so [1] to [41] keep their numbers | proposed, owner approved |
 | D7 | All proposal work is tracked in git, one commit per unit of work. Never pushed without asking | owner |
+| D8 | Figures follow `docs/proposal/notes/fishbone-styling.md` | owner |
 
 ## Structure
 
@@ -125,8 +125,22 @@ the hosted site. If `data/systest/` does not hold the number, it is left out.
 
 ## Figures
 
-Redraw with `tools/proposal/figures.py`: architecture, use case, doctor sequence. Planned
-parts stay dashed. Redraw the method, protocol and testing figures only if their text changes.
+Style: `docs/proposal/notes/fishbone-styling.md` (owner, 2026-12-03), so all diagrams match the
+fishbone. Its general rules apply: strictly black and white, white background, no rounded
+corners, Arial or Helvetica, solid black label bars with white bold text, short Indonesian
+text, no em dashes, height computed from the text. Its bone, label and head layout rules are
+for fishbones only.
+
+- All generated figures are redrawn in this style, so the set is consistent: posisi, alur,
+  arsitektur, usecase, seq_sesi, seq_dokter, protokol, pengujian. `fishbone.jpg` is the
+  owner's and is not touched.
+- Content changes: arsitektur, usecase and seq_dokter follow the current system. The others
+  change only where the text does. Planned parts have dashed outlines, with a legend.
+- A Python script writes each figure as a standalone `.svg` and renders a `.png` beside it,
+  because the Word builder embeds PNG.
+- Canvas sizes fit an A4 text column. Text must be readable at printed size, so the font is
+  larger in proportion than on the wide fishbone canvas.
+- Each PNG is looked at for overlap and clipped text before it is used.
 
 ## Files and build
 
