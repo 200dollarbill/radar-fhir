@@ -68,11 +68,11 @@ def test_old_strings_gone(built):
 
 def test_headings(built):
     h2 = paras_by_style(built, "Heading2")
-    assert "3.1 Pendekatan dan Alur Penelitian" in h2 and "3.12 Rencana Kerja" in h2
+    assert "3.1 Diagram dan Alur Penelitian" in h2 and "3.12 Rencana Kerja" in h2
     assert "1.1 Latar Belakang" in h2
     assert "3.4.1 Gambaran Umum" in paras_by_style(built, "Heading3")
     h1 = paras_by_style(built, "Heading1")
-    assert "DAFTAR GAMBAR" in h1 and "BAB IIIMETODOLOGI DAN PERANCANGAN SISTEM" in h1
+    assert "DAFTAR GAMBAR" in h1 and "BAB IIIMETODE PENELITIAN" in h1
 
 
 def test_captions_styled(built):
