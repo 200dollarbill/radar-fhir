@@ -86,8 +86,10 @@ def test_references(built):
     i = texts.index("DAFTAR PUSTAKA")
     j = texts.index("LAMPIRAN")
     refs = [t for t in texts[i + 1:j] if t.strip()]
-    assert len(refs) == 41
-    assert [r.split("]")[0] for r in refs] == [f"[{n}" for n in range(1, 42)]
+    md = (ROOT / "docs/proposal/proposal.md").read_text(encoding="utf-8")
+    n = len(re.findall(r"^\[\d+\] ", md.split("DAFTAR PUSTAKA", 1)[1], re.M))
+    assert len(refs) == n
+    assert [r.split("]")[0] for r in refs] == [f"[{k}" for k in range(1, n + 1)]
 
 
 def test_ids_unique_and_embeds_resolve(built):

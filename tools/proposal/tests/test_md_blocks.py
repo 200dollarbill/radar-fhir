@@ -1,4 +1,4 @@
-import sys, pathlib
+import re, sys, pathlib
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -68,7 +68,9 @@ def test_image_block():
 def test_real_proposal():
     d = parse((ROOT / "docs/proposal/proposal.md").read_text(encoding="utf-8"),
               ROOT / "docs/proposal")
-    assert len(d.references) == 41 and d.references[0].startswith("[1] ")
+    md = (ROOT / "docs/proposal/proposal.md").read_text(encoding="utf-8")
+    n = len(re.findall(r"^\[\d+\] ", md.split("DAFTAR PUSTAKA", 1)[1], re.M))
+    assert len(d.references) == n and d.references[0].startswith("[1] ")
     assert d.title_id.startswith("Pengembangan Sistem Pendukung")
     assert d.title_en.startswith("Development of a Clinical")
     assert d.kata_kunci.startswith("Kata kunci:") and d.keywords.startswith("Keywords:")
