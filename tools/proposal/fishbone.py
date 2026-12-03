@@ -44,8 +44,8 @@ TOP = [
         "sehingga tidak praktis untuk penggunaan rutin",                              # CHANGED year
         "Das 2025 [6]: penilaian visual JVP sulit pada leher tebal atau pendek dan "
         "bergantung posisi pasien",                                                   # CHANGED year
-        "Brennan 2007 [8] (?): penilaian di sisi tempat tidur bergantung pemeriksa; "
-        "akurasi terbatas pada residen (40 pasien, 4 residen)",                      # CHANGED author
+        "Brennan 2007 [8]: pemeriksaan JVP oleh residen hanya mengenali tekanan atrium kanan "
+        "tinggi dengan sensitivitas 14%, USG genggam 82%",                          # CHANGED
         "Kenny 2025 [7]: gelombang JVP mencerminkan tekanan atrium kanan (puncak a, c, v; "
         "lembah x, y), perlu diselaraskan dengan ECG agar fase siklus jantung terbaca",
         "Suzuki 2021 [10]: denyut vena bertekanan rendah mudah tertekan oleh sensor "
@@ -54,7 +54,7 @@ TOP = [
         "(kardiorenal)",
     ]),
     ("2. Satu parameter tidak cukup, butuh konteks klinis", [
-        "Meyer 2009 [12] (?): JVP tinggi penanda beban penyakit; setelah propensity "
+        "Meyer 2009 [12]: JVP tinggi penanda beban penyakit; setelah propensity "
         "matching bukan prediktor mandiri",                                           # CHANGED author
         "Kasai 2023 [13]: JVP tinggi saat pulang terkait kematian semua sebab atau rawat "
         "inap karena perburukan gagal jantung dalam 1 tahun (246 pasien)",           # CHANGED outcome

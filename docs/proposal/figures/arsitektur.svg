@@ -445,14 +445,14 @@ z
    </g>
    <g id="text_25">
     <g id="patch_38">
-     <path d="M 98.6 71.80875 
-L 115.85 71.80875 
-L 115.85 63.55125 
-L 98.6 63.55125 
+     <path d="M 84.2 71.80875 
+L 101.45 71.80875 
+L 101.45 63.55125 
+L 84.2 63.55125 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="99" y="69.74875" transform="rotate(-0 99 69.74875)">USB</text>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="84.6" y="69.74875" transform="rotate(-0 84.6 69.74875)">USB</text>
    </g>
    <g id="text_26">
     <g id="patch_39">
@@ -470,14 +470,14 @@ z
    </g>
    <g id="text_28">
     <g id="patch_40">
-     <path d="M 91.4 283.48875 
-L 113.995 283.48875 
-L 113.995 275.23125 
-L 91.4 275.23125 
+     <path d="M 84.2 283.48875 
+L 106.795 283.48875 
+L 106.795 275.23125 
+L 84.2 275.23125 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="91.8" y="281.42875" transform="rotate(-0 91.8 281.42875)">tunnel</text>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="84.6" y="281.42875" transform="rotate(-0 84.6 281.42875)">tunnel</text>
    </g>
    <g id="text_29">
     <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="86.4" y="431.18875" transform="rotate(-0 86.4 431.18875)">sudah dibangun</text>

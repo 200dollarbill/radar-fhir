@@ -87,10 +87,14 @@ def test_figure_fits_page(out, name):
     assert h / w * 16 <= 17.1, name
 
 
-@pytest.mark.parametrize("name", ["arsitektur", "usecase", "seq_dokter", "protokol", "pengujian"])
+# dashed objects beyond lifelines: planned boxes, arrows and the legend sample
+MIN_DASHED = {"arsitektur": 5, "usecase": 3, "seq_dokter": 12, "protokol": 8, "pengujian": 2}
+
+
+@pytest.mark.parametrize("name", list(MIN_DASHED))
 def test_planned_parts_dashed_with_legend(out, name):
-    text, svg = text_svg = svg_text(out, name)
-    assert "stroke-dasharray" in svg
+    text, svg = svg_text(out, name)
+    assert svg.count("stroke-dasharray") >= MIN_DASHED[name]
     assert "direncanakan" in text
 
 
@@ -106,7 +110,8 @@ def test_alur_testing_has_five_steps(out):
 
 def test_arsitektur_two_sources_into_hosting(out):
     text, _ = svg_text(out, "arsitektur")
-    assert text.count("HTTPS") == 2 and "peramban\n" not in text
+    assert text.count("HTTPS") == 2
+    assert "Cloudflare Worker" in text and "Tunnel ke laptop" in text
 
 
 def test_protokol_ecg_only_branch_a(out):
@@ -117,4 +122,5 @@ def test_protokol_ecg_only_branch_a(out):
 def test_fishbone_other_corrections(out):
     text, _ = svg_text(out, "fishbone_v2")
     assert "tanpa angka" not in text and "27 dari 52 studi" in text
-    assert "perlu dievaluasi" in text and "Brennan" in text and "aOR 0,96" in text
+    assert "perlu dievaluasi" in text and "Brennan 2007 [8]: pemeriksaan JVP" in text and "aOR 0,96" in text
+    assert "(?)" not in text

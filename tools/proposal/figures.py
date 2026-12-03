@@ -217,11 +217,11 @@ for top, title, cs in zip(tops, rows, cells):
         f.box(cx, top + RHT / 2, w, 5.0, t, dashed=bool(d))
 mid = [t + RHT / 2 for t in tops]
 f.arrow((37.5, mid[0]), (40.5, mid[0]), "I/Q", off=(0, -1.5))
-f.arrow((BARC, tops[0] + RHT), (BARC, tops[1]), "USB", off=(3.5, 0), ha="left")
+f.arrow((BARC, tops[0] + RHT), (BARC, tops[1]), "USB", off=(1.5, 0), ha="left")
 f.arrow((BARC, tops[2] + RHT), (BARC, tops[3]), "HTTPS", off=(1.5, 0), ha="left")
 f.poly([(BX0, mid[1]), (2.6, mid[1]), (2.6, mid[3]), (BX0, mid[3])])
 f.text(1.1, (mid[1] + mid[3]) / 2, "HTTPS", italic=True, rot=90, maxw=14)
-f.arrow((BARC, tops[3] + RHT), (BARC, tops[4]), "tunnel", off=(2.5, 0), ha="left")
+f.arrow((BARC, tops[3] + RHT), (BARC, tops[4]), "tunnel", off=(1.5, 0), ha="left")
 f.arrow((BARC, tops[4] + RHT), (BARC, tops[5]))
 f.legend(BX0, tops[5] + RHT + 2.6)
 f.save("arsitektur")
@@ -318,14 +318,15 @@ class Seq:
         self.y += h / 2 + 0.2
 
     def save(self, name, legend=False):
+        end = self.y + 0.6
         if legend:
-            self.y += 2.0
+            self.y += 3.4
             self.f.legend(1.5, self.y)
             self.y += 0.8
         h = self.y + 1.2
         assert h <= self.f.h, (name, h)
         for ln in self.lifelines:
-            ln.set_ydata([5.8, self.y - 1.2 if legend else h])
+            ln.set_ydata([5.8, end if legend else h])
         self.f.h = h
         self.f.fig.set_size_inches(WID / 10, h / 10)
         self.f.ax.set_ylim(h, 0)
@@ -343,12 +344,12 @@ s.msg(3, 2, "ID chip dan kunci")
 s.msg(2, 4, "minta sesi milik papan\n(kunci papan)")
 s.msg(4, 2, "sesi dan Encounter")
 s.msg(3, 2, "sampel 100 per detik:\npratinjau, lalu Rekam")
-s.own(2, "simpan potongan\n10 detik")
+s.own(2, "simpan tiap\npotongan 10 detik")
 s.msg(2, 4, "kirim Observation\n(bersyarat)")
 s.own(4, "cek peran, sesi,\nvalidasi, simpan", left=True)
 s.msg(4, 2, "201 Created")
 s.own(2, "hapus salinan\ndi peramban")
-s.msg(0, 1, "akhiri sesi")
+s.msg(0, 1, "akhiri sesi\n(halaman Sessions)")
 s.msg(1, 4, "akhiri sesi di server;\nEncounter tetap terbuka")
 s.save("seq_sesi")
 

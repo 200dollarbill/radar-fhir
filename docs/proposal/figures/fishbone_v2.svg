@@ -10,9 +10,9 @@
 <text x="45" y="114" font-size="12.5" fill="#000" text-anchor="start">penggunaan rutin</text>
 <text x="35" y="137" font-size="12.5" fill="#000" text-anchor="start">• Das 2025 [6]: penilaian visual JVP sulit pada leher tebal</text>
 <text x="45" y="153" font-size="12.5" fill="#000" text-anchor="start">atau pendek dan bergantung posisi pasien</text>
-<text x="35" y="176" font-size="12.5" fill="#000" text-anchor="start">• Brennan 2007 [8] (?): penilaian di sisi tempat tidur</text>
-<text x="45" y="192" font-size="12.5" fill="#000" text-anchor="start">bergantung pemeriksa; akurasi terbatas pada residen (40</text>
-<text x="45" y="208" font-size="12.5" fill="#000" text-anchor="start">pasien, 4 residen)</text>
+<text x="35" y="176" font-size="12.5" fill="#000" text-anchor="start">• Brennan 2007 [8]: pemeriksaan JVP oleh residen hanya</text>
+<text x="45" y="192" font-size="12.5" fill="#000" text-anchor="start">mengenali tekanan atrium kanan tinggi dengan sensitivitas</text>
+<text x="45" y="208" font-size="12.5" fill="#000" text-anchor="start">14%, USG genggam 82%</text>
 <text x="35" y="231" font-size="12.5" fill="#000" text-anchor="start">• Kenny 2025 [7]: gelombang JVP mencerminkan tekanan atrium</text>
 <text x="45" y="247" font-size="12.5" fill="#000" text-anchor="start">kanan (puncak a, c, v; lembah x, y), perlu diselaraskan</text>
 <text x="45" y="263" font-size="12.5" fill="#000" text-anchor="start">dengan ECG agar fase siklus jantung terbaca</text>
@@ -41,7 +41,7 @@
 <line x1="912" y1="688" x2="990" y2="372" stroke="#000" stroke-width="2.5"/>
 <rect x="510" y="10" width="420" height="46" fill="#000"/>
 <text x="720" y="38.0" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="bold">2. Satu parameter tidak cukup, butuh konteks klinis</text>
-<text x="515" y="82" font-size="12.5" fill="#000" text-anchor="start">• Meyer 2009 [12] (?): JVP tinggi penanda beban penyakit;</text>
+<text x="515" y="82" font-size="12.5" fill="#000" text-anchor="start">• Meyer 2009 [12]: JVP tinggi penanda beban penyakit;</text>
 <text x="525" y="98" font-size="12.5" fill="#000" text-anchor="start">setelah propensity matching bukan prediktor mandiri</text>
 <text x="515" y="121" font-size="12.5" fill="#000" text-anchor="start">• Kasai 2023 [13]: JVP tinggi saat pulang terkait kematian</text>
 <text x="525" y="137" font-size="12.5" fill="#000" text-anchor="start">semua sebab atau rawat inap karena perburukan gagal</text>
