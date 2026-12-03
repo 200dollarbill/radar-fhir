@@ -1,3 +1,5 @@
+> Catatan 3 Desember 2026: sebagian klaim di berkas ini terbukti salah pada pemeriksaan 3 Desember 2026 (misalnya kesimpulan "lapisan perantara" yang diberikan kepada [24]). `klaim_bab3_bab4.md` yang berlaku bila ada perbedaan.
+
 # Panduan Penulisan & Kerangka Pengembangan BAB II (Tinjauan Pustaka)
 ## Master Outline & Drafting Blueprint untuk Agen Penulis Bab II
 

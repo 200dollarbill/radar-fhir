@@ -1,3 +1,5 @@
+> Catatan 3 Desember 2026: sebagian klaim di berkas ini terbukti salah pada pemeriksaan 3 Desember 2026 (misalnya kesimpulan "lapisan perantara" yang diberikan kepada [24]). `klaim_bab3_bab4.md` yang berlaku bila ada perbedaan.
+
 # Dokumentasi Sumber Sitasi, Klaim yang Digunakan, dan Informasi Pendukung Tambahan (Sesuai Naskah Proposal Baru [1]–[41])
 
 Dokumen ini memetakan seluruh 41 referensi yang disitasi dalam naskah terbaru [proposal.md](file:///mnt/Data/yep/Kuliah/Tugas/Semester%207%20ntr%20lagi%20lulus/PRATA/docs/proposal_md/proposal.md), mencakup klaim spesifik yang digunakan dalam menyusun paragraf proposal (Bab I dan Bab II), berkas rujukan pada folder `papers/`, serta informasi pendukung tambahan dari setiap makalah yang dapat dimanfaatkan untuk pengembangan Bab III (Metodologi), analisis pembahasan, maupun persiapan presentasi/sidang proposal.
