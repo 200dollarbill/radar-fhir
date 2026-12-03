@@ -411,7 +411,7 @@ class Builder:
         widths = [no_w, act_w] + [week_w] * 16
         tbl = el("tbl", children=[tblpr, el("tblGrid", children=[el("gridCol", {"w": w}) for w in widths])])
 
-        def cell(t, w, bold=False, span=1, vmerge=None, left=False, keep=False):
+        def cell(t, w, bold=False, span=1, vmerge=None, left=False):
             tcpr = el("tcPr", children=[el("tcW", {"w": w, "type": "dxa"})])
             if span > 1:
                 tcpr.append(el("gridSpan", {"val": span}))
@@ -419,7 +419,7 @@ class Builder:
                 tcpr.append(el("vMerge", {"val": "restart"} if vmerge == "restart" else {}))
             tcpr.append(el("vAlign", {"val": "center"}))
             rp = el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])
-            p = para([run(t, bold=bold, rpr=rp)] if t else [], no_indent=True, keep_next=keep,
+            p = para([run(t, bold=bold, rpr=rp)] if t else [], no_indent=True,
                      extra_ppr=[el("spacing", {"before": 0, "after": 0, "line": 240, "lineRule": "auto"}),
                                 el("jc", {"val": "left" if left else "center"}),
                                 el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])])

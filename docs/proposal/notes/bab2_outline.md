@@ -1,3 +1,7 @@
+> Catatan: jalur `proposal_md/` dan `proposal_guide/` di berkas ini sekarang `docs/proposal/` dan `docs/ethics_proposal/`.
+>
+> PERINGATAN 3 Desember 2026 (putaran akhir): klaim untuk [32], [38], [34], [7] (katup vena jugularis) dan [33] di berkas ini terbukti salah terhadap makalahnya; teks proposal sudah dikoreksi. Lihat `klaim_bab3_bab4.md`, Hasil pemeriksaan koreksi. Jangan salin klaim itu lagi.
+
 > Catatan 3 Desember 2026: sebagian klaim di berkas ini terbukti salah pada pemeriksaan 3 Desember 2026 (misalnya kesimpulan "lapisan perantara" yang diberikan kepada [24]). `klaim_bab3_bab4.md` yang berlaku bila ada perbedaan.
 
 # Panduan Penulisan & Kerangka Pengembangan BAB II (Tinjauan Pustaka)

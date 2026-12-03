@@ -1,3 +1,5 @@
+> Catatan: jalur `docs/proposal_md/` di berkas ini sekarang `docs/proposal/` (proposal.md, notes/).
+
 # Panduan Sitasi Silang dan Matriks Rekonsiliasi Literatur (*Cross-Citations Guide*)
 
 Dokumen ini merupakan panduan rujukan silang induk (*master cross-citation guide*) yang menghubungkan seluruh berkas literatur pada repositori tugas akhir. Dokumen ini memetakan hubungan timbal balik antara:

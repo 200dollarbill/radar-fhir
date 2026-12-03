@@ -71,9 +71,8 @@ file). "Selesai" means the current `proposal.md` already resolves it.
 
 ## Usulan referensi
 
-Not yet in the reference list. (Update 2026-12-03: R1 entered as [42].) They enter as [42] and [43] only after the student confirms
-them; the full IEEE entries need author, title and journal from the papers (no metadata was
-looked up, to avoid an outside call without permission).
+Update 2026-12-03: all of these have since entered the reference list (R1 as [42] and the others up to [55]) with metadata
+checked online; see `klaim_bab3_bab4.md`. The table below is the original proposal list.
 
 | # | DOI | Proposed use |
 |---|---|---|
