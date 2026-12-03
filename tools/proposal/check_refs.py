@@ -10,11 +10,11 @@ LIST_HEAD = re.compile(r"^#*\s*DAFTAR PUSTAKA", re.M)
 CITE = re.compile(r"\[(\d+)\]")
 ENTRY = re.compile(r"^\[(\d+)\]", re.M)
 PLACEHOLDER = re.compile(r"\[(?:insert data|new|cite)[^\]]*\]")
-SEC = r"\d+\.\d+"
-XREF = re.compile(rf"\b(?:Gambar|Tabel|subbab|Persamaan|Bab)\s+\d+(?:\.\d+)*"
+SEC = r"\d{1,2}\.\d{1,2}(?!\d|[.,]\d)"
+XREF = re.compile(rf"\b(?:Gambar|Tabel|Listing|subbab|Persamaan|Bab)\s+\d+(?:\.\d+)*"
                   rf"(?:\s*(?:,|dan|sampai)\s*{SEC})*", re.I)
 EQ_LABEL = re.compile(r"\([34]\.\d+\)")
-IDENT = re.compile(r"\b[A-Za-z]+\d[\w-]*|\bICD[- ]10\b|\d+(?:-\d+)+|\b\d+-[A-Za-z]+")
+IDENT = re.compile(r"\bHK\.\d+\.\d+/\w+/\d+/\d+|\b[A-Za-z]+\d[\w-]*|\bICD[- ]10\b|\d+(?:-\d+)+|\b\d+-[A-Za-z]+")
 LIST_MARK = re.compile(r"^\s*\d+\.\s")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*%?")
 FIRST_NEW = 42

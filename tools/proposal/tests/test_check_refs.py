@@ -69,3 +69,15 @@ def test_scope_and_skips():
     text = ("## BAB II A\nAda 91 hal.\n## BAB III X\n### 3.9 Judul 92\n"
             "```\n93\n```\n| a | 94 |\n|---|---|\n")
     assert missing_numbers(text, "") == ["94"]
+
+
+def test_listing_and_regulation_number_skipped():
+    assert mn("Lihat Listing 3.1.", "") == []
+    assert mn("HK.01.07/MENKES/1423/2022.", "| 2022 |") == []
+    assert mn("HK.01.07/Menkes/1423/2022.", "") == []
+
+
+def test_thousands_after_xref_not_swallowed():
+    assert mn("Lihat Tabel 3.1 dan 10.260 tempat.", "| 10.260 |") == []
+    assert mn("Lihat Tabel 3.1 dan 10.260 tempat.", "| 2 |") == ["10.260"]
+    assert mn("Gambar 3.2 dan 3.3.", "") == []
