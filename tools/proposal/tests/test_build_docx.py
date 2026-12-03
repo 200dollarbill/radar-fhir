@@ -219,7 +219,7 @@ def test_gantt_activities_match_stage_names():
     md = (ROOT / "docs/proposal/proposal.md").read_text(encoding="utf-8")
     block = md.split("```gantt\n", 1)[1].split("```", 1)[0].strip().splitlines()
     assert block == ["Studi literatur", "Kesepakatan format data dengan cabang A sampai C",
-                     "Penerimaan rekaman radar dan EKG", "Impor RME sintetis",
+                     "Penerimaan rekaman RADAR dan EKG", "Impor RME sintetis",
                      "Tampilan terpadu bagi dokter", "Pengujian sistem", "Analisis hasil",
                      "Penulisan buku tugas akhir"]
 
@@ -307,3 +307,77 @@ def test_gantt_caption_starts_a_page_and_listing_stays_with_its_caption(built):
         lines.append(p)
         p = p.getprevious()
     assert len(lines) > 5 and all(_kn(l) for l in lines)
+
+
+# ---- equations: rumus blocks become Word equations (OMML)
+M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+EQS = ["K_sampel = (N_tersimpan / N_terkirim) × 100%   (3.1)",
+       "D = N_tersimpan dikurangi N_unik   (3.2)",
+       "K_pemetaan = (V_terpetakan / V_wajib) × 100%   (3.3)",
+       "e_i = | t_RADAR,i dikurangi t_EKG,i |   (3.4)"]
+
+
+def mtext(e):
+    return "".join(t.text or "" for t in e.iter(M + "t"))
+
+
+def test_equation_number_is_split_from_the_equation():
+    from build_docx import equation
+    for line, n in zip(EQS, ("(3.1)", "(3.2)", "(3.3)", "(3.4)")):
+        omath, num = equation(line)
+        assert num == n
+        assert omath.tag == M + "oMath"
+        assert n not in mtext(omath)
+
+
+def test_equation_subscripts_fraction_minus_and_absolute_value():
+    from build_docx import equation
+    o1, _ = equation(EQS[0])
+    assert len(list(o1.iter(M + "sSub"))) == 3 and len(list(o1.iter(M + "f"))) == 1
+    assert "×" in mtext(o1) and "100%" in mtext(o1) and "_" not in mtext(o1)
+    o2, _ = equation(EQS[1])
+    assert "dikurangi" not in mtext(o2) and "−" in mtext(o2) and not list(o2.iter(M + "f"))
+    o4, _ = equation(EQS[3])
+    d = list(o4.iter(M + "d"))
+    assert len(d) == 1 and d[0].find(f"{M}dPr/{M}begChr").get(M + "val") == "|"
+    assert d[0].find(f"{M}dPr/{M}endChr").get(M + "val") == "|"
+    assert "−" in mtext(d[0]) and "RADAR" in mtext(d[0]) and "EKG" in mtext(d[0])
+
+
+def test_equation_children_follow_schema_order():
+    from build_docx import equation
+    for line in EQS:
+        omath, _ = equation(line)
+        for f in omath.iter(M + "f"):
+            assert [c.tag for c in f] == [M + "num", M + "den"]
+        for s in omath.iter(M + "sSub"):
+            assert [c.tag for c in s] == [M + "e", M + "sub"]
+        for d in omath.iter(M + "d"):
+            assert [c.tag for c in d] == [M + "dPr", M + "e"]
+        for r in omath.iter(M + "r"):
+            tags = [c.tag for c in r]
+            assert tags[-1] == M + "t" and tags.count(M + "t") == 1
+            assert tags[0] in (M + "rPr", W + "rPr", M + "t")
+
+
+def test_running_text_subscripts():
+    from build_docx import subscripted
+    assert subscripted("Pada N_terkirim dan e_i, nilai t_RADAR,i.") == [
+        ("Pada N", False), ("terkirim", True), (" dan e", False), ("i", True),
+        (", nilai t", False), ("RADAR,i", True), (".", False)]
+    assert subscripted("Authentication_Cheat_Sheet dan snake_case") == [
+        ("Authentication_Cheat_Sheet dan snake_case", False)]
+
+
+def test_equations_in_built_docx(built):
+    root = doc_root(built)
+    assert len(list(root.iter(M + "oMath"))) == 4
+    body = "\n".join(ptext(p) for p in root.iter(W + "p"))
+    for bad in ("dikurangi", "K_sampel", "N_tersimpan", "t_RADAR", "V_wajib"):
+        assert bad not in body
+    for n in ("(3.1)", "(3.2)", "(3.3)", "(3.4)"):
+        assert n in body
+    subs = [r for r in root.iter(W + "r")
+            if r.find(f"{W}rPr/{W}vertAlign") is not None
+            and r.find(f"{W}rPr/{W}vertAlign").get(W + "val") == "subscript"]
+    assert len(subs) == 9      # running text only; the equations carry their own
