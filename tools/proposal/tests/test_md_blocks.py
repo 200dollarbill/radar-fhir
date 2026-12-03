@@ -76,7 +76,7 @@ def test_real_proposal():
     assert d.kata_kunci.startswith("Kata kunci:") and d.keywords.startswith("Keywords:")
     assert len(d.abstrak) == 1 and len(d.abstract) == 1
     h2 = [x.text for x in d.body if x.kind == "h2"]
-    assert "3.1 Diagram dan Alur Penelitian" in h2 and "3.12 Rencana Kerja" in h2
+    assert "3.1 Diagram dan Alur Penelitian" in h2 and "3.10 Skenario Pengambilan Data dan Pengujian" in h2
 
 
 def test_gantt_block():
