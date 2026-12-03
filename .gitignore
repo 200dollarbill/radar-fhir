@@ -13,11 +13,11 @@ hosting/public/
 firmware/radar_json/config.h
 
 # proposal resources kept local (group and course documents, Office lock files)
-docs/proposal_guide/Research Proposal.pdf
-docs/proposal_guide/proposal etik*.docx
 docs/ethics_proposal/*.pdf
 docs/ethics_proposal/*.docx
 docs/proposal/bab3-4format/
-docs/proposal_guide/proposal_questions_template/template.docx
-docs/proposal_guide/proposal_questions_template/research_role_answers.docx
 .~lock.*#
+
+# test campaign output and database copies (real patient style data stays out of git)
+data/systest/
+data/*.db.bak*
