@@ -63,3 +63,58 @@ def test_no_dash_in_text(out, name):
     svg = (out / f"{name}.svg").read_text()
     for t in re.findall(r"<text[^>]*>([^<]*)</text>", svg):
         assert "–" not in t and "—" not in t and " - " not in t, t
+
+
+GENERATED = [n for n in NAMES if n != "fishbone_v2"]
+
+
+def svg_text(out, name):
+    svg = (out / f"{name}.svg").read_text()
+    return " ".join(re.findall(r"<text[^>]*>([^<]*)</text>", svg)), svg
+
+
+def test_no_overflow_warnings(tmp_path):
+    r = subprocess.run([sys.executable, str(TOOLS / "figures.py"), str(tmp_path)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "WARN" not in r.stdout, r.stdout
+
+
+@pytest.mark.parametrize("name", GENERATED)
+def test_figure_fits_page(out, name):
+    svg = (out / f"{name}.svg").read_text()
+    w, h = (float(x) for x in re.search(r'width="([\d.]+)pt" height="([\d.]+)pt"', svg).groups())
+    assert abs(w / 72 * 2.54 - 16) < 0.1
+    assert h / w * 16 <= 17.1, name
+
+
+@pytest.mark.parametrize("name", ["arsitektur", "usecase", "seq_dokter", "protokol", "pengujian"])
+def test_planned_parts_dashed_with_legend(out, name):
+    text, svg = text_svg = svg_text(out, name)
+    assert "stroke-dasharray" in svg
+    assert "direncanakan" in text
+
+
+def test_seq_sesi_keeps_visit_open(out):
+    text, _ = svg_text(out, "seq_sesi")
+    assert "Encounter tetap terbuka" in text and "halaman pasien" in text
+
+
+def test_alur_testing_has_five_steps(out):
+    text, _ = svg_text(out, "alur")
+    assert "lima langkah" in text and "temuan baru" in text
+
+
+def test_arsitektur_two_sources_into_hosting(out):
+    text, _ = svg_text(out, "arsitektur")
+    assert text.count("HTTPS") == 2 and "peramban\n" not in text
+
+
+def test_protokol_ecg_only_branch_a(out):
+    text, _ = svg_text(out, "protokol")
+    assert "Cabang A" in text and "tanpa acuan EKG" in text and "kembalikan" in text
+
+
+def test_fishbone_other_corrections(out):
+    text, _ = svg_text(out, "fishbone_v2")
+    assert "tanpa angka" not in text and "27 dari 52 studi" in text
+    assert "perlu dievaluasi" in text and "Brennan" in text and "aOR 0,96" in text

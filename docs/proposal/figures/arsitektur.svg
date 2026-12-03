@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="453.6pt" height="619.2pt" viewBox="0 0 453.6 619.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="453.6pt" height="442.8pt" viewBox="0 0 453.6 442.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -20,8 +20,8 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 619.2 
-L 453.6 619.2 
+   <path d="M 0 442.8 
+L 453.6 442.8 
 L 453.6 0 
 L 0 0 
 z
@@ -29,437 +29,467 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 7.2 7.2 
+    <path d="M 32.4 7.2 
 L 446.4 7.2 
-L 446.4 72 
-L 7.2 72 
+L 446.4 57.6 
+L 32.4 57.6 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
-    <path d="M 7.2 104.4 
-L 446.4 104.4 
-L 446.4 169.2 
-L 7.2 169.2 
+    <path d="M 32.4 77.76 
+L 446.4 77.76 
+L 446.4 128.16 
+L 32.4 128.16 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
-    <path d="M 7.2 201.6 
-L 446.4 201.6 
-L 446.4 266.4 
-L 7.2 266.4 
+    <path d="M 32.4 148.32 
+L 446.4 148.32 
+L 446.4 198.72 
+L 32.4 198.72 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
-    <path d="M 7.2 298.8 
-L 446.4 298.8 
-L 446.4 363.6 
-L 7.2 363.6 
+    <path d="M 32.4 218.88 
+L 446.4 218.88 
+L 446.4 269.28 
+L 32.4 269.28 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
-    <path d="M 7.2 396 
-L 446.4 396 
-L 446.4 460.8 
-L 7.2 460.8 
+    <path d="M 32.4 289.44 
+L 446.4 289.44 
+L 446.4 339.84 
+L 32.4 339.84 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
-    <path d="M 7.2 493.2 
-L 446.4 493.2 
-L 446.4 558 
-L 7.2 558 
+    <path d="M 32.4 360 
+L 446.4 360 
+L 446.4 410.4 
+L 32.4 410.4 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="line2d_1">
-    <path d="M 7.2 601.2 
-L 50.4 601.2 
-" clip-path="url(#pfb3e253da5)" style="fill: none; stroke: #000000"/>
+    <path d="M 32.4 102.96 
+L 18.72 102.96 
+L 18.72 244.08 
+" clip-path="url(#p0619385305)" style="fill: none; stroke: #000000"/>
    </g>
    <g id="line2d_2">
-    <path d="M 223.2 601.2 
-L 266.4 601.2 
-" clip-path="url(#pfb3e253da5)" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000"/>
+    <path d="M 32.4 429.12 
+L 75.6 429.12 
+" clip-path="url(#p0619385305)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 248.4 429.12 
+L 291.6 429.12 
+" clip-path="url(#p0619385305)" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="patch_8">
-    <path d="M 7.2 7.2 
-L 100.8 7.2 
-L 100.8 72 
-L 7.2 72 
+    <path d="M 32.4 7.2 
+L 115.2 7.2 
+L 115.2 57.6 
+L 32.4 57.6 
 z
-" clip-path="url(#pfb3e253da5)" style="stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
-    <path d="M 109.44 16.56 
-L 260.64 16.56 
-L 260.64 62.64 
-L 109.44 62.64 
+    <path d="M 122.4 14.4 
+L 270 14.4 
+L 270 50.4 
+L 122.4 50.4 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
-    <path d="M 289.44 16.56 
-L 440.64 16.56 
-L 440.64 62.64 
-L 289.44 62.64 
+    <path d="M 291.6 14.4 
+L 439.2 14.4 
+L 439.2 50.4 
+L 291.6 50.4 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_11">
-    <path d="M 7.2 104.4 
-L 100.8 104.4 
-L 100.8 169.2 
-L 7.2 169.2 
+    <path d="M 32.4 77.76 
+L 115.2 77.76 
+L 115.2 128.16 
+L 32.4 128.16 
 z
-" clip-path="url(#pfb3e253da5)" style="stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
-    <path d="M 109.44 113.76 
-L 260.64 113.76 
-L 260.64 159.84 
-L 109.44 159.84 
+    <path d="M 122.4 84.96 
+L 270 84.96 
+L 270 120.96 
+L 122.4 120.96 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
-    <path d="M 289.44 113.76 
-L 440.64 113.76 
-L 440.64 159.84 
-L 289.44 159.84 
+    <path d="M 291.6 84.96 
+L 439.2 84.96 
+L 439.2 120.96 
+L 291.6 120.96 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
-    <path d="M 7.2 201.6 
-L 100.8 201.6 
-L 100.8 266.4 
-L 7.2 266.4 
+    <path d="M 32.4 148.32 
+L 115.2 148.32 
+L 115.2 198.72 
+L 32.4 198.72 
 z
-" clip-path="url(#pfb3e253da5)" style="stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
-    <path d="M 109.44 210.96 
-L 171.36 210.96 
-L 171.36 257.04 
-L 109.44 257.04 
+    <path d="M 122.4 155.52 
+L 181.44 155.52 
+L 181.44 191.52 
+L 122.4 191.52 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
-    <path d="M 176.76 210.96 
-L 238.68 210.96 
-L 238.68 257.04 
-L 176.76 257.04 
+    <path d="M 186.12 155.52 
+L 245.16 155.52 
+L 245.16 191.52 
+L 186.12 191.52 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
-    <path d="M 244.08 210.96 
-L 306 210.96 
-L 306 257.04 
-L 244.08 257.04 
+    <path d="M 249.84 155.52 
+L 308.88 155.52 
+L 308.88 191.52 
+L 249.84 191.52 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
-    <path d="M 311.4 210.96 
-L 373.32 210.96 
-L 373.32 257.04 
-L 311.4 257.04 
+    <path d="M 313.56 155.52 
+L 372.6 155.52 
+L 372.6 191.52 
+L 313.56 191.52 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_19">
-    <path d="M 378.72 210.96 
-L 440.64 210.96 
-L 440.64 257.04 
-L 378.72 257.04 
+    <path d="M 377.28 155.52 
+L 436.32 155.52 
+L 436.32 191.52 
+L 377.28 191.52 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_20">
-    <path d="M 7.2 298.8 
-L 100.8 298.8 
-L 100.8 363.6 
-L 7.2 363.6 
+    <path d="M 32.4 218.88 
+L 115.2 218.88 
+L 115.2 269.28 
+L 32.4 269.28 
 z
-" clip-path="url(#pfb3e253da5)" style="stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_21">
-    <path d="M 109.44 308.16 
-L 260.64 308.16 
-L 260.64 354.24 
-L 109.44 354.24 
+    <path d="M 122.4 226.08 
+L 270 226.08 
+L 270 262.08 
+L 122.4 262.08 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_22">
-    <path d="M 289.44 308.16 
-L 440.64 308.16 
-L 440.64 354.24 
-L 289.44 354.24 
+    <path d="M 291.6 226.08 
+L 439.2 226.08 
+L 439.2 262.08 
+L 291.6 262.08 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_23">
-    <path d="M 7.2 396 
-L 100.8 396 
-L 100.8 460.8 
-L 7.2 460.8 
+    <path d="M 32.4 289.44 
+L 115.2 289.44 
+L 115.2 339.84 
+L 32.4 339.84 
 z
-" clip-path="url(#pfb3e253da5)" style="stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_24">
-    <path d="M 109.44 405.36 
-L 260.64 405.36 
-L 260.64 451.44 
-L 109.44 451.44 
+    <path d="M 122.4 296.64 
+L 270 296.64 
+L 270 332.64 
+L 122.4 332.64 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_25">
-    <path d="M 289.44 405.36 
-L 440.64 405.36 
-L 440.64 451.44 
-L 289.44 451.44 
+    <path d="M 291.6 296.64 
+L 439.2 296.64 
+L 439.2 332.64 
+L 291.6 332.64 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_26">
-    <path d="M 7.2 493.2 
-L 100.8 493.2 
-L 100.8 558 
-L 7.2 558 
+    <path d="M 32.4 360 
+L 115.2 360 
+L 115.2 410.4 
+L 32.4 410.4 
 z
-" clip-path="url(#pfb3e253da5)" style="stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_27">
-    <path d="M 109.44 502.56 
-L 185.76 502.56 
-L 185.76 548.64 
-L 109.44 548.64 
+    <path d="M 122.4 367.2 
+L 194.4 367.2 
+L 194.4 403.2 
+L 122.4 403.2 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_28">
-    <path d="M 194.4 502.56 
-L 270.72 502.56 
-L 270.72 548.64 
-L 194.4 548.64 
+    <path d="M 203.76 367.2 
+L 275.76 367.2 
+L 275.76 403.2 
+L 203.76 403.2 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_29">
-    <path d="M 279.36 502.56 
-L 355.68 502.56 
-L 355.68 548.64 
-L 279.36 548.64 
+    <path d="M 285.12 367.2 
+L 357.12 367.2 
+L 357.12 403.2 
+L 285.12 403.2 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_30">
-    <path d="M 364.32 502.56 
-L 440.64 502.56 
-L 440.64 548.64 
-L 364.32 548.64 
+    <path d="M 366.48 367.2 
+L 438.48 367.2 
+L 438.48 403.2 
+L 366.48 403.2 
 z
-" clip-path="url(#pfb3e253da5)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p0619385305)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_31">
-    <path d="M 260.64 32.4 
-Q 275.04 32.4 288.321966 32.4 
+    <path d="M 270 32.4 
+Q 280.8 32.4 290.481966 32.4 
 " style="fill: none; stroke: #000000; stroke-linecap: round"/>
-    <path d="M 285.121966 30.8 
-L 288.321966 32.4 
-L 285.121966 34 
-L 285.121966 30.8 
+    <path d="M 287.281966 30.8 
+L 290.481966 32.4 
+L 287.281966 34 
+L 287.281966 30.8 
 z
 " style="stroke: #000000; stroke-linecap: round"/>
    </g>
    <g id="patch_32">
-    <path d="M 54 72 
-Q 54 88.2 54 103.281966 
+    <path d="M 73.8 57.6 
+Q 73.8 67.68 73.8 76.641966 
 " style="fill: none; stroke: #000000; stroke-linecap: round"/>
-    <path d="M 55.6 100.081966 
-L 54 103.281966 
-L 52.4 100.081966 
-L 55.6 100.081966 
+    <path d="M 75.4 73.441966 
+L 73.8 76.641966 
+L 72.2 73.441966 
+L 75.4 73.441966 
 z
 " style="stroke: #000000; stroke-linecap: round"/>
    </g>
    <g id="patch_33">
-    <path d="M 54 169.2 
-Q 54 185.4 54 200.481966 
+    <path d="M 73.8 198.72 
+Q 73.8 208.8 73.8 217.761966 
 " style="fill: none; stroke: #000000; stroke-linecap: round"/>
-    <path d="M 55.6 197.281966 
-L 54 200.481966 
-L 52.4 197.281966 
-L 55.6 197.281966 
+    <path d="M 75.4 214.561966 
+L 73.8 217.761966 
+L 72.2 214.561966 
+L 75.4 214.561966 
 z
 " style="stroke: #000000; stroke-linecap: round"/>
    </g>
    <g id="patch_34">
-    <path d="M 54 266.4 
-Q 54 282.6 54 297.681966 
+    <path d="M 18.72 244.08 
+Q 25.56 244.08 31.281966 244.08 
 " style="fill: none; stroke: #000000; stroke-linecap: round"/>
-    <path d="M 55.6 294.481966 
-L 54 297.681966 
-L 52.4 294.481966 
-L 55.6 294.481966 
+    <path d="M 28.081966 242.48 
+L 31.281966 244.08 
+L 28.081966 245.68 
+L 28.081966 242.48 
 z
 " style="stroke: #000000; stroke-linecap: round"/>
    </g>
    <g id="patch_35">
-    <path d="M 54 363.6 
-Q 54 379.8 54 394.881966 
+    <path d="M 73.8 269.28 
+Q 73.8 279.36 73.8 288.321966 
 " style="fill: none; stroke: #000000; stroke-linecap: round"/>
-    <path d="M 55.6 391.681966 
-L 54 394.881966 
-L 52.4 391.681966 
-L 55.6 391.681966 
+    <path d="M 75.4 285.121966 
+L 73.8 288.321966 
+L 72.2 285.121966 
+L 75.4 285.121966 
 z
 " style="stroke: #000000; stroke-linecap: round"/>
    </g>
    <g id="patch_36">
-    <path d="M 54 460.8 
-Q 54 477 54 492.081966 
+    <path d="M 73.8 339.84 
+Q 73.8 349.92 73.8 358.881966 
 " style="fill: none; stroke: #000000; stroke-linecap: round"/>
-    <path d="M 55.6 488.881966 
-L 54 492.081966 
-L 52.4 488.881966 
-L 55.6 488.881966 
+    <path d="M 75.4 355.681966 
+L 73.8 358.881966 
+L 72.2 355.681966 
+L 75.4 355.681966 
 z
 " style="stroke: #000000; stroke-linecap: round"/>
    </g>
    <g id="text_1">
-    <text style="fill: #ffffff; font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="54" y="41.66875" transform="rotate(-0 54 41.66875)">Akuisisi</text>
+    <text style="fill: #ffffff; font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="73.8" y="34.46875" transform="rotate(-0 73.8 34.46875)">Akuisisi</text>
    </g>
    <g id="text_2">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(161.91875 37.36025)">Sensor radar</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(163.704375 45.97725)">CW 24 GHz</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(173.07875 30.16025)">Sensor radar</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(174.864375 38.77725)">CW 24 GHz</text>
    </g>
    <g id="text_3">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(343.02625 37.36025)">Papan radar</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(345.259375 45.97725)">(AtomS3R)</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(343.38625 30.16025)">Papan radar</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(345.619375 38.77725)">(AtomS3R)</text>
    </g>
    <g id="text_4">
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(27.994375 134.54275)">Penangkapan</text>
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(32.22 143.19475)">(peramban)</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(47.794375 100.70275)">Penangkapan</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(52.02 109.35475)">(peramban)</text>
    </g>
    <g id="text_5">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(153.6925 134.56025)">Halaman Capture</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(150.574375 143.17725)">(potongan 10 detik)</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(164.8525 100.72025)">Halaman Capture</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(161.734375 109.33725)">(potongan 10 detik)</text>
    </g>
    <g id="text_6">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(331.68875 134.56025)">Salinan sementara</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(320.585625 143.17725)">sampai server konfirmasi</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(332.04875 100.72025)">Salinan sementara</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(320.945625 109.33725)">sampai server konfirmasi</text>
    </g>
    <g id="text_7">
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(33.10625 231.76025)">Antarmuka</text>
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(44.65875 240.37725)">kerja</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(52.90625 166.97175)">Antarmuka</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(64.45875 175.58875)">kerja</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(52.02 184.20575)">(peramban)</text>
    </g>
    <g id="text_8">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(125.278125 231.76025)">Beranda</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(122.610625 240.37725)">tiap peran</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(136.798125 171.28025)">Beranda</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(134.130625 179.89725)">tiap peran</text>
    </g>
    <g id="text_9">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(191.713125 231.76025)">Halaman</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(196.60375 240.37725)">dokter</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(199.633125 171.28025)">Halaman</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(204.52375 179.89725)">dokter</text>
    </g>
    <g id="text_10">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(259.033125 231.76025)">Halaman</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(264.14625 240.37725)">admin</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(263.353125 171.28025)">Halaman</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(268.46625 179.89725)">admin</text>
    </g>
    <g id="text_11">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(326.355 231.76025)">Tampilan</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(328.795 240.37725)">terpadu</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(327.075 171.28025)">Tampilan</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(329.515 179.89725)">terpadu</text>
    </g>
    <g id="text_12">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(399.23125 231.76025)">Portal</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(397.89375 240.37725)">pasien</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(396.35125 171.28025)">Portal</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(395.01375 179.89725)">pasien</text>
    </g>
    <g id="text_13">
-    <text style="fill: #ffffff; font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="54" y="333.25125" transform="rotate(-0 54 333.25125)">Hosting</text>
+    <text style="fill: #ffffff; font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="73.8" y="246.13125" transform="rotate(-0 73.8 246.13125)">Hosting</text>
    </g>
    <g id="text_14">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(152.879375 328.96025)">Cloudflare Worker</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(155.471875 337.57725)">(halaman publik)</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(164.039375 241.84025)">Cloudflare Worker</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(163.070625 250.45725)">(halaman dan API)</text>
    </g>
    <g id="text_15">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(335.61625 328.96025)">Tunnel ke laptop</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(333.0275 337.57725)">(meneruskan API)</text>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="365.4" y="246.14875" transform="rotate(-0 365.4 246.14875)">Tunnel ke laptop</text>
    </g>
    <g id="text_16">
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(42.21375 426.16025)">Akses</text>
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(39.339375 434.77725)">(laptop)</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(62.01375 312.40025)">Akses</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(59.139375 321.01725)">(laptop)</text>
    </g>
    <g id="text_17">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(166.366875 426.16025)">Hak akses</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(167.250625 434.77725)">tiap peran</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(177.526875 312.40025)">Hak akses</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(178.410625 321.01725)">tiap peran</text>
    </g>
    <g id="text_18">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(348.5825 426.16025)">Log audit</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(336.131875 434.77725)">setiap penulisan</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(348.9425 312.40025)">Log audit</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(336.491875 321.01725)">setiap penulisan</text>
    </g>
    <g id="text_19">
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(45.330625 523.36025)">Data</text>
-    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(39.339375 531.97725)">(laptop)</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(65.130625 382.96025)">Data</text>
+    <text style="fill: #ffffff; font: 700 8px 'Arial', 'Liberation Sans'" transform="translate(59.139375 391.57725)">(laptop)</text>
    </g>
    <g id="text_20">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(135.819375 523.36025)">Server</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(132.04375 531.97725)">FHIR R4</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(146.619375 382.96025)">Server</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(142.84375 391.57725)">FHIR R4</text>
    </g>
    <g id="text_21">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(213.883125 523.36025)">Basis data</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(217.438125 531.97725)">di laptop</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(221.083125 382.96025)">Basis data</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(224.638125 391.57725)">di laptop</text>
    </g>
    <g id="text_22">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(294.838125 523.36025)">Data cabang</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(297.066875 531.97725)">A sampai C</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(298.438125 382.96025)">Data cabang</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(300.666875 391.57725)">A sampai C</text>
    </g>
    <g id="text_23">
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(382.25625 523.36025)">Impor RME</text>
-    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(390.03125 531.97725)">sintetis</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(382.25625 382.96025)">Impor RME</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(390.03125 391.57725)">sintetis</text>
    </g>
    <g id="text_24">
     <g id="patch_37">
-     <path d="M 269.30625 24.28875 
-L 280.77375 24.28875 
-L 280.77375 16.03125 
-L 269.30625 16.03125 
+     <path d="M 275.06625 25.72875 
+L 286.53375 25.72875 
+L 286.53375 17.47125 
+L 275.06625 17.47125 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="275.04" y="22.22875" transform="rotate(-0 275.04 22.22875)">I/Q</text>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="280.8" y="23.66875" transform="rotate(-0 280.8 23.66875)">I/Q</text>
    </g>
    <g id="text_25">
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="64.8" y="90.26875" transform="rotate(-0 64.8 90.26875)">USB</text>
+    <g id="patch_38">
+     <path d="M 98.6 71.80875 
+L 115.85 71.80875 
+L 115.85 63.55125 
+L 98.6 63.55125 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="99" y="69.74875" transform="rotate(-0 99 69.74875)">USB</text>
    </g>
    <g id="text_26">
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="64.8" y="187.46875" transform="rotate(-0 64.8 187.46875)">peramban</text>
+    <g id="patch_39">
+     <path d="M 84.2 212.92875 
+L 111.2225 212.92875 
+L 111.2225 204.67125 
+L 84.2 204.67125 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="84.6" y="210.86875" transform="rotate(-0 84.6 210.86875)">HTTPS</text>
    </g>
    <g id="text_27">
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="64.8" y="284.66875" transform="rotate(-0 64.8 284.66875)">HTTPS</text>
+    <text style="font: italic 8px 'Arial', 'Liberation Sans'" transform="translate(9.98875 186.63125) rotate(-90)">HTTPS</text>
    </g>
    <g id="text_28">
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="64.8" y="381.86875" transform="rotate(-0 64.8 381.86875)">tunnel</text>
+    <g id="patch_40">
+     <path d="M 91.4 283.48875 
+L 113.995 283.48875 
+L 113.995 275.23125 
+L 91.4 275.23125 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="91.8" y="281.42875" transform="rotate(-0 91.8 281.42875)">tunnel</text>
    </g>
    <g id="text_29">
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="61.2" y="603.26875" transform="rotate(-0 61.2 603.26875)">sudah dibangun</text>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="86.4" y="431.18875" transform="rotate(-0 86.4 431.18875)">sudah dibangun</text>
    </g>
    <g id="text_30">
-    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="277.2" y="603.26875" transform="rotate(-0 277.2 603.26875)">direncanakan</text>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="302.4" y="431.18875" transform="rotate(-0 302.4 431.18875)">direncanakan</text>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pfb3e253da5">
-   <rect x="0" y="0" width="453.6" height="619.2"/>
+  <clipPath id="p0619385305">
+   <rect x="0" y="0" width="453.6" height="442.8"/>
   </clipPath>
  </defs>
 </svg>

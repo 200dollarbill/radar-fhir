@@ -89,8 +89,8 @@ BOTTOM = [
         "Das 2025 [6]: FMCW 60 GHz, studi kelayakan awal dengan sampel sangat kecil",  # CHANGED
         "Shi 2018 [34]: pergeseran fase radar berhubungan linear dengan perpindahan "
         "dinding karotis (acuan USG)",
-        "Yen 2022 [11]: rentan derau gerakan; penilaian mutu sinyal wajib sebelum dipakai "
-        "klinis (SVM 93,2 sampai 100%)",
+        "Yen 2022 [11]: rentan derau gerakan; mutu sinyal perlu dievaluasi sebelum dipakai "
+        "sebagai data klinis (SVM 93,2 sampai 100%)",
         "Riech 2021 [23]: struktur data perangkat (ISO/IEEE 11073) berbeda dari model RME; "
         "pemetaan dapat kehilangan makna meski formatnya sah",                        # CHANGED
     ]),
@@ -102,7 +102,7 @@ BOTTOM = [
         "Savandha 2026 [24]: keterikatan vendor dan format data SIMRS tidak standar di "
         "12 RSUD (240 responden); perlu pendampingan teknis dan standar vendor",      # CHANGED
         "Kamil 2020 [30]: satu bangsal; catatan kertas tanpa nama dan tanda tangan "
-        "pemberi layanan, verifikasi terlambat (tanpa angka)",                        # CHANGED
+        "pemberi layanan, verifikasi terlambat",                        # CHANGED
         "Purnama 2026 [17]: data tersebar di sistem independen; akses pasien perlu kendali",
         "Regulasi [16][21][22]: RME wajib, interoperabilitas SATUSEHAT, variabel standar, "
         "hak akses pasien (konteks)",
@@ -110,7 +110,8 @@ BOTTOM = [
     ("6. CDSS terdahulu terisolasi", [
         "Papadopoulos 2022 [36]: dari 1.731 makalah, 15 evaluasi luaran klinis, hanya 2 "
         "terintegrasi EHR dan 3 pakai standar HL7",
-        "Hak 2022 [37]: 51,92% CDSS berdiri sendiri, gagal masuk alur kerja klinis harian",
+        "Hak 2022 [37]: 27 dari 52 studi CDSS (51,92%) berdiri sendiri, hanya 11 (21,15%) "
+        "terintegrasi rekam kesehatan elektronik",
         "Susanto 2023 [38]: CDSS yang diadopsi bersifat bantuan dan menyatu dengan alur kerja",
         "Morgan 2022 [41]: CDS Hooks menaikkan pemakaian aplikasi 130% (70 dokter)",
         "Isabelle 2025 [40]: CDSS berbasis standar akurasi 96 sampai 100%, alarm palsu "
@@ -141,7 +142,7 @@ def build():
     pts = [wrap(p, 74) for p in PROBLEMS]
     head_body = 20 + sum(len(p) * 17 + 7 for p in pts) + 8
     head_h = band_h + head_body
-    spine_y = max(top_h, head_h / 2 + 10)
+    spine_y = max(top_h, head_h / 2 + 10) + 10      # 10 px margin above the top labels
     height = int(spine_y + max(bot_h, head_h / 2 + 10)) + 10
     width = X0 + 3 * W + 30 + HEAD_W + 30
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
