@@ -222,3 +222,74 @@ def test_gantt_activities_match_stage_names():
                      "Penerimaan rekaman radar dan EKG", "Impor RME sintetis",
                      "Tampilan terpadu bagi dokter", "Pengujian sistem", "Analisis hasil",
                      "Penulisan buku tugas akhir"]
+
+
+def _kn(p):
+    return p.find(f"{W}pPr/{W}keepNext") is not None
+
+
+def test_figures_use_text_width_and_sane_height(built):
+    ext = built_extents(built)
+    assert ext and max(cx for cx, _ in ext) == 5760000        # 16 cm, the text width
+    assert all(cx <= 5760000 and cy <= 6480000 for cx, cy in ext)   # at most 18 cm tall
+
+
+def built_extents(b):
+    root = doc_root(b)
+    out = []
+    for e in root.iter("{%s}extent" % NS["wp"]):
+        cx, cy = int(e.get("cx")), int(e.get("cy"))
+        name = e.getnext().get("name", "")
+        if not name.startswith("Gambar"):     # figures only; the cover images keep their own names
+            continue
+        out.append((cx, cy))
+    return out
+
+
+def test_gantt_caption_and_header_rows_keep_with_next(built):
+    root = doc_root(built)
+    cap = next(p for p in root.iter(W + "p") if ptext(p) == "Tabel 4.2 Jadwal penelitian")
+    assert _kn(cap)
+    tbl = next(t for t in root.iter(W + "tbl") if len(t.findall(f"{W}tblGrid/{W}gridCol")) == 18)
+    rows = tbl.findall(W + "tr")
+    for r in rows[:3]:
+        assert all(_kn(p) for p in r.iter(W + "p"))
+    assert not any(_kn(p) for p in rows[-1].iter(W + "p"))     # last row does not chain on
+
+
+def test_normal_table_header_and_figure_caption_keep_with_next(built):
+    root = doc_root(built)
+    caps = [p for p in root.iter(W + "p") if ptext(p).startswith("Tabel 3.2")
+            and p.find(f"{W}pPr/{W}pStyle") is not None
+            and p.find(f"{W}pPr/{W}pStyle").get(W + "val") == "Heading6"]
+    assert caps and _kn(caps[0])
+    tbl = caps[0].getnext()
+    assert tbl.tag == W + "tbl"
+    first = tbl.findall(W + "tr")[0]
+    assert all(_kn(p) for p in first.iter(W + "p"))
+    img = next(p for p in root.iter(W + "p") if p.find(f".//{W}drawing") is not None
+               and "Gambar 2.2" in ptext(p.getnext()))
+    assert _kn(img)
+
+
+def test_gantt_rows_span_18_columns_and_vmerge_pairs():
+    t = _gantt(["A", "B"])
+    for r in t.findall(W + "tr"):
+        total = 0
+        for c in r.findall(W + "tc"):
+            gs = c.find(f"{W}tcPr/{W}gridSpan")
+            total += int(gs.get(W + "val")) if gs is not None else 1
+        assert total == 18
+    rows = t.findall(W + "tr")
+    for i in (0, 1):                                          # No. and Kegiatan in rows 0 to 2
+        assert rows[0].findall(W + "tc")[i].find(f"{W}tcPr/{W}vMerge").get(W + "val") == "restart"
+        for r in rows[1:3]:
+            vm = r.findall(W + "tc")[i].find(f"{W}tcPr/{W}vMerge")
+            assert vm is not None and vm.get(W + "val") is None
+    assert rows[3].findall(W + "tc")[0].find(f"{W}tcPr/{W}vMerge") is None
+
+
+def test_gantt_empty_cells_have_sized_paragraph_mark():
+    t = _gantt(["A"])
+    cell = t.findall(W + "tr")[3].findall(W + "tc")[5]
+    assert cell.find(f"{W}p/{W}pPr/{W}rPr/{W}sz").get(W + "val") == "20"

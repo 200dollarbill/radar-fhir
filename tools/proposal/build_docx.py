@@ -25,7 +25,7 @@ R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 W14 = "{http://schemas.microsoft.com/office/word/2010/wordml}"
 REL_IMAGE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
 OLD_TITLES = ("Pengembangan Profil Fast Healthcare", "Development of a Fast Healthcare")
-MAX_W, MAX_H = 5040000, 7920000          # 14 cm by 22 cm in EMU
+MAX_W, MAX_H = 5760000, 6480000          # 16 cm (the text width) by 18 cm in EMU
 SETTINGS_AFTER = ("hdrShapeDefaults", "footnotePr", "endnotePr", "compat", "docVars",
                   "rsids", "mathPr", "attachedSchema", "themeFontLang", "clrSchemeMapping",
                   "doNotIncludeSubdocsInStats", "doNotAutoCompressPictures", "forceUpgrade",
@@ -242,7 +242,7 @@ class Builder:
             tr = el("tr", children=[trpr])
             for c in r + [""] * (ncol - len(r)):
                 rp = el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])
-                p = para([run(c, bold=i == 0, rpr=rp)], no_indent=True,
+                p = para([run(c, bold=i == 0, rpr=rp)], no_indent=True, keep_next=i == 0,
                          extra_ppr=[el("spacing", {"before": 0, "after": 0, "line": 240, "lineRule": "auto"}),
                                     el("jc", {"val": "left"})])
                 tr.append(el("tc", children=[el("tcPr", children=[el("tcW", {"w": 0, "type": "auto"})]), p]))
@@ -268,7 +268,7 @@ class Builder:
         widths = [no_w, act_w] + [week_w] * 16
         tbl = el("tbl", children=[tblpr, el("tblGrid", children=[el("gridCol", {"w": w}) for w in widths])])
 
-        def cell(t, w, bold=False, span=1, vmerge=None, left=False):
+        def cell(t, w, bold=False, span=1, vmerge=None, left=False, keep=False):
             tcpr = el("tcPr", children=[el("tcW", {"w": w, "type": "dxa"})])
             if span > 1:
                 tcpr.append(el("gridSpan", {"val": span}))
@@ -276,12 +276,18 @@ class Builder:
                 tcpr.append(el("vMerge", {"val": "restart"} if vmerge == "restart" else {}))
             tcpr.append(el("vAlign", {"val": "center"}))
             rp = el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])
-            p = para([run(t, bold=bold, rpr=rp)] if t else [], no_indent=True,
+            p = para([run(t, bold=bold, rpr=rp)] if t else [], no_indent=True, keep_next=keep,
                      extra_ppr=[el("spacing", {"before": 0, "after": 0, "line": 240, "lineRule": "auto"}),
-                                el("jc", {"val": "left" if left else "center"})])
+                                el("jc", {"val": "left" if left else "center"}),
+                                el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])])
             return el("tc", children=[order(tcpr, ["tcW", "gridSpan", "vMerge", "vAlign"]), p])
 
         def row(cells, header):
+            if header:                      # header rows stay with the next row and the caption
+                for p in (x for c in cells for x in c.findall(W + "p")):
+                    ppr = p.find(W + "pPr")
+                    ppr.append(el("keepNext", {"val": "1"}))
+                    order(ppr, PPR_ORDER)
             trpr = el("trPr", children=[el("cantSplit"), el("tblHeader")] if header else [el("cantSplit")])
             return el("tr", children=[trpr] + cells)
 

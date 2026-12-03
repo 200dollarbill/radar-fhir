@@ -91,3 +91,18 @@ def test_gantt_block():
 def test_gantt_without_caption_raises():
     with pytest.raises(ValueError, match="gantt block needs a Tabel caption"):
         body("Biasa.\n\n```gantt\nA\n```")
+
+
+def test_gantt_lines_are_cleaned():
+    b = body("Tabel 4.2 Jadwal\n\n```gantt\nStudi `literatur` <!-- c -->\n\nSistem\n```")
+    assert b[-1].lines == ["Studi literatur", "Sistem"]
+
+
+def test_gantt_empty_fence_raises():
+    with pytest.raises(ValueError, match="gantt block has no activities"):
+        body("Tabel 4.2 Jadwal\n\n```gantt\n```")
+
+
+def test_gantt_caption_separated_from_fence_raises():
+    with pytest.raises(ValueError, match="gantt block needs a Tabel caption"):
+        body("Tabel 4.2 Jadwal\n\nParagraf lain.\n\n```gantt\nA\n```")

@@ -93,8 +93,12 @@ def _body(lines, base):
             if info == "gantt":
                 if not (blocks and blocks[-1].kind == "p" and blocks[-1].text.startswith("Tabel ")):
                     raise ValueError("gantt block needs a Tabel caption")
+                acts = [clean(l) for l in inner]
+                acts = [a for a in acts if a]
+                if not acts:
+                    raise ValueError("gantt block has no activities")
                 cap = blocks.pop().text
-                blocks.append(Block("gantt", text=cap, lines=[l.strip() for l in inner if l.strip()]))
+                blocks.append(Block("gantt", text=cap, lines=acts))
                 continue
             blocks.append(Block("formula" if info == "rumus" else "listing", lines=inner))
             continue
