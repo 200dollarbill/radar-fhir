@@ -392,7 +392,7 @@ Penelitian direncanakan selama satu semester, yaitu 16 minggu, yang dibagi menja
 
 ### 4.2 Rencana Kerja
 
-Penelitian dikerjakan dalam delapan tahap. Nama dan urutannya sama dengan Tabel 4.2. Server, halaman perekaman, halaman admin, dan ruang kerja dokter sudah dibangun per 3 Desember 2026 (Tabel 4.1), sehingga tahap ketiga sampai kelima hanya memuat bagian yang belum ada. Setiap bagian itu dimulai dari spesifikasi tertulis dan dibangun bersama ujinya, seperti pada subbab 3.1.
+Penelitian dikerjakan dalam delapan tahap. Nama dan urutannya sama dengan Tabel 4.2. Server, halaman perekaman, halaman admin, dan ruang kerja dokter sudah dibangun per 8 Desember 2026 (Tabel 4.1), sehingga tahap ketiga sampai kelima hanya memuat bagian yang belum ada. Setiap bagian itu dimulai dari spesifikasi tertulis dan dibangun bersama ujinya, seperti pada subbab 3.1.
 
 Tahap pertama, studi literatur, menyusun landasan penelitian dalam delapan topik yang saling menyambung (L1 sampai L8, subbab 3.1). Masukannya adalah makalah, peraturan tentang rekam medis dan teknologi kesehatan, serta dokumentasi FHIR R4 dan SATUSEHAT. Luarannya adalah dasar Bab II dan alasan rancangan tiap bagian pada Bab III. Tahap ini mendahului yang lain karena batas klaim dan kebutuhan sistem harus diketahui sebelum format data disepakati, dan temuan baru pada tahap pengujian membawa pekerjaan kembali ke sini.
 
@@ -410,9 +410,9 @@ Analisis hasil, tahap ketujuh, membandingkan catatan pengujian dengan kriteria p
 
 Penulisan buku tugas akhir adalah tahap kedelapan. Bagian pendahuluan, tinjauan pustaka, dan metode dikembangkan dari proposal ini dan disesuaikan dengan sistem yang akhirnya dibangun. Bagian hasil disusun menurut kelompok pengujian pada Tabel 3.2, diikuti pembahasan batasan, lalu kesimpulan yang menjawab tujuan pada subbab 1.4. Susunan babnya mengikuti pedoman buku tugas akhir departemen.
 
-Kemajuan per 3 Desember 2026 dirangkum pada Tabel 4.1. Studi literatur sudah mencakup kedelapan topik, dan sistem sudah berjalan dari papan RADAR sampai basis data serta dapat diakses melalui alamat publik. Pengujian otomatis yang dijalankan pada tanggal itu lolos seluruhnya, yaitu 466 uji server, 312 uji halaman web, dan 22 uji lapisan hosting. Firmware belum menghitung detak jantung dari RADAR, dan nilai yang dapat dikirimnya masih berupa nilai pengganti. Rekaman papan nyata yang ada belum ditinjau sebagai sinyal fisiologis. Pada salah satunya, 18 November 2026, 2.321 dari 71.577 slot sampel tercatat hilang, sehingga keutuhan pada papan nyata masih harus diuji pada langkah kedua subbab 3.10.
+Kemajuan per 8 Desember 2026 dirangkum pada Tabel 4.1. Studi literatur sudah mencakup kedelapan topik, dan sistem sudah berjalan dari papan RADAR sampai basis data serta dapat diakses melalui alamat publik. Pengujian otomatis yang dijalankan pada tanggal itu lolos seluruhnya, yaitu 469 uji server, 312 uji halaman web, dan 22 uji lapisan hosting. Firmware belum menghitung detak jantung dari RADAR, dan nilai yang dapat dikirimnya masih berupa nilai pengganti. Rekaman papan nyata yang ada belum ditinjau sebagai sinyal fisiologis. Pada salah satunya, 18 November 2026, 2.321 dari 71.577 slot sampel tercatat hilang, sehingga keutuhan pada papan nyata masih harus diuji pada langkah kedua subbab 3.10.
 
-Tabel 4.1 Status komponen sistem per 3 Desember 2026
+Tabel 4.1 Status komponen sistem per 8 Desember 2026
 
 | Komponen | Status | Catatan |
 |---|---|---|
@@ -423,9 +423,9 @@ Tabel 4.1 Status komponen sistem per 3 Desember 2026
 | Halaman admin dan log audit | Sudah dibangun dan diuji | Tujuh halaman; log tidak mencatat pembacaan |
 | Ruang kerja dokter | Sudah dibangun dan diuji | Daftar ICD 10 berisi 56 kode, berstatus draf menunggu pembimbing |
 | Bahasa antarmuka | Sudah dibangun dan diuji | Teks halaman dan pesan server berbahasa Indonesia sederhana; istilah teknis tetap Inggris |
-| Hosting Cloudflare | Sudah dibangun, diuji sebagian | Papan nyata lewat alamat publik belum diuji; situs tidak dapat dibuka bila laptop mati |
+| Hosting Cloudflare | Sudah dibangun, diuji sebagian | Uji keutuhan lewat alamat publik lulus dengan data simulasi; uji keamanan dan kinerja lewat alamat publik serta papan nyata lewat alamat publik belum selesai; situs tidak dapat dibuka bila laptop mati |
 | Penerimaan data cabang A sampai C | Direncanakan | Menunggu format keluaran dari cabang |
-| Impor RME sintetis | Direncanakan | Sumber data belum dipilih |
+| Impor RME sintetis | Direncanakan | Sumber dipilih (Synthea), impor belum dibangun |
 | Tampilan terpadu bagi dokter | Direncanakan | Setelah penerimaan EKG dan RME |
 | Portal pasien | Direncanakan | Server sudah mengizinkan pasien membaca datanya, halamannya belum dibangun; bukan bagian inti penelitian |
 
@@ -434,6 +434,8 @@ Sebagian sistem sudah melewati uji awal. Uji itu dijalankan secara lokal dengan 
 Uji keutuhan mengirim 3.000.000 sampel dalam 500 sesi. Seluruhnya tersimpan tanpa duplikat, dan 300 kiriman ulang tidak menambah data. Uji gangguan mencoba 15 kombinasi kehilangan kiriman dan tunda dengan 20 potongan tiap kombinasi. Pada kehilangan 5, 10, dan 20% jatuh 1, 5, dan 9 kiriman per kombinasi, dan setelah pengiriman ulang seluruh potongan tersimpan tanpa duplikat. Pada kehilangan 1% tidak ada kiriman yang jatuh, sehingga tingkat itu belum menguji pemulihan. Ketika server dihentikan selama 30,5 detik, seluruh 20 potongan sudah tersimpan 1,6 detik setelah server siap kembali.
 
 Skenario admin, dokter, dan pasien lewat peramban lulus pada seluruh 30 langkah. Dari 257 kasus pada matriks hak akses, 256 lulus dan 1 dinilai terpisah pada uji masuk. Tujuh kasus transportasi belum dinilai secara lokal, yaitu enam header keamanan yang dipasang oleh Cloudflare dan satu kasus cookie yang hanya dicakup uji unit Worker. Kunci papan yang dapat disalin tetap menjadi kelemahan yang diketahui (subbab 3.8). HL7 FHIR Validator dan pemutusan tunnel belum dijalankan pada uji ini. Pemeriksaan lain pada 19 November 2026, lewat alamat publik dengan papan simulator, menunjukkan bahwa potongan yang tertahan di peramban terunggah dalam 16,0 detik setelah server kembali dan 17,1 detik setelah tunnel kembali, tanpa duplikat.
+
+Pada 8 Desember 2026, setelah ruang kerja dokter digabung, uji yang sama diulang dalam ukuran kecil, yaitu 50 sesi dengan 300.000 sampel. Secara lokal seluruh kelompok uji lulus, termasuk 264 dari 265 kasus matriks hak akses, dan 1 kasus dinilai terpisah pada uji masuk. Uji keutuhan juga dijalankan lewat alamat publik. Program uji mengirim data simulasi lewat Cloudflare ke server di laptop, dan 300 dari 300 potongan tersimpan tanpa duplikat, sedangkan 30 kiriman ulang tidak menambah data. Uji keamanan dan kinerja lewat alamat publik terhenti karena batas waktu koneksi. Koneksi internet laptop didapati terputus sesudahnya, sehingga kedua uji itu belum memberi hasil dan perlu diulang.
 
 ### 4.3 Jadwal Penelitian
 

@@ -212,7 +212,7 @@ export const slides = [
         'e_{i} = | t_{RADAR,i} − t_{EKG,i} |   (3.4)',
       ] },
     ],
-    notes: 'Pengujian berjenjang dari yang murah dan terkendali sampai yang paling realistis; langkah berikutnya dijalankan setelah langkah sebelumnya lolos. Uji otomatis berjalan di bawah semua langkah setiap kali kode berubah. Kelengkapan sampel harus 100% untuk sampel yang diterima halaman Capture, duplikat nol, dan setiap celah tercatat. Kelengkapan pemetaan dan toleransi penyelarasan waktu masih menunggu angka target. Jumlah sesi dan durasi adalah rancangan yang menunggu konfirmasi, bukan hasil.',
+    notes: 'Pengujian berjenjang dari yang murah dan terkendali sampai yang paling realistis; langkah berikutnya dijalankan setelah langkah sebelumnya lolos. Uji otomatis berjalan di bawah semua langkah setiap kali kode berubah. Kelengkapan sampel harus 100% untuk sampel yang diterima halaman Capture, duplikat nol, dan setiap celah tercatat. Target kelengkapan pemetaan 100% untuk variabel wajib yang ada pada sumber data, dan toleransi penyelarasan dua periode sampel sinyal yang lebih lambat, yaitu 20 ms pada 100 Hz. Jumlah sesi dan durasi adalah rancangan yang menunggu konfirmasi, bukan hasil.',
   },
   // 14
   {
@@ -231,12 +231,12 @@ export const slides = [
         ['Tampilan terpadu bagi dokter', '**Direncanakan**'],
       ] },
       { type: 'note', x: M, y: 5.95, w: 7.1, h: 0.95, size: S.caption,
-        text: 'Status per 3 Desember 2026. Uji awal dijalankan lokal dengan data simulasi pada 1 Desember 2026; bukan bukti fisiologi maupun situs publik.' },
-      { type: 'number', x: 8.0, y: Y - 0.1, w: 4.9, size: 44, value: '3.000.000', label: 'sampel dalam 500 sesi, tersimpan **tanpa duplikat**' },
-      { type: 'number', x: 8.0, y: Y + 1.75, w: 4.9, size: 44, value: '256 dari 257', label: 'kasus matriks hak akses lulus; 1 dinilai terpisah' },
-      { type: 'number', x: 8.0, y: Y + 3.6, w: 4.9, size: 44, value: '1,6 detik', label: 'sampai seluruh 20 potongan tersimpan setelah server kembali' },
+        text: 'Status per 8 Desember 2026. Uji awal memakai data simulasi: lokal pada 1 dan 8 Desember, lewat alamat publik pada 8 Desember (uji keutuhan). Bukan bukti fisiologi.' },
+      { type: 'number', x: 8.0, y: Y - 0.1, w: 4.9, size: 44, value: '3.000.000', label: 'sampel dalam 500 sesi **lokal**, tersimpan tanpa duplikat' },
+      { type: 'number', x: 8.0, y: Y + 1.75, w: 4.9, size: 44, value: '300 dari 300', label: 'potongan tersimpan **lewat alamat publik**, tanpa duplikat' },
+      { type: 'number', x: 8.0, y: Y + 3.6, w: 4.9, size: 44, value: '264 dari 265', label: 'kasus matriks hak akses lulus setelah ruang kerja dokter digabung' },
     ],
-    notes: 'Server, halaman perekaman, halaman admin, dan ruang kerja dokter sudah dibangun dan diuji. Firmware belum menghitung detak jantung dari RADAR, dan rekaman papan nyata belum ditinjau sebagai sinyal fisiologis. Uji awal lokal dengan data simulasi: 3.000.000 sampel dalam 500 sesi tersimpan tanpa duplikat, 256 dari 257 kasus hak akses lulus, dan ketika server dihentikan selama 30,5 detik seluruh 20 potongan tersimpan 1,6 detik setelah server siap kembali. Uji ini tidak menggantikan pengujian pada subbab 3.10.',
+    notes: 'Server, halaman perekaman, halaman admin, dan ruang kerja dokter sudah dibangun dan diuji. Firmware belum menghitung detak jantung dari RADAR, dan rekaman papan nyata belum ditinjau sebagai sinyal fisiologis. Uji awal lokal dengan data simulasi pada 1 Desember: 3.000.000 sampel dalam 500 sesi tersimpan tanpa duplikat, dan ketika server dihentikan selama 30,5 detik seluruh 20 potongan tersimpan 1,6 detik setelah server siap kembali. Pada 8 Desember, setelah ruang kerja dokter digabung, uji kecil diulang: secara lokal 264 dari 265 kasus matriks hak akses lulus, dan lewat alamat publik 300 dari 300 potongan tersimpan tanpa duplikat. Uji keamanan dan kinerja lewat alamat publik terhenti karena koneksi internet laptop terputus dan perlu diulang. Uji ini tidak menggantikan pengujian pada subbab 3.10.',
   },
   // 15
   {
