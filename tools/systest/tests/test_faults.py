@@ -78,3 +78,12 @@ def test_loss_recovers_without_duplicates(server):
     assert out["proxy"]["dropped"] > 0  # the loss really happened
     assert out["stored"] == 10 and out["duplicates"] == 0
     assert out["driver"]["retries"] >= out["proxy"]["dropped"]  # each drop is retried
+
+
+def test_back_to_back_scenarios_count_only_their_own_chunks(server):
+    """Two scenarios on the same patient: the second must not count the first."""
+    c, admin, ds = setup(server)
+    for label in ("A", "B"):
+        out = faults.scenario(c, admin, ds, server, loss=0, delay_ms=0, chunks=3,
+                              samples_per_chunk=50, label=label)
+        assert out["stored"] == 3 and out["duplicates"] == 0 and out["pass"] is True

@@ -136,6 +136,23 @@ def _ok(r, what):
     return r.json()
 
 
+def finish_visit(client, admin, encounter_ref):
+    """Doctor workspace (2026-12-01): a new session joins the patient's open
+    visit, and ending a session leaves the visit open. The campaign counts
+    chunks per visit, so it finishes the visit after each session, as a doctor
+    would, and the next session gets a visit of its own."""
+    enc = _ok(client.get(f"{FHIR}/{encounter_ref}", admin), "read visit")
+    if enc.get("status") == "finished":
+        return
+    now = datetime.now(timezone.utc).isoformat()
+    # Same change as the doctor page (website/src/dokter/visit.js toFinished).
+    enc["status"] = "finished"
+    enc["statusHistory"] = (enc.get("statusHistory") or []) + [
+        {"status": "finished", "period": {"start": now, "end": now}}]
+    enc.setdefault("period", {})["end"] = now
+    _ok(client.put(f"{FHIR}/{encounter_ref}", admin, enc), "finish visit")
+
+
 def run(client, admin, ds, *, chunks_per_session=6, samples_per_chunk=1000,
         duplicate_every=10):
     sessions, posts, statuses, invalid = [], 0, {}, []
@@ -166,6 +183,7 @@ def run(client, admin, ds, *, chunks_per_session=6, samples_per_chunk=1000,
                 posts += 1
                 statuses[str(r.status_code)] = statuses.get(str(r.status_code), 0) + 1
         _ok(client.post(f"/api/sessions/{sess['id']}/end", admin), "end session")
+        finish_visit(client, admin, card["encounter"])
         bundle = _ok(client.get(f"{FHIR}/Observation?encounter={card['encounter']}&_count=100",
                                 admin), "read back")
         stored = [e["resource"] for e in bundle.get("entry", [])]

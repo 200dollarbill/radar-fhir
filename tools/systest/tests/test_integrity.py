@@ -64,3 +64,17 @@ def test_consistency_finds_planted_orphan(app_client):
     assert dirty["broken_references"] >= 1 and dirty["orphan_observations"] == 1
     assert "Observation/planted" in str(dirty["examples"])
     assert dirty["pass"] is False
+
+
+def test_sessions_sharing_a_patient_count_only_their_own_chunks(app_client):
+    """Doctor workspace: a session joins the patient's open visit. Each session
+    must still be counted on its own (campaign rerun 2026-12-08 counted 3x)."""
+    c, admin, ds = setup(app_client)
+    ds.sessions = len(ds.patients) + 2  # at least two patients get a second session
+    out = integrity.run(c, admin, ds, chunks_per_session=2, samples_per_chunk=20,
+                        duplicate_every=0)
+    t = out["totals"]
+    assert t["chunks_sent"] == 2 * ds.sessions
+    assert t["chunks_stored"] == t["chunks_sent"] and t["duplicates"] == 0
+    assert all(s["chunks_stored"] == 2 for s in out["sessions"])
+    assert out["pass"] is True

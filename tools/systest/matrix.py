@@ -120,8 +120,11 @@ CASES = [
        body=lambda e: _patient_body()),
     _c("create Observation in P's session", "POST", f"{F}/{{type_}}", lambda e: f"{F}/Observation",
        expect(["admin", "board_own"]), body=_chunk),
+    _c("history of Patient P", "GET", f"{F}/{{type_}}/{{rid}}/_history",
+       lambda e: f"{F}/{e['P']}/_history", P_READ),
+    # Doctor workspace D2: only the assigned doctor opens a visit (care link closed).
     _c("create Encounter for P (care link)", "POST", f"{F}/{{type_}}", lambda e: f"{F}/Encounter",
-       expect(["admin", "doctor_assigned", "doctor_unassigned"]),
+       expect(["admin", "doctor_assigned"]),
        body=lambda e: {"resourceType": "Encounter", "subject": {"reference": e["P"]}}),
     _c("update Patient P", "PUT", f"{F}/{{type_}}/{{rid}}", lambda e: f"{F}/{e['P']}", ADMIN,
        body=lambda e: {"resourceType": "Patient"}),

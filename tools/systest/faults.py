@@ -7,6 +7,7 @@ import threading
 import time
 from pathlib import Path
 
+from .integrity import finish_visit
 from .proxy import FaultProxy, ProxyThread
 
 HERE = Path(__file__).resolve().parent
@@ -69,6 +70,7 @@ def scenario(client, admin, ds, server, *, loss, delay_ms, chunks=20, samples_pe
         drv = _result(_driver(f"http://127.0.0.1:{proxy.listen_port}", card, chunks,
                               samples_per_chunk))
     _ok(client.post(f"/api/sessions/{sess['id']}/end", admin), "end session")
+    finish_visit(client, admin, card["encounter"])
     stored, dups = _stored(client, admin, card["encounter"])
     return {"label": label, "loss": loss, "delay_ms": delay_ms, "chunks": chunks,
             "stored": stored, "duplicates": dups, "driver": drv, "proxy": proxy.counters(),
@@ -93,6 +95,7 @@ def outage(client, admin, ds, server, *, down_s=30, chunks=20, samples_per_chunk
     finished = time.monotonic()
     admin = client.login("admin", server.admin_password)
     _ok(client.post(f"/api/sessions/{sess['id']}/end", admin), "end session")
+    finish_visit(client, admin, card["encounter"])
     stored, dups = _stored(client, admin, card["encounter"])
     return {"label": "OUTAGE", "down_s": round(restarted - stopped, 1), "chunks": chunks,
             "stored_before_outage": stored_before, "stored": stored, "duplicates": dups,
