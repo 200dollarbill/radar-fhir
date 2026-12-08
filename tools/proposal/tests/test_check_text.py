@@ -86,3 +86,7 @@ def test_fenced_block_skipped():
 
 def test_after_fence_still_checked():
     assert any("dash" in p for p in check("```json\n{}\n```\nRadar non-kontak."))
+
+
+def test_citation_limit_follows_list():
+    assert check("Bukti [42].\n## DAFTAR PUSTAKA\n[42] A.") == []

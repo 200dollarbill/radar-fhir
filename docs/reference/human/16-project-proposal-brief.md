@@ -11,7 +11,7 @@ local, SATUSEHAT-compatible FHIR R4 server.
 
 **Direction note (2026-11-03):** the thesis moved from a FHIR profile for the
 RADAR device to this system. Current thesis material is
-`docs/proposal_md/proposal.md` and the thesis brief. Sections 2, 4 and 5
+`docs/proposal/proposal.md` and the thesis brief. Sections 2, 4 and 5
 below still describe the existing server accurately, and section 6 is now
 reference material for an optional profile.
 
@@ -324,7 +324,7 @@ Possible later items, none required for the final objective:
 | Server run guide | `fhir_server/README.md` |
 | Server source/tests | `fhir_server/`, `tests/` |
 | Firmware and serial assumptions | `arduino/radar_json/README.md`, `arduino/radar_json/radar_json.ino` |
-| Thesis handoff and draft | the thesis brief, `docs/proposal_md/proposal.md` |
+| Thesis handoff and draft | the thesis brief, `docs/proposal/proposal.md` |
 | Research papers | `docs/papers/` (verify/cite individual papers directly) |
 
 ### Verification commands

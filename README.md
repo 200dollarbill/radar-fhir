@@ -73,7 +73,7 @@ PRATA/
 │   ├── design/      specs/, plans/, reports/: how each part was designed and built
 │   ├── reference/   FHIR and SATUSEHAT reference (raw pages, condensed notes, guides)
 │   ├── eval/        generated evaluation reports (do not edit by hand)
-│   └── proposal_md/, papers/, presentation/, notul/, handover/ ...   thesis material
+│   └── proposal/, papers/, presentation/, notul/, handover/ ...   thesis material
 ├── Local/           owner's notes and the Android apk (apk is never committed)
 ```
 

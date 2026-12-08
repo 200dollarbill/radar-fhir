@@ -1,3 +1,5 @@
+> Catatan 3 Desember 2026: sebagian klaim di berkas ini terbukti salah pada pemeriksaan 3 Desember 2026 (misalnya kesimpulan "lapisan perantara" yang diberikan kepada [24]). `klaim_bab3_bab4.md` yang berlaku bila ada perbedaan.
+
 # Klaim Penting dan Temuan Literatur Komprehensif untuk Pengayaan Latar Belakang & Sidang Proposal
 
 Dokumen ini menghimpun kompilasi menyeluruh atas klaim-klaim kunci, data statistik mutakhir, landasan patofisiologi klinis, bukti teknis penderiaan RADAR, kaidah informatika medis FHIR, serta regulasi nasional yang diekstraksi secara mendalam dari seluruh makalah di folder `papers/`. Dokumen ini dirancang khusus sebagai **buku pegangan referensi (reference handbook)** bagi mahasiswa untuk:

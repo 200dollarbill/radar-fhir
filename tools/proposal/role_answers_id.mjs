@@ -1,5 +1,5 @@
 // Indonesian research-role answers, in the layout of
-// docs/proposal_guide/proposal_questions_template/template.docx.
+// docs/ethics_proposal/proposal_questions_template/template.docx.
 // Usage: node tools/proposal/role_answers_id.mjs OUT.docx
 import fs from "node:fs";
 import path from "node:path";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType } from "docx";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const FIG = path.join(ROOT, "docs/proposal_md/figures");
+const FIG = path.join(ROOT, "docs/proposal/figures");
 const TNR = "Times New Roman";
 const SP = { before: 240, after: 240, line: 276 };
 
