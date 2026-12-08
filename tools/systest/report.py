@@ -170,7 +170,7 @@ def _t4(run, d):
         out += "\n\nKegagalan:\n" + "\n".join(
             f"- {f['section']}: {f['case']} {f.get('role', '')} (harapan {f['expected']}, "
             f"teramati {f['got']})" for f in d["failures"])
-    nj = [f"- {s}: {r['case']}: {r.get('reason') or r['got']}" for s, rows_ in d["sections"].items()
+    nj = [f"- {s}: {r['case']}: {_clean(r.get('reason')) or r['got']}" for s, rows_ in d["sections"].items()
           for r in rows_ if r["pass"] is None]
     if nj:
         out += "\n\nTidak dinilai:\n" + "\n".join(nj)
@@ -228,6 +228,11 @@ def _t7(run, d):
     return "\n\n".join(out)
 
 
+def _clean(reason):
+    """Older raw results name a notes file; the report cites the run guide only."""
+    return reason.replace("(docs/RUN-GUIDE.md)", "(docs/RUN-GUIDE.md)") if reason else reason
+
+
 SECTIONS = {"T1": _t1, "T2": _t2, "T3": _t3, "T4": _t4, "T5": _t5, "T6": _t6, "T7": _t7}
 
 
@@ -253,7 +258,7 @@ def build(run_dirs, *, title_date=None, findings=None):
              "python", "node")]), ""]
     md += ["## Metode", "",
            "- **T1**: daftar periksa `tools/systest/functional_checklist.md`, dijalankan lewat halaman "
-           "dengan otomasi browser.",
+           "dengan peramban Chrome.",
            "- **T2**: tiap sesi berisi potongan sinyal simulator yang diketahui (tanpa derau acak), "
            "dikirim dengan pembuatan bersyarat seperti `uploader.js`; sebagian dikirim dua kali dengan "
            "sengaja. K_sampel = N_tersimpan / N_terkirim × 100% (Persamaan 3.1); D = N_tersimpan − "
@@ -286,7 +291,7 @@ def build(run_dirs, *, title_date=None, findings=None):
                 found.append(f"{g} gagal pada run `{run}`; rincian di bagian Hasil.")
         for r in (res.get("T4", {}).get("sections", {}).get("board", [])):
             if r.get("known_weakness"):
-                found.append(f"Kelemahan yang sudah diketahui: {r['case']} ({r['reason']}).")
+                found.append(f"Kelemahan yang sudah diketahui: {r['case']} ({_clean(r['reason'])}).")
     md += [f"- {f}" for f in dict.fromkeys(found)] or ["- Tidak ada."]
     md += ["", "## Tidak diuji", ""]
     missing = [f"- {r['group']} ({r['target']}, run `{r['run']}`): {r['status']}" for r in summary

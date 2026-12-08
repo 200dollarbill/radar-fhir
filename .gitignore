@@ -21,3 +21,6 @@ docs/proposal/bab3-4format/
 # test campaign output and database copies (real patient style data stays out of git)
 data/systest/
 data/*.db.bak*
+
+# server output when started detached
+data/*.log

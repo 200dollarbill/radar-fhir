@@ -1,6 +1,6 @@
 # T1 functional checklist (black box, through the pages)
 
-Run with browser automation against a campaign server (local) and the hosted address.
+Run in Chrome against a campaign server (local) and the hosted address.
 Record each line as pass or fail in `data/systest/<run>/T1.json`
 (`{"rows": [{"id", "role", "step", "expected", "got", "pass"}], "target"}`), with a
 screenshot path for every failure. Accounts: `admin`, one dataset doctor (assigned to
