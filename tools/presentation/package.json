@@ -1,0 +1,16 @@
+{
+  "name": "prata-presentation",
+  "version": "1.0.0",
+  "description": "Sidang proposal slides (pptxgenjs)",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "author": "Daffa Atharuna Rijadi",
+  "license": "ISC",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}
