@@ -53,7 +53,7 @@ function nav() {
 window.addEventListener("storage", () => { nav(); showBoard(); }); // login in another tab
 
 // ---------- board panel ----------
-let boardMsg = { text: "No board connected. Plug the board in by USB and click Connect board.", kind: "" };
+let boardMsg = { text: "Belum ada papan yang tersambung. Colokkan papan lewat USB, lalu klik Sambungkan papan.", kind: "" };
 
 function showBoard() {
   const st = $("board-status");
@@ -78,7 +78,7 @@ function setBoardMsg(text, kind = "", state = null) {
 
 async function checkSession() {
   if (!board) return;
-  setBoardMsg(`Board ${board.id}: looking up its session…`);
+  setBoardMsg(`Papan ${board.id}: mencari sesinya…`);
   let res;
   try {
     res = await fetch("/api/board/session", {
@@ -87,29 +87,29 @@ async function checkSession() {
       body: JSON.stringify({ id: board.id }),
     });
   } catch {
-    setBoardMsg(`Board ${board.id}: the server is unreachable. Is it running?`, "warn", "no-session");
+    setBoardMsg(`Papan ${board.id}: server tidak bisa dihubungi. Apakah server sudah berjalan?`, "warn", "no-session");
     return;
   }
   if (res.status === 200) {
     const s = await res.json();
     card = { ...s, token: board.key };
-    setBoardMsg(`Board ${board.id} · Session ${s.label} · ${s.patientName ?? s.patient} · ${s.encounter}`, "ok");
+    setBoardMsg(`Papan ${board.id} · Sesi ${s.label} · ${s.patientName ?? s.patient} · ${s.encounter}`, "ok");
     startUploader();
     scheduleRefresh();
   } else if (res.status === 401) {
     card = null;
     const admin = auth()?.role === "admin";
-    setBoardMsg(`Board ${board.id} is not registered.` + (admin
-      ? " As an admin you can register it here."
-      : " An admin must register it: log in as admin (Sessions page), then click Check again."),
+    setBoardMsg(`Papan ${board.id} belum terdaftar.` + (admin
+      ? " Sebagai admin, Anda bisa mendaftarkannya di sini."
+      : " Papan harus didaftarkan oleh admin. Minta admin masuk, lalu klik Periksa lagi."),
     "warn", "unregistered");
   } else if (res.status === 404) {
     card = null;
-    setBoardMsg(`No open session for board ${board.id}. Open one on the Sessions page, then click Check again.`,
+    setBoardMsg(`Papan ${board.id} belum punya sesi yang terbuka. Buka sesi di halaman Sesi, lalu klik Periksa lagi.`,
       "warn", "no-session");
   } else {
     card = null;
-    setBoardMsg(`Board ${board.id}: ${await apiError(res)}`, "warn", "no-session");
+    setBoardMsg(`Papan ${board.id}: ${await apiError(res)}`, "warn", "no-session");
   }
 }
 
@@ -123,7 +123,7 @@ async function registerBoard() {
     body: JSON.stringify({ id: board.id, key: board.key }),
   });
   if (res.status !== 200 && res.status !== 201) {
-    showError(`Could not register board ${board.id}: ${await apiError(res)}`);
+    showError(`Papan ${board.id} gagal didaftarkan: ${await apiError(res)}`);
     return;
   }
   await checkSession();
@@ -147,7 +147,7 @@ async function connect(kind) {
       lines = serialLines(port, { signal: abort.signal });
       send = (text) => serialSend(port, text);
     } catch (e) {
-      showError(`Could not open serial port: ${e.message}`);
+      showError(`Port serial tidak bisa dibuka: ${e.message}`);
       return;
     }
   }
@@ -155,7 +155,7 @@ async function connect(kind) {
   conn = { kind, hub, send, abort };
   trace = new Trace();
   $("simulated").hidden = kind !== "sim";
-  setBoardMsg(kind === "sim" ? "Simulated board connected. Asking for its ID…" : "Board connected. Asking for its ID…");
+  setBoardMsg(kind === "sim" ? "Papan simulasi tersambung. Meminta ID-nya…" : "Papan tersambung. Meminta ID-nya…");
   const ended = hub.run();
   preview(hub);
   ended.then((how) => onDisconnected(how));
@@ -177,8 +177,8 @@ function onDisconnected(how) {
   conn = null;
   board = null;
   card = null;
-  setBoardMsg(how === "disconnected" ? "The board was disconnected. Plug it back in and click Connect board."
-    : "Disconnected.");
+  setBoardMsg(how === "disconnected" ? "Sambungan papan terputus. Colokkan lagi, lalu klik Sambungkan papan."
+    : "Sambungan diputus.");
 }
 
 // The preview reads every line for the plots, recording or not.
@@ -215,9 +215,9 @@ function record() {
     onStatus: (st) => { stats = st; scheduleRefresh(); },
   });
   const done = capture.run(sub).then((result) => {
-    if (result === "disconnected") showError("The board disconnected while recording. Recorded chunks are kept.");
-    else if (result === "quota") showError("Browser storage is full. Recording stopped. Unsaved data (up to about 10 s) was lost.");
-  }).catch((e) => showError(`Recording failed: ${e.message}`))
+    if (result === "disconnected") showError("Sambungan papan terputus saat merekam. Potongan yang sudah terekam tetap disimpan.");
+    else if (result === "quota") showError("Penyimpanan browser penuh. Perekaman berhenti. Data yang belum tersimpan (sekitar 10 detik terakhir) hilang.");
+  }).catch((e) => showError(`Perekaman gagal: ${e.message}`))
     .finally(() => { recording = null; rec.phase = "stopped"; showBoard(); scheduleRefresh(); });
   recording = { sub, done };
   showBoard();
@@ -233,10 +233,10 @@ async function stopRecording() {
 async function refresh() {
   const key = rec.key ?? (card ? sessionKey(card) : null); // the recording's session, even after Disconnect
   if (key) {
-    try { counts = await outbox.counts(key); } catch (e) { showError(`Storage error: ${e.message}`); }
+    try { counts = await outbox.counts(key); } catch (e) { showError(`Penyimpanan bermasalah: ${e.message}`); }
   }
   if (rec.phase === "stopped" && counts.pending === 0 && !rec.savedAt) {
-    rec.savedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    rec.savedAt = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
   }
   const summary = recordingSummary({
     phase: rec.phase, label: rec.label, fs: sampleFs, samples: stats.samples,
@@ -249,19 +249,19 @@ async function refresh() {
     $("rec-state").className = `notice ${summary.kind}`;
   }
   $("status").textContent =
-    `Samples ${stats.samples} | Chunks confirmed ${up.confirmed} | Chunks pending ${counts.pending} | ` +
-    `Gaps ${stats.gaps} | Rejected lines ${stats.rejected}`;
+    `Sampel ${stats.samples} | Potongan tersimpan ${up.confirmed} | Potongan menunggu ${counts.pending} | ` +
+    `Celah ${stats.gaps} | Baris ditolak ${stats.rejected}`;
   const notes = [];
   if (up.state === "auth") {
-    notes.push("The server refused the board key: the session may have ended, or the board was registered again. Chunks stay in this browser.");
-  } else if (up.state === "retry") notes.push("Server unreachable, retrying.");
-  else if (up.state === "error") notes.push("Local storage error while uploading, retrying.");
+    notes.push("Server menolak kunci papan: mungkin sesinya sudah selesai, atau papan didaftarkan ulang. Potongan tetap disimpan di browser ini.");
+  } else if (up.state === "retry") notes.push("Server tidak bisa dihubungi, mencoba lagi.");
+  else if (up.state === "error") notes.push("Penyimpanan lokal bermasalah saat mengunggah, mencoba lagi.");
   if (counts.rejected > 0) {
-    notes.push(`${counts.rejected} chunks rejected by the server` +
-      (up.lastRejectedReason ? `; latest reason: ${up.lastRejectedReason}` : "") + ".");
+    notes.push(`${counts.rejected} potongan ditolak server` +
+      (up.lastRejectedReason ? `; alasan terakhir: ${up.lastRejectedReason}` : "") + ".");
   }
   if (counts.otherSession > 0) {
-    notes.push(`${counts.otherSession} chunks belong to another session. Connect that session's board to send them.`);
+    notes.push(`${counts.otherSession} potongan milik sesi lain. Sambungkan papan sesi itu untuk mengirimnya.`);
   }
   $("notes").textContent = notes.join(" ");
 }
@@ -271,7 +271,7 @@ const scheduleRefresh = coalesce(refresh, 250);
 for (const m of METHODS) {
   const opt = document.createElement("option");
   opt.value = m;
-  opt.textContent = m === DEFAULT_METHOD ? `${m} (default)` : m;
+  opt.textContent = m === DEFAULT_METHOD ? `${m} (bawaan)` : m;
   $("method").append(opt);
 }
 $("method").value = DEFAULT_METHOD;
@@ -301,17 +301,17 @@ $("band").addEventListener("change", () => drawProcessed(true));
 nav();
 showBoard();
 if (!navigator.serial) {
-  $("connect").title = "This browser has no Web Serial. Use Chrome or Edge.";
-  showError("This browser has no Web Serial. Use Chrome or Edge, or the simulated board.");
+  $("connect").title = "Browser ini tidak punya Web Serial. Pakai Chrome atau Edge.";
+  showError("Browser ini tidak punya Web Serial. Pakai Chrome atau Edge, atau pakai papan simulasi.");
 }
 (async () => {
   try {
     const rows = await outbox.store.all();
     if (rows.length > 0) {
-      $("notes").textContent = `${rows.length} chunks are waiting from an earlier recording. Connect that session's board to send them.`;
+      $("notes").textContent = `${rows.length} potongan dari rekaman sebelumnya masih menunggu. Sambungkan papan sesi itu untuk mengirimnya.`;
     }
   } catch (e) {
-    showError(`Storage error: ${e.message}`);
+    showError(`Penyimpanan bermasalah: ${e.message}`);
   }
 })();
 

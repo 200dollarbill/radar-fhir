@@ -23,4 +23,12 @@ def test_unique_patient_ids():
 
 def test_unknown_type_raises():
     with pytest.raises(ValueError):
-        mint("Condition")
+        mint("Questionnaire")
+
+
+def test_entry_types_get_uuids():
+    import uuid
+    from fhir_server.ids import mint
+    for t in ("Condition", "CarePlan", "ClinicalImpression"):
+        value = mint(t)
+        assert str(uuid.UUID(value)) == value

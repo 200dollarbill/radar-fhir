@@ -5,6 +5,9 @@ import re
 import typing
 
 import pydantic
+from fhir.resources.R4B.careplan import CarePlan
+from fhir.resources.R4B.clinicalimpression import ClinicalImpression
+from fhir.resources.R4B.condition import Condition
 from fhir.resources.R4B.device import Device
 from fhir.resources.R4B.encounter import Encounter
 from fhir.resources.R4B.location import Location
@@ -12,13 +15,16 @@ from fhir.resources.R4B.observation import Observation
 from fhir.resources.R4B.organization import Organization
 from fhir.resources.R4B.patient import Patient
 from fhir.resources.R4B.practitioner import Practitioner
+from fhir.resources.R4B.valueset import ValueSet
 
 from .issues import Issue, R_DATETIME
 
 SUPPORTED_TYPES = {
     "Patient": Patient, "Practitioner": Practitioner, "Organization": Organization,
     "Location": Location, "Device": Device, "Encounter": Encounter,
-    "Observation": Observation,
+    "Observation": Observation, "ValueSet": ValueSet,
+    "Condition": Condition,
+    "CarePlan": CarePlan, "ClinicalImpression": ClinicalImpression,
 }
 
 _DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
@@ -68,12 +74,12 @@ def _unwrap(annotation):
 
 def _check_date_value(value, child, issues):
     if not isinstance(value, str):
-        issues.append(Issue(code="format", details_text="Date must be a string",
+        issues.append(Issue(code="format", details_text="Tanggal harus berupa teks",
                             expression=child, rule_number=R_DATETIME))
         return False
     if not _DATE_RE.match(value):
         issues.append(Issue(code="format",
-                            details_text=f"Invalid date format : {value}",
+                            details_text=f"Format tanggal salah: {value}",
                             expression=child, rule_number=R_DATETIME))
         return False
     return True
@@ -81,13 +87,13 @@ def _check_date_value(value, child, issues):
 
 def _check_datetime_value(value, child, issues):
     if not isinstance(value, str):
-        issues.append(Issue(code="format", details_text="DateTime must be a string",
+        issues.append(Issue(code="format", details_text="Tanggal dan waktu harus berupa teks",
                             expression=child, rule_number=R_DATETIME))
         return False
     if not _DATETIME_RE.match(value):
         issues.append(Issue(code="format",
-                            details_text=f"Invalid date time format : {value}"
-                                         f". Format allowed : YYYY-MM-DDThh:mm:ss+00:00",
+                            details_text=f"Format tanggal dan waktu salah: {value}"
+                                         f". Format yang benar: YYYY-MM-DDThh:mm:ss+00:00",
                             expression=child, rule_number=R_DATETIME))
         return False
     return True
@@ -100,25 +106,28 @@ def _check_primitive(name, annotation, value, child, issues):
     if "bool" in ann and "Literal" not in ann:
         if not isinstance(value, bool):
             issues.append(Issue(code="format",
-                                details_text="Boolean must be JSON true/false",
+                                details_text="Nilai boolean harus true atau false",
                                 expression=child))
             return False
     if ("int" in ann or "positiveInt" in ann or "unsignedInt" in ann) \
             and "bool" not in ann and "str" not in ann:
         if isinstance(value, str) or not isinstance(value, int):
             issues.append(Issue(code="format",
-                                details_text="Integer must be a JSON number",
+                                details_text="Bilangan bulat harus berupa angka JSON",
                                 expression=child))
             return False
     if "float" in ann or "decimal" in ann or "Numeric" in ann:
         if isinstance(value, str) or isinstance(value, bool) \
                 or not isinstance(value, (int, float)):
             issues.append(Issue(code="format",
-                                details_text="Decimal must be a JSON number",
+                                details_text="Bilangan desimal harus berupa angka JSON",
                                 expression=child))
             return False
     lower = name.lower()
-    if lower.endswith("datetime") or lower.endswith("instant"):
+    # the model's own type wins over the name (Condition.recordedDate is a
+    # dateTime although its name ends in "Date")
+    if "DateTime" in ann or "Instant" in ann or lower.endswith("datetime") \
+            or lower.endswith("instant"):
         ok = _check_datetime_value(value, child, issues) and ok
     elif lower.endswith("date"):
         ok = _check_date_value(value, child, issues) and ok
@@ -127,7 +136,7 @@ def _check_primitive(name, annotation, value, child, issues):
 
 def _strict_check(model_cls, payload, path, issues, *, root=False):
     if not isinstance(payload, dict):
-        issues.append(Issue(code="format", details_text=f"Expected object at {path}",
+        issues.append(Issue(code="format", details_text=f"Harus berupa objek di {path}",
                             expression=path))
         return False
     fields = model_cls.model_fields
@@ -142,7 +151,7 @@ def _strict_check(model_cls, payload, path, issues, *, root=False):
         if real is None:
             if root:
                 issues.append(Issue(code="value",
-                                    details_text=f"Unknown element: {key}",
+                                    details_text=f"Elemen tidak dikenal: {key}",
                                     expression=f"{path}.{key}"))
                 ok = False
             # Nested unknown keys are extension URLs and sub-extensions:
@@ -153,7 +162,7 @@ def _strict_check(model_cls, payload, path, issues, *, root=False):
         if kind == "list":
             target = _as_model(target) or target
             if not isinstance(value, list):
-                issues.append(Issue(code="format", details_text="Expected array",
+                issues.append(Issue(code="format", details_text="Harus berupa daftar (array)",
                                     expression=child))
                 ok = False
             elif _is_model(target):
@@ -162,7 +171,7 @@ def _strict_check(model_cls, payload, path, issues, *, root=False):
                         ok = False
         elif kind == "model":
             if not isinstance(value, dict):
-                issues.append(Issue(code="format", details_text="Expected object",
+                issues.append(Issue(code="format", details_text="Harus berupa objek",
                                     expression=child))
                 ok = False
             elif not _strict_check(target, value, child, issues):
@@ -174,7 +183,7 @@ def _strict_check(model_cls, payload, path, issues, *, root=False):
                         _is_model(a) or typing.get_origin(a) is list
                         for a in target)):
                 issues.append(Issue(code="format",
-                                    details_text=f"Unexpected value shape for {key}",
+                                    details_text=f"Bentuk nilai tidak sesuai untuk {key}",
                                     expression=child))
                 ok = False
             elif isinstance(value, dict):
@@ -186,7 +195,7 @@ def _strict_check(model_cls, payload, path, issues, *, root=False):
         else:
             # primitive (possibly Optional): list on a scalar slot is S13
             if isinstance(value, list):
-                issues.append(Issue(code="format", details_text="Expected scalar",
+                issues.append(Issue(code="format", details_text="Harus berupa satu nilai",
                                     expression=child))
                 ok = False
             elif value is not None and not _check_primitive(
@@ -199,11 +208,11 @@ def structural_issues(resource_type: str,
                       payload) -> tuple[list[Issue], object | None]:
     issues: list[Issue] = []
     if not isinstance(payload, dict):
-        issues.append(Issue(code="format", details_text="Body must be a JSON object"))
+        issues.append(Issue(code="format", details_text="Isi permintaan harus berupa objek JSON"))
         return issues, None
     if payload.get("resourceType") != resource_type:
         issues.append(Issue(code="value",
-                            details_text=f"Expected resourceType {resource_type}",
+                            details_text=f"resourceType harus {resource_type}",
                             expression="resourceType"))
         return issues, None
     model_cls = SUPPORTED_TYPES[resource_type]
@@ -223,13 +232,21 @@ def _pydantic_issues(exc, resource_type) -> list[Issue]:
     for err in getattr(exc, "errors", lambda: [])():
         loc = ".".join(str(p) for p in err.get("loc", ()) if p != "body")
         expr = f"{resource_type}.{loc}" if loc else resource_type
-        msg = err.get("msg", "invalid")
         err_type = str(err.get("type", ""))
         is_time = "date" in err_type or "datetime" in err_type
+        # The library's own text is English; users get a simple Indonesian sentence
+        # (2026-12-02 spec, Part 2). The issue code and expression still say where.
+        if err_type == "missing":
+            msg = f"Elemen wajib belum diisi: {expr}"
+        elif is_time:
+            msg = f"Format tanggal atau waktu salah: {expr}"
+        else:
+            msg = f"Nilai tidak sesuai aturan FHIR R4: {expr}"
         out.append(Issue(code="format" if is_time else "value",
                          details_text=msg, expression=expr,
                          rule_number=R_DATETIME if is_time else None))
     if not out:
-        out.append(Issue(code="processing", details_text=str(exc),
+        out.append(Issue(code="processing",
+                         details_text=f"Data {resource_type} tidak sesuai aturan FHIR R4",
                          expression=resource_type))
     return out

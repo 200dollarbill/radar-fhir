@@ -3,7 +3,7 @@
 Usage: python3 tools/proposal/build_docx.py TEMPLATE.docx proposal.md OUT.docx
 
 Keeps covers, styles, footers and TOC fields of the template; replaces titles, abstracts,
-Bab I to III and the reference list. The template file is only read.
+Bab I to IV and the reference list. The template file is only read.
 """
 from __future__ import annotations
 
@@ -23,9 +23,11 @@ WNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W = "{%s}" % WNS
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 W14 = "{http://schemas.microsoft.com/office/word/2010/wordml}"
+MNS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+M = "{%s}" % MNS
 REL_IMAGE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
 OLD_TITLES = ("Pengembangan Profil Fast Healthcare", "Development of a Fast Healthcare")
-MAX_W, MAX_H = 5040000, 7920000          # 14 cm by 22 cm in EMU
+MAX_W, MAX_H = 5760000, 6480000          # 16 cm (the text width) by 18 cm in EMU
 SETTINGS_AFTER = ("hdrShapeDefaults", "footnotePr", "endnotePr", "compat", "docVars",
                   "rsids", "mathPr", "attachedSchema", "themeFontLang", "clrSchemeMapping",
                   "doNotIncludeSubdocsInStats", "doNotAutoCompressPictures", "forceUpgrade",
@@ -52,6 +54,147 @@ RPR_ORDER = ["rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps", "s
              "vanish", "webHidden", "color", "spacing", "w", "kern", "position", "sz", "szCs",
              "highlight", "u", "effect", "bdr", "shd", "fitText", "vertAlign", "rtl", "cs",
              "em", "lang", "eastAsianLayout", "specVanish", "oMath"]
+
+
+# ---- equations: a rumus line such as "K_sampel = (N_tersimpan / N_terkirim) * 100%   (3.1)"
+# becomes a Word equation (OMML); the number goes to the right of it.
+NUMBER_AT_END = re.compile(r"\s+(\(\d+\.\d+\))\s*$")
+SUBSCRIPT = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z])_([A-Za-z]+(?:,[A-Za-z]+)?)(?![A-Za-z0-9_])")
+MATH_TOKEN = re.compile(r"\s*(?:([A-Za-z])_([A-Za-z]+(?:,[A-Za-z]+)?)|(dikurangi)|(\d+%?)|([A-Za-z]+)|(.))")
+
+
+def subscripted(t):
+    """Split running text into (text, is_subscript) pieces for symbols like N_terkirim."""
+    out, pos = [], 0
+    for m in SUBSCRIPT.finditer(t):
+        if m.start() > pos or not out:
+            out.append((t[pos:m.start()] + m.group(1), False))
+        else:
+            out.append((m.group(1), False))
+        out.append((m.group(2), True))
+        pos = m.end()
+    if pos < len(t) or not out:
+        out.append((t[pos:], False))
+    if len(out) > 1 or SUBSCRIPT.search(t):
+        merged = []
+        for piece in out:
+            if merged and not piece[1] and not merged[-1][1]:
+                merged[-1] = (merged[-1][0] + piece[0], False)
+            else:
+                merged.append(piece)
+        return merged
+    return [(t, False)]
+
+
+def _m(tag, children=(), val=None):
+    e = etree.Element(M + tag)
+    if val is not None:
+        e.set(M + "val", val)
+    for c in children:
+        e.append(c)
+    return e
+
+
+def _mr(t, plain=False):
+    r = _m("r")
+    if plain:
+        r.append(_m("rPr", [_m("sty", val="p")]))
+    mt = _m("t")
+    mt.text = t
+    mt.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    r.append(mt)
+    return r
+
+
+def _sub_runs(label):
+    """Subscript text: words upright, single letters italic, as in "RADAR,i"."""
+    out = []
+    for i, part in enumerate(label.split(",")):
+        if i:
+            out.append(_mr(",", plain=True))
+        out.append(_mr(part, plain=len(part) > 1))
+    return out
+
+
+def _tokens(src):
+    out = []
+    for m in MATH_TOKEN.finditer(src):
+        if m.group(1):
+            out.append(("sub", m.group(1), m.group(2)))
+        elif m.group(3):
+            out.append(("op", "\u2212"))
+        elif m.group(4):
+            out.append(("num", m.group(4)))
+        elif m.group(5):
+            out.append(("var", m.group(5)))
+        elif m.group(6).strip():
+            out.append(("op", m.group(6)))
+    return out
+
+
+def _atoms(tokens):
+    out = []
+    for t in tokens:
+        if t[0] == "sub":
+            out.append(_m("sSub", [_m("e", [_mr(t[1])]), _m("sub", _sub_runs(t[2]))]))
+        elif t[0] == "var":
+            out.append(_mr(t[1], plain=len(t[1]) > 1))
+        else:
+            out.append(_mr(t[1], plain=True))
+    return out
+
+
+def _split_top(tokens, sep):
+    depth, cur, parts = 0, [], []
+    for t in tokens:
+        if t == ("op", "("):
+            depth += 1
+        elif t == ("op", ")"):
+            depth -= 1
+        if depth == 0 and t == ("op", sep):
+            parts.append(cur)
+            cur = []
+        else:
+            cur.append(t)
+    parts.append(cur)
+    return parts
+
+
+def _expr(tokens):
+    """Tokens to OMML children: (a / b) becomes a fraction, | x | an absolute value."""
+    out, i = [], 0
+    while i < len(tokens):
+        t = tokens[i]
+        if t == ("op", "("):
+            depth, j = 1, i + 1
+            while depth:
+                depth += (tokens[j] == ("op", "(")) - (tokens[j] == ("op", ")"))
+                j += 1
+            inner = tokens[i + 1:j - 1]
+            parts = _split_top(inner, "/")
+            if len(parts) == 2:
+                out.append(_m("f", [_m("num", _expr(parts[0])), _m("den", _expr(parts[1]))]))
+            else:
+                out += [_mr("(", True)] + _expr(inner) + [_mr(")", True)]
+            i = j
+        elif t == ("op", "|"):
+            j = next(k for k in range(i + 1, len(tokens)) if tokens[k] == ("op", "|"))
+            dpr = _m("dPr", [_m("begChr", val="|"), _m("endChr", val="|")])
+            out.append(_m("d", [dpr, _m("e", _expr(tokens[i + 1:j]))]))
+            i = j + 1
+        else:
+            out += _atoms([t])
+            i += 1
+    return out
+
+
+def equation(line):
+    """One rumus line to (m:oMath, number text or None)."""
+    num = None
+    m = NUMBER_AT_END.search(line)
+    if m:
+        num, line = m.group(1), line[:m.start()]
+    return _m("oMath", _expr(_tokens(line))), num
 
 
 def order(e, names):
@@ -129,11 +272,11 @@ def para(runs_, style=None, center=False, no_indent=False, page_break=False, kee
     return p
 
 
-def caption(t, style):
+def caption(t, style, page_break=False):
     m = re.match(r"((?:Gambar|Tabel|Listing) [\d.]+)(.*)", t)
     head, rest = (m.group(1), m.group(2)) if m else (t, "")
     return para([run(head, bold=True), run(rest, unbold=True)], style=style, center=True,
-                keep_next=style == "Heading6")
+                keep_next=style == "Heading6", page_break=page_break)
 
 
 class Builder:
@@ -242,11 +385,104 @@ class Builder:
             tr = el("tr", children=[trpr])
             for c in r + [""] * (ncol - len(r)):
                 rp = el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])
-                p = para([run(c, bold=i == 0, rpr=rp)], no_indent=True,
+                p = para([run(c, bold=i == 0, rpr=rp)], no_indent=True, keep_next=i == 0,
                          extra_ppr=[el("spacing", {"before": 0, "after": 0, "line": 240, "lineRule": "auto"}),
                                     el("jc", {"val": "left"})])
                 tr.append(el("tc", children=[el("tcPr", children=[el("tcW", {"w": 0, "type": "auto"})]), p]))
             tbl.append(tr)
+        return tbl
+
+    def gantt(self, activities):
+        """Empty schedule table: No., Kegiatan and 16 week columns (4 months of 4 weeks).
+
+        Fixed layout, 9071 twips = the text width of the template body section.
+        Week cells stay empty and unshaded: the owner shades them by hand in Word.
+        """
+        no_w, week_w = 450, 390
+        act_w = 9071 - no_w - 16 * week_w
+        border = lambda tag: el(tag, {"val": "single", "sz": 4, "space": 0, "color": "000000"})
+        tblpr = el("tblPr", children=[
+            el("tblW", {"w": 9071, "type": "dxa"}), el("jc", {"val": "center"}),
+            el("tblBorders", children=[border(t) for t in
+                                       ("top", "left", "bottom", "right", "insideH", "insideV")]),
+            el("tblLayout", {"type": "fixed"}),
+            el("tblCellMar", children=[el("left", {"w": 40, "type": "dxa"}),
+                                       el("right", {"w": 40, "type": "dxa"})])])
+        widths = [no_w, act_w] + [week_w] * 16
+        tbl = el("tbl", children=[tblpr, el("tblGrid", children=[el("gridCol", {"w": w}) for w in widths])])
+
+        def cell(t, w, bold=False, span=1, vmerge=None, left=False):
+            tcpr = el("tcPr", children=[el("tcW", {"w": w, "type": "dxa"})])
+            if span > 1:
+                tcpr.append(el("gridSpan", {"val": span}))
+            if vmerge is not None:
+                tcpr.append(el("vMerge", {"val": "restart"} if vmerge == "restart" else {}))
+            tcpr.append(el("vAlign", {"val": "center"}))
+            rp = el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])
+            p = para([run(t, bold=bold, rpr=rp)] if t else [], no_indent=True,
+                     extra_ppr=[el("spacing", {"before": 0, "after": 0, "line": 240, "lineRule": "auto"}),
+                                el("jc", {"val": "left" if left else "center"}),
+                                el("rPr", children=[el("sz", {"val": 20}), el("szCs", {"val": 20})])])
+            return el("tc", children=[order(tcpr, ["tcW", "gridSpan", "vMerge", "vAlign"]), p])
+
+        def row(cells, header):
+            if header:                      # header rows stay with the next row and the caption
+                for p in (x for c in cells for x in c.findall(W + "p")):
+                    ppr = p.find(W + "pPr")
+                    ppr.append(el("keepNext", {"val": "1"}))
+                    order(ppr, PPR_ORDER)
+            trpr = el("trPr", children=[el("cantSplit"), el("tblHeader")] if header else [el("cantSplit")])
+            return el("tr", children=[trpr] + cells)
+
+        tbl.append(row([cell("No.", no_w, True, vmerge="restart"),
+                        cell("Kegiatan", act_w, True, vmerge="restart"),
+                        cell("Bulan", 16 * week_w, True, span=16)], True))
+        tbl.append(row([cell("", no_w, vmerge="cont"), cell("", act_w, vmerge="cont")]
+                       + [cell(m, 4 * week_w, True, span=4) for m in ("I", "II", "III", "IV")], True))
+        tbl.append(row([cell("", no_w, vmerge="cont"), cell("", act_w, vmerge="cont")]
+                       + [cell(str(w), week_w, True) for _ in range(4) for w in range(1, 5)], True))
+        for i, a in enumerate(activities, start=1):
+            tbl.append(row([cell(str(i), no_w), cell(a, act_w, left=True)]
+                           + [cell("", week_w) for _ in range(16)], False))
+        return tbl
+
+    @staticmethod
+    def text_run(t, bold, sub):
+        r = run(t, bold=bold)
+        if sub:
+            rp = r.find(W + "rPr")
+            if rp is None:
+                rp = el("rPr")
+                r.insert(0, rp)
+            rp.append(el("vertAlign", {"val": "subscript"}))
+            order(rp, RPR_ORDER)
+        return r
+
+    def formula(self, line):
+        """Borderless table: empty cell, the equation centred, its number at the right."""
+        omath, num = equation(line)
+        widths = (900, 7271, 900)
+        none = lambda tag: el(tag, {"val": "nil"})
+        tblpr = el("tblPr", children=[
+            el("tblW", {"w": 9071, "type": "dxa"}), el("jc", {"val": "center"}),
+            el("tblBorders", children=[none(t) for t in
+                                       ("top", "left", "bottom", "right", "insideH", "insideV")]),
+            el("tblLayout", {"type": "fixed"})])
+        tbl = el("tbl", children=[tblpr, el("tblGrid", children=[el("gridCol", {"w": w}) for w in widths])])
+        sp = el("spacing", {"before": 60, "after": 60, "line": 240, "lineRule": "auto"})
+        left = para([], no_indent=True, extra_ppr=[copy.deepcopy(sp)])
+        mid = para([], no_indent=True, extra_ppr=[copy.deepcopy(sp), el("jc", {"val": "center"})])
+        mid.append(etree.Element(M + "oMathPara"))
+        mid[-1].append(_m("oMathParaPr", [_m("jc", val="center")]))
+        mid[-1].append(omath)
+        right = para([run(num)] if num else [], no_indent=True,
+                     extra_ppr=[copy.deepcopy(sp), el("jc", {"val": "right"})])
+        cells = [left, mid, right]
+        tr = el("tr", children=[el("trPr", children=[el("cantSplit")])])
+        for w, p in zip(widths, cells):
+            tr.append(el("tc", children=[el("tcPr", children=[el("tcW", {"w": w, "type": "dxa"}),
+                                                              el("vAlign", {"val": "center"})]), p]))
+        tbl.append(tr)
         return tbl
 
     def blocks(self, body):
@@ -266,7 +502,8 @@ class Builder:
             elif b.kind in ("h2", "h3"):
                 out.append(para([run(b.text)], style="Heading2" if b.kind == "h2" else "Heading3"))
             elif b.kind == "p":
-                out.append(para([run(t, bold=bb) for t, bb in b.runs]))
+                out.append(para([self.text_run(t, bb, sub)
+                                 for t, bb in b.runs for t, sub in subscripted(t)]))
             elif b.kind == "img":
                 out.append(para([self.image(b.path)], center=True, keep_next=True))
                 out.append(caption(b.text, "Heading5"))
@@ -275,14 +512,20 @@ class Builder:
                     out.append(caption(b.text, "Heading6"))
                 out.append(self.table(b.rows))
                 out.append(para([], no_indent=True))
+            elif b.kind == "gantt":
+                # LibreOffice strands a keep-with-next caption above this table; the grid is a
+                # full width table, so it starts on its own page in every renderer
+                out.append(caption(b.text, "Heading6", page_break=True))
+                out.append(self.gantt(b.lines))
+                out.append(para([], no_indent=True))
             elif b.kind == "listing":
-                for line in b.lines:
-                    out.append(para([run(line)], style="Listing"))
+                for line in b.lines:           # the listing stays whole and with its caption
+                    out.append(para([run(line)], style="Listing", keep_next=bool(b.text)))
                 if b.text:
                     out.append(caption(b.text, None))
             elif b.kind == "formula":
                 for line in b.lines:
-                    out.append(para([run(line)], center=True))
+                    out.append(self.formula(line))
         return out
 
     def replace_body(self, d):

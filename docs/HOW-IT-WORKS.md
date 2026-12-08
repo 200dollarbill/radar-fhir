@@ -84,7 +84,7 @@ Step by step:
    in `data/fhir_server.db` (`fhir_server/repositories/resources.py`). A rejected
    Observation writes nothing and comes back as an error message (OperationOutcome).
 9. **Stop.** The page waits until the outbox is empty, then shows
-   **✓ Saved: … stored on the server** (`website/src/recstate.js`).
+   **✓ Tersimpan: … tersimpan di server** (`website/src/recstate.js`).
 
 ## 3. Logging in and roles
 
@@ -165,8 +165,29 @@ read it at `GET /fhir-r4/v1/admin/audit` (newest first; `limit`, `before`, `acto
 - **Test patients** are made by an admin on the Sessions page: *Sesi S001* with a
   synthetic NIK starting `9900`. No real patient data is used.
 - **A session** ties one board to one patient and one doctor under a label. Opening it
-  creates an Encounter (the visit). While it is open, the board's key may write
-  Observations into it. Ending it finishes the Encounter and frees the board.
+  joins the doctor's open visit (Encounter) with that patient, or opens one. While it is
+  open, the board's key may write Observations into it. Ending it frees the board; the
+  visit stays open until the doctor finishes it.
+
+## 4a. Visits and the medical record (doctor workspace)
+
+- **A visit** is one Encounter (`arrived`, then `in-progress`, then `finished`). Only a
+  doctor assigned to the patient (`Patient.generalPractitioner`) opens one, and only one per
+  doctor and patient is open at a time. Entries: diagnosis (Condition, one code from
+  `ValueSet/prata-icd10`), vital signs (Observation, LOINC and UCUM), advice (CarePlan, patient-visible), clinical note
+  (ClinicalImpression, doctors only). Rules: `fhir_server/validation/rules_*.py`.
+- **The lock** (`fhir_server/services/visits.py`): entries are written and edited only
+  while the visit is `in-progress`. After finish only two writes pass: marking an entry
+  `entered-in-error` (*salah input*) and a new entry carrying the extension
+  `…/StructureDefinition/correction-of` that points at the entry it corrects. Finishing
+  writes `Encounter.diagnosis` from the valid diagnoses and is refused while a board
+  session on the visit is open.
+- **History**: every version of every resource is kept (`resource_history`), readable at
+  `GET /fhir-r4/v1/{type}/{id}/_history`. An edit sent with `If-Match: W/"n"` is refused
+  (409) when the stored version has moved on.
+- **Who reads what**: an assigned doctor reads the patient's whole record; a doctor who is
+  no longer assigned reads only visits they took part in; the patient reads their own
+  advice, never diagnoses or clinical notes, and never *salah input*.
 
 ## 5. What is stored
 
@@ -174,9 +195,10 @@ Everything is in `data/fhir_server.db`:
 
 | Table | Holds |
 |---|---|
-| `resources` | Every FHIR resource as JSON: Organization and Location (the clinic, from seeding), Practitioner (doctors), Patient, Device (boards), Encounter (sessions), Observation (recorded chunks) |
+| `resources` | Every FHIR resource as JSON: Organization and Location (the clinic, from seeding), Practitioner (doctors), Patient, Device (boards), Encounter (visits), Observation (recorded chunks and vital signs), Condition, CarePlan, ClinicalImpression (the medical record; one old MedicationRequest row remains from before prescriptions were removed on 2026-12-02, unreachable), ValueSet (the ICD-10 list) |
 | `accounts` | Logins: username, password hash, role, linked record, active or not |
 | `boards`, `board_sessions` | Registered boards (key hash only) and their sessions |
+| `resource_history` | Every version of every resource (doctor workspace D13) |
 | `device_tokens`, `conditional_keys` | Older device tokens (Python device client, tests) and duplicate-create protection |
 
 Nothing is written to CSV or WAV. To get a recording out, search its Observations

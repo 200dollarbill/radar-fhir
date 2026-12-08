@@ -16,7 +16,7 @@ BOLD = re.compile(r"\*\*(.+?)\*\*")
 
 @dataclass
 class Block:
-    kind: str                      # h1 h2 h3 p img table listing formula
+    kind: str                      # h1 h2 h3 p img table listing formula gantt
     text: str = ""
     runs: list = field(default_factory=list)
     path: pathlib.Path | None = None
@@ -68,6 +68,11 @@ def _paragraphs(lines):
             continue
         if fence:
             cur.append(line)
+        elif line.startswith("#"):          # a heading is its own block, blank line or not
+            if cur:
+                groups.append(cur)
+            groups.append([line])
+            cur = []
         elif not line.strip():
             if cur:
                 groups.append(cur)
@@ -90,6 +95,16 @@ def _body(lines, base):
         if first.startswith("```"):
             info = first[3:].strip()
             inner = [l.rstrip("\n") for l in g[1:-1]]
+            if info == "gantt":
+                if not (blocks and blocks[-1].kind == "p" and blocks[-1].text.startswith("Tabel ")):
+                    raise ValueError("gantt block needs a Tabel caption")
+                acts = [clean(l) for l in inner]
+                acts = [a for a in acts if a]
+                if not acts:
+                    raise ValueError("gantt block has no activities")
+                cap = blocks.pop().text
+                blocks.append(Block("gantt", text=cap, lines=acts))
+                continue
             blocks.append(Block("formula" if info == "rumus" else "listing", lines=inner))
             continue
         if first == "---":

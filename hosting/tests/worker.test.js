@@ -4,8 +4,10 @@ import { randomBytes } from "node:crypto";
 import worker from "../src/worker.js";
 
 const COPY = {
-  429: "Too many login attempts. Try again in a minute.",
-  503: "PRATA server is offline (laptop off or tunnel down).",
+  400: "Alamat tidak valid.",
+  404: "Tidak ditemukan.",
+  429: "Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.",
+  503: "Server PRATA sedang mati (laptop mati atau tunnel terputus).",
 };
 
 // Stand-ins for the Worker's bindings; they record what they receive.
@@ -146,6 +148,7 @@ test("paths outside the API get 404 and never reach the laptop", async () => {
     const e = env();
     const res = await call(new Request(`https://x.dev${path}`), e);
     assert.equal(res.status, 404, path);
+    assert.equal((await res.json()).issue[0].details.text, COPY[404], path);
     assert.equal(e.LAPTOP.requests.length, 0, path);
   }
 });
@@ -154,6 +157,7 @@ test("a malformed encoded path gets 400", async () => {
   const e = env();
   const res = await call(new Request("https://x.dev/fhir-r4/v1/%E0%A4%A"), e);
   assert.equal(res.status, 400);
+  assert.equal((await res.json()).issue[0].details.text, COPY[400]);
   assert.equal(e.LAPTOP.requests.length, 0);
 });
 

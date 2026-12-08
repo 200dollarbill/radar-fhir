@@ -40,7 +40,7 @@ const rows = Object.fromEntries(METHODS.map((m) => {
 function render() {
   if (!rec) return;
   const start = Number($("start").value);
-  $("start-label").textContent = `${start} s`;
+  $("start-label").textContent = `${start} detik`;
   const a = Math.round(start * rec.fs);
   const b = Math.min(rec.I.length, a + WINDOW_S * rec.fs);
   const I = rec.I.slice(a, b);
@@ -63,12 +63,12 @@ $("file").addEventListener("change", async () => {
     rec = parseRecording(await file.text());
   } catch (e) {
     rec = null;
-    $("error").textContent = `Could not read ${file.name}: ${e.message}`;
+    $("error").textContent = `${file.name} tidak bisa dibaca: ${e.message}`;
     return;
   }
   const seconds = rec.I.length / rec.fs;
   const gaps = rec.I.filter((v) => !Number.isFinite(v)).length;
-  $("summary").textContent = `${file.name}: ${rec.I.length} samples, ${seconds.toFixed(1)} s at ${rec.fs} Hz, ${gaps} missing.`;
+  $("summary").textContent = `${file.name}: ${rec.I.length} sampel, ${seconds.toFixed(1).replace(".", ",")} detik pada ${rec.fs} Hz, ${gaps} hilang.`;
   $("start").max = String(Math.max(0, Math.floor(seconds - WINDOW_S)));
   $("start").value = "0";
   $("start").disabled = false;

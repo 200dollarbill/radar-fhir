@@ -17,3 +17,6 @@ dependencies = [
 
 [tool.setuptools]
 packages = ["fhir_server", "device_client"]
+
+[tool.setuptools.package-data]
+fhir_server = ["data/*.json"]

@@ -7,7 +7,7 @@ export function parseCsv(text) {
   const head = rows[0].split(",").map((h) => h.trim());
   const col = (name) => head.indexOf(name);
   const [ci, cq, cf] = [col("I"), col("Q"), col("fs")];
-  if (ci < 0 || cq < 0) throw new Error("CSV needs I and Q columns");
+  if (ci < 0 || cq < 0) throw new Error("CSV harus punya kolom I dan Q");
   const I = [];
   const Q = [];
   let fs = 100;
@@ -36,7 +36,7 @@ function key(obs) {
 
 export function parseBundle(bundle) {
   const obs = (bundle.entry ?? []).map((e) => e.resource).filter(isRaw);
-  if (obs.length === 0) throw new Error("Bundle has no raw-capture Observations");
+  if (obs.length === 0) throw new Error("Bundle tidak berisi Observation raw-capture");
   const keyed = obs.map((o) => ({ o, k: key(o) }));
   const firstTime = new Map();
   for (const { k } of keyed) {

@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import terminology
 from .config import Settings
 from .routes import admin as admin_routes
 from .routes import auth as auth_routes
@@ -35,7 +36,7 @@ def capability_statement(settings) -> dict:
         "gender": "token", "subject": "reference", "patient": "reference",
         "encounter": "reference", "code": "token", "date": "date",
         "status": "token", "participant": "reference",
-        "organization": "reference",
+        "organization": "reference", "category": "token",
     }
     resources_out = [{
         "type": rtype,
@@ -77,6 +78,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.settings = settings
     app.state.conn = db_mod.connect(settings.db_path)
     db_mod.init(app.state.conn)
+    terminology.load_icd10(app.state.conn)  # doctor workspace D9
     app.include_router(auth_routes.router)
     app.include_router(admin_routes.router)
     app.include_router(session_routes.router)

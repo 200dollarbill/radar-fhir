@@ -42,7 +42,7 @@ export class IndexedDbStore {
       const tx = db.transaction("outbox", mode);
       const req = fn(tx.objectStore("outbox"));
       tx.oncomplete = () => resolve(req.result);
-      const fail = () => reject(tx.error ?? req.error ?? new Error("IndexedDB request failed"));
+      const fail = () => reject(tx.error ?? req.error ?? new Error("Permintaan IndexedDB gagal"));
       tx.onerror = fail;
       tx.onabort = fail;
     });

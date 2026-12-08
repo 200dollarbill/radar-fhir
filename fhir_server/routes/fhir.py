@@ -1,3 +1,5 @@
+import re
+
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
@@ -33,14 +35,14 @@ def _check_media(request: Request):
     accept = request.headers.get("accept")
     if accept and not any(t in accept for t in _ACCEPT_OK):
         raise FhirError([Issue(code="not-supported",
-                               details_text="Accept must allow"
+                               details_text="Header Accept harus mengizinkan"
                                             " application/fhir+json")], 406)
     if request.method in ("POST", "PUT"):
         ct = request.headers.get("content-type", "")
         if not any(ct.startswith(t) for t in _INPUT_CT):
             raise FhirError([Issue(code="not-supported",
-                                   details_text="Content-Type must be"
-                                                " application/json or"
+                                   details_text="Content-Type harus"
+                                                " application/json atau"
                                                 " application/fhir+json")], 415)
 
 
@@ -49,11 +51,11 @@ async def _payload(request: Request) -> dict:
         body = await request.json()
     except Exception:
         raise FhirError([Issue(code="format",
-                               details_text="Body must be valid JSON",
+                               details_text="Isi permintaan bukan JSON yang benar",
                                rule_number=10132)], 400)
     if not isinstance(body, dict):
         raise FhirError([Issue(code="format",
-                               details_text="Body must be a JSON object")], 400)
+                               details_text="Isi permintaan harus berupa objek JSON")], 400)
     return body
 
 
@@ -81,7 +83,7 @@ def _check_nik(svc, principal, action, type_, payload, previous=None):
 def _check_type(type_):
     if type_ not in _TYPES:
         raise FhirError([Issue(code="not-found",
-                               details_text=f"Unsupported resource type"
+                               details_text=f"Jenis resource tidak didukung:"
                                             f" {type_}")], 404)
 
 
@@ -94,7 +96,7 @@ async def provision(rid: str, request: Request):
         patient = body.get("patient")
         if not isinstance(patient, str) or not patient.startswith("Patient/"):
             raise FhirError([Issue(code="value",
-                                   details_text='body must be'
+                                   details_text='Isi permintaan harus berbentuk'
                                                ' {"patient": "Patient/{id}"}')],
                             400)
         token = svc.provision_device(principal, rid, patient)
@@ -160,6 +162,33 @@ async def read(type_: str, rid: str, request: Request):
         return _error(exc)
 
 
+@router.get("/{type_}/{rid}/_history")
+async def history(type_: str, rid: str, request: Request):
+    try:
+        _check_media(request)
+        _check_type(type_)
+        svc, principal = get_service(request), get_principal(request)
+        return _json(svc.history(principal, type_, rid))
+    except (FhirError, AuthzError) as exc:
+        return _error(exc)
+
+
+_IF_MATCH = re.compile(r'^(?:W/)?"?(\d+)"?$')
+
+
+def _if_match(request: Request):
+    """D14: W/"n", "n" or n; absent means no check."""
+    raw = request.headers.get("If-Match")
+    if raw is None:
+        return None
+    m = _IF_MATCH.match(raw.strip())
+    if not m:
+        raise FhirError([Issue(code="value",
+                               details_text='If-Match harus berbentuk W/"<version>"',
+                               expression="If-Match")], 400)
+    return int(m.group(1))
+
+
 @router.put("/{type_}/{rid}")
 async def update(type_: str, rid: str, request: Request):
     try:
@@ -167,8 +196,10 @@ async def update(type_: str, rid: str, request: Request):
         _check_type(type_)
         svc, principal = get_service(request), get_principal(request)
         payload = await _payload(request)
+        if_match = _if_match(request)
         _check_nik(svc, principal, "update", type_, payload, res.get(svc.conn, type_, rid))
-        _, doc, version = svc.update(principal, type_, rid, payload)
+        _, doc, version = svc.update(principal, type_, rid, payload,
+                                     if_match=if_match)
         _audit(request, principal, "update", f"{type_}/{rid}")
         return _json(doc, headers={"ETag": f'W/"{version}"'})
     except (FhirError, AuthzError) as exc:

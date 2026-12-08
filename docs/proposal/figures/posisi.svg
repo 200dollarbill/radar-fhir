@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="453.6pt" height="331.2pt" viewBox="0 0 453.6 331.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>figures.py</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 331.2 
+L 453.6 331.2 
+L 453.6 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 165.6 43.2 
+C 190.42301 43.2 214.232676 53.062286 231.785195 70.614805 
+C 249.337714 88.167324 259.2 111.97699 259.2 136.8 
+C 259.2 161.62301 249.337714 185.432676 231.785195 202.985195 
+C 214.232676 220.537714 190.42301 230.4 165.6 230.4 
+C 140.77699 230.4 116.967324 220.537714 99.414805 202.985195 
+C 81.862286 185.432676 72 161.62301 72 136.8 
+C 72 111.97699 81.862286 88.167324 99.414805 70.614805 
+C 116.967324 53.062286 140.77699 43.2 165.6 43.2 
+L 165.6 43.2 
+z
+" clip-path="url(#p4f3fc07576)" style="fill: none; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 280.8 43.2 
+C 305.62301 43.2 329.432676 53.062286 346.985195 70.614805 
+C 364.537714 88.167324 374.4 111.97699 374.4 136.8 
+C 374.4 161.62301 364.537714 185.432676 346.985195 202.985195 
+C 329.432676 220.537714 305.62301 230.4 280.8 230.4 
+C 255.97699 230.4 232.167324 220.537714 214.614805 202.985195 
+C 197.062286 185.432676 187.2 161.62301 187.2 136.8 
+C 187.2 111.97699 197.062286 88.167324 214.614805 70.614805 
+C 232.167324 53.062286 255.97699 43.2 280.8 43.2 
+L 280.8 43.2 
+z
+" clip-path="url(#p4f3fc07576)" style="fill: none; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 223.2 129.6 
+C 248.02301 129.6 271.832676 139.462286 289.385195 157.014805 
+C 306.937714 174.567324 316.8 198.37699 316.8 223.2 
+C 316.8 248.02301 306.937714 271.832676 289.385195 289.385195 
+C 271.832676 306.937714 248.02301 316.8 223.2 316.8 
+C 198.37699 316.8 174.567324 306.937714 157.014805 289.385195 
+C 139.462286 271.832676 129.6 248.02301 129.6 223.2 
+C 129.6 198.37699 139.462286 174.567324 157.014805 157.014805 
+C 174.567324 139.462286 198.37699 129.6 223.2 129.6 
+L 223.2 129.6 
+z
+" clip-path="url(#p4f3fc07576)" style="fill: none; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 223.2 165.6 
+L 327.6 277.2 
+" clip-path="url(#p4f3fc07576)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 223.2 156.96 
+C 225.491355 156.96 227.68917 157.870365 229.309403 159.490597 
+C 230.929635 161.11083 231.84 163.308645 231.84 165.6 
+C 231.84 167.891355 230.929635 170.08917 229.309403 171.709403 
+C 227.68917 173.329635 225.491355 174.24 223.2 174.24 
+C 220.908645 174.24 218.71083 173.329635 217.090597 171.709403 
+C 215.470365 170.08917 214.56 167.891355 214.56 165.6 
+C 214.56 163.308645 215.470365 161.11083 217.090597 159.490597 
+C 218.71083 157.870365 220.908645 156.96 223.2 156.96 
+z
+" clip-path="url(#p4f3fc07576)" style="stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(97.229375 111.54325)">Pengukuran</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(104.7975 120.16025)">RADAR</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(100.786875 128.77725)">(cabang A</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(100.574375 137.39425)">sampai C)</text>
+   </g>
+   <g id="text_2">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(303.15 120.16025)">Rekam medis</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(316.0475 128.77725)">(RME)</text>
+   </g>
+   <g id="text_3">
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="223.2" y="279.26875" transform="rotate(-0 223.2 279.26875)">EKG</text>
+   </g>
+   <g id="text_4">
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="334.8" y="282.86875" transform="rotate(-0 334.8 282.86875)">Penelitian ini</text>
+   </g>
+   <g id="text_5">
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="226.8" y="23.66875" transform="rotate(-0 226.8 23.66875)">FHIR R4 (kompatibel SATUSEHAT) sebagai format bersama</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4f3fc07576">
+   <rect x="0" y="0" width="453.6" height="331.2"/>
+  </clipPath>
+ </defs>
+</svg>

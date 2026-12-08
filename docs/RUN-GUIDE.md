@@ -157,12 +157,12 @@ cp data/fhir_server.db data/fhir_server.db.bak-2026-12-01
 ### Step 5. Register the board (admin, once per board)
 
 1. In a **second tab**, open **Capture** from the top bar. Plug the board in, click
-   **Connect board**, pick the AtomS3R port (`/dev/ttyACM0`, often named "USB JTAG/serial
+   **Sambungkan papan**, pick the AtomS3R port (`/dev/ttyACM0`, often named "USB JTAG/serial
    debug unit").
-2. The page asks the board for its ID and shows *Board AB12CD34EF56 is not registered*.
-3. Click **Register this board** (shown only while an admin is logged in).
+2. The page asks the board for its ID and shows *Papan AB12CD34EF56 belum terdaftar*.
+3. Click **Daftarkan papan ini** (shown only while an admin is logged in).
 
-The panel then says *No open session for board ...*. The plots already run, so you can aim
+The panel then says *Papan ... belum punya sesi yang terbuka*. The plots already run, so you can aim
 the radar while the session is set up.
 
 ### Step 6. Open a session (admin or doctor, once per subject)
@@ -174,28 +174,30 @@ As admin, on the dashboard:
 2. **Sesi** → *Buka sesi*: pick the patient, then the doctor (only that patient's
    assigned, active doctors are listed), a free board and a label → **Buka sesi**.
 
-As doctor, on **Sesi** (`sessions.html`): pick one of your patients, a free board and a
-label → **Open session**.
+As doctor: **Pasien saya** → click the patient → under *Kunjungan* pick a free board and a
+label → **Buka sesi**. The session joins your open visit with that patient (or opens one).
+The doctor's **Sesi** page lists and ends sessions only.
 
 A board can have only one open session. Labels are 1 to 32 letters, digits or hyphens.
 
 ### Step 7. Record (Capture page)
 
-1. Click **Check again** (or connect the board if it is not). The Board panel turns green:
-   *Board AB12CD34EF56 · Session S001 · Sesi S001 · Encounter/...*.
-2. Click **Record**. The status line reads *● Recording S001: 12 s · 1 chunk saved so far*
+1. Click **Periksa lagi** (or connect the board if it is not). The *Papan* panel turns green:
+   *Papan AB12CD34EF56 · Sesi S001 · Sesi S001 · Encounter/...*.
+2. Click **Rekam**. The status line reads *● Merekam S001: 12 detik · 1 potongan sudah tersimpan*
    (a chunk is 10 s and is uploaded as soon as it is full).
-3. Click **Stop recording**. The line changes to *Saving S001: 1 chunk left to upload…*, then
-   to **✓ Saved: 13 s of S001 (2 chunks) stored on the server at 19:42**. Only then is the
-   recording on the server. If the server is down it says *Not saved yet … kept in this
-   browser* and finishes by itself when the server is back. The plots keep running until
-   **Disconnect**.
+3. Click **Berhenti merekam**. The line changes to *Menyimpan S001: 1 potongan lagi akan diunggah…*,
+   then to **✓ Tersimpan: 13 detik dari S001 (2 potongan) tersimpan di server pada 19.42**. Only then is the
+   recording on the server. If the server is down it says *Belum tersimpan … masih disimpan di
+   browser ini* and finishes by itself when the server is back. The plots keep running until
+   **Putuskan**.
 
 ### Step 8. End the session (Sessions page)
 
-Only after the Capture page shows **✓ Saved**: click **End**, then **Confirm end**.
-The visit (Encounter) is finished, the board is free again, and the board can no longer
-upload into that session. Ended sessions are listed at the bottom.
+Only after the Capture page shows **✓ Tersimpan**: click **Akhiri**, then **Yakin akhiri?**.
+The board is free again and can no longer upload into that session. Ended sessions are
+listed at the bottom. **The visit stays open**: the doctor finishes it on the patient page
+(*Selesaikan kunjungan*), which is refused while a session on it is still open.
 
 ### Step 9. Read the movement waveform (Capture, Display panel)
 
@@ -228,9 +230,31 @@ Each `raw-capture` Observation holds up to 10 s: 8 channels (I, Q, accel x/y/z, 
 as space-separated numbers in `component[].valueSampledData.data`. An `E` in the data means
 a missing sample. Load `capture.json` on the Review page to see it.
 
+## Writing the medical record (doctor)
+
+On **Pasien saya** click a patient. The patient page (`/capture/dokter/pasien.html?id=…`):
+
+1. **Buka kunjungan**, with the chief complaint. Only a doctor assigned to the patient can
+   open a visit, and only one visit per doctor and patient can be open.
+2. Tab **Kunjungan**: one form each for *Diagnosis* (search the ICD-10 list by code or
+   name; *Sementara* or *Pasti*), *Tanda vital*, *Saran dokter* (the patient sees
+   it) and *Catatan klinis* (doctors only). **Ubah** edits an entry while the visit is
+   open; if someone changed it meanwhile, the page says *Data sudah berubah* and offers
+   *Muat ulang*.
+3. **Selesaikan kunjungan**, clicked twice. Afterwards the visit's entries are locked.
+4. Tab **Riwayat**: finished visits. **Salah input** (twice) strikes an entry through;
+   **Koreksi** adds the corrected entry to the same visit. Every version is kept.
+5. Tabs *Sesi dan rekaman* (the patient's sessions and recordings), *EKG* and *Tampilan
+   terpadu* (placeholders until project 5).
+
+Prescriptions (*Resep*) were removed on 2026-12-02. Stated gaps: the chief complaint is text (no
+SNOMED code); the SpO₂ code LOINC 59408-5 is our choice (none in the SATUSEHAT pages); the
+ICD-10 list (`fhir_server/data/icd10-prata.json`, 56 codes) is a draft awaiting the
+supervisor. After editing it, run `.venv/bin/python -m fhir_server reload-icd10`.
+
 ## No board? Use the simulated board
 
-On Capture, **Use simulated board** behaves like a real board: it has an ID `SIM-xxxxxxxx`
+On Capture, **Pakai papan simulasi** behaves like a real board: it has an ID `SIM-xxxxxxxx`
 and a key kept in this browser, answers `BOARD?`, and must be registered and given a session
 like a real one. A red **SIMULATED** banner shows, and its chunks are marked `SIMULATED`.
 
@@ -309,21 +333,21 @@ pages and publishes them (about 15 seconds). Server changes only need a restart 
 | You see | Why | Do |
 |---|---|---|
 | *Nama pengguna atau kata sandi salah* | Wrong password, or the username is locked out after 5 wrong tries through the hosted site | `set-password` (setup note), or `unlock-account --username <name>` |
-| *The board did not answer BOARD?* | Old firmware on the board | Flash the current firmware (Step 3) |
-| *Board ... is not registered* and no Register button | Not logged in as admin | Log in as admin, then **Check again** |
-| *No open session for board ...* | No session uses this board | Open one on Sesi (Step 6), then **Check again** |
+| *Papan tidak menjawab BOARD?* | Old firmware on the board | Flash the current firmware (Step 3) |
+| *Papan ... belum terdaftar* and no *Daftarkan papan ini* button | Not logged in as admin | Log in as admin, then **Periksa lagi** |
+| *Papan ... belum punya sesi yang terbuka* | No session uses this board | Open one on Sesi (Step 6), then **Periksa lagi** |
 | *Papan ... sudah dipensiunkan* | The board was retired on **Papan** | Use another board; a retired board's uploads are refused |
 | *Pilih dokter yang ditugaskan…* or *Dokter … tidak ditugaskan* | An admin opened a session without one of the patient's assigned doctors | Assign the doctor on **Pasien** (*Ubah*), then open the session on the admin **Sesi** page |
 | *Dokter ini tidak aktif* when the doctor looks active | The doctor's login is still disabled (enabling a doctor does not re-enable their login) | **Akun** → *Aktifkan* that login |
 | *NIK harus diawali 9900* | Records made over the web use synthetic NIKs only | Use a 16-digit NIK starting `9900` |
-| *The server refused the board key* | The session ended, or the board was registered again | Open a new session; chunks already recorded stay in the browser |
-| *N chunks belong to another session* | Chunks recorded under an earlier session wait in the browser | Open that session's board again to send them; they upload only while that session is open |
-| *Could not open serial port* | Another program holds the port | Close the Arduino Serial Monitor or any terminal reading `/dev/ttyACM0` |
+| *Server menolak kunci papan* | The session ended, or the board was registered again | Open a new session; chunks already recorded stay in the browser |
+| *N potongan milik sesi lain* | Chunks recorded under an earlier session wait in the browser | Open that session's board again to send them; they upload only while that session is open |
+| *Port serial tidak bisa dibuka* | Another program holds the port | Close the Arduino Serial Monitor or any terminal reading `/dev/ttyACM0` |
 | Uploads fail with 405 | Page opened from VS Code Live Server (`:5500`) | Use `http://127.0.0.1:8000/capture/` |
-| *Updating outdated files in the browser cache, then reloading…* | The browser had an old copy of a page file next to new ones | Nothing: the page re-downloads its files and reloads itself |
-| *This page failed to load (…)* | The automatic repair did not help (tried twice) | Reload with **Ctrl+Shift+R**. If that does not help, restart the server |
-| Connect board shows *No port selected* | The port picker was closed without choosing | Click Connect board again and pick the AtomS3R port |
-| *PRATA server is offline (laptop off or tunnel down)* (hosted site) | The laptop is off, or `make server` or `make tunnel` is not running | Start both. Chunks recorded meanwhile wait in the browser and upload by themselves |
+| *Memperbarui file lama di cache browser, lalu memuat ulang…* | The browser had an old copy of a page file next to new ones | Nothing: the page re-downloads its files and reloads itself |
+| *Halaman ini gagal dimuat (…)* | The automatic repair did not help (tried twice) | Reload with **Ctrl+Shift+R**. If that does not help, restart the server |
+| *Sambungkan papan* shows *No port selected* (Chrome's own text) | The port picker was closed without choosing | Click *Sambungkan papan* again and pick the AtomS3R port |
+| *Server PRATA sedang mati (laptop mati atau tunnel terputus)* (hosted site) | The laptop is off, or `make server` or `make tunnel` is not running | Start both. Chunks recorded meanwhile wait in the browser and upload by themselves |
 | *Login failed: Too many login attempts. Try again in a minute.* | Many logins from one address in a short time (hosted site) | Wait a minute, then log in with the right password |
 | 403 *Akun admin hanya dibuat di laptop* | An admin account was requested through the API | Use `add-account --role admin` on the laptop (`docs/accounts/README.md`) |
 | A page sends you to the login page or to another page | Not logged in, login expired (one hour), or the page belongs to another role | Log in again; each role stays on its own pages |
@@ -367,9 +391,9 @@ fix is challenge and response, so the key never leaves the board: see
   answers "Authentication failed".
 - **The first few samples can be old.** While nothing reads the USB port, the board keeps a
   small backlog. When you connect, that backlog arrives first, stamped with the current
-  time. Recording starts only when you click Record, which usually skips it.
+  time. Recording starts only when you click *Rekam*, which usually skips it.
 - **`device_missed` in each chunk's note counts since the board powered on**, not since you
-  pressed Record. A big number mostly means the port sat unread for a while.
+  pressed *Rekam*. A big number mostly means the port sat unread for a while.
 - **Search results are not sorted.** Order chunks by the number at the end of their
   identifier (`...-segment-chunk`). The Review page does this for you.
 - Unplugging the board resets nothing on the server. Restarting the server keeps all data

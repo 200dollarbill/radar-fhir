@@ -5,7 +5,10 @@ from ..auth.jwt import Principal
 from ..authz import AuthzError
 from ..repositories import devices as devices_repo
 from ..repositories import resources as res
-from ..validation import parse, rules_common, rules_encounter, rules_master, \
+from . import visits
+from .. import terminology
+from ..validation import parse, rules_careplan, rules_clinical_impression, \
+    rules_common, rules_condition, rules_encounter, rules_master, \
     rules_observation, rules_patient
 from ..validation.issues import Issue
 
@@ -98,7 +101,19 @@ class FhirService:
                 payload, org_id=org, device_ref=device_ref,
                 assigned_patient=assigned,
                 encounter_getter=encounter_getter if principal is not None
-                and principal.kind == "device" else None)
+                and principal.kind == "device" else None,
+                doctor_entry=principal is not None and principal.kind == "doctor",
+                is_create=existing is None)
+        elif resource_type == "Condition":
+            out += rules_condition.validate_condition(
+                payload, org_id=org, icd10=terminology.icd10_concepts(self.conn),
+                is_create=existing is None)
+        elif resource_type == "CarePlan":
+            out += rules_careplan.validate_careplan(
+                payload, is_create=existing is None)
+        elif resource_type == "ClinicalImpression":
+            out += rules_clinical_impression.validate_clinical_impression(
+                payload, is_create=existing is None)
         # (final review issue 5) references are checked on update too
         out += rules_common.check_references(payload, resource_type,
                                              self._exists)
@@ -143,6 +158,11 @@ class FhirService:
                            "system": f"http://sys-ids.kemkes.go.id/observation/{org}",
                            "value": new_id}]
             doc["identifier"] = idents
+        if resource_type == "Condition" and not doc.get("identifier"):
+            doc["identifier"] = [{
+                "use": "official",
+                "system": f"http://sys-ids.kemkes.go.id/condition/{org}",
+                "value": new_id}]
         return new_id, doc
 
     def create(self, principal, resource_type, payload):
@@ -155,13 +175,30 @@ class FhirService:
         new_id, doc = self._mint(resource_type, doc, self.org_id)
         if resource_type == "Encounter":
             doc = _ensure_participant(doc, principal)
+            visits.check_encounter_create(self.conn, doc)
+        elif self._visit_entry(principal, resource_type, doc):
+            visits.check_entry_write(self.conn, resource_type, doc, None)
         if res.exists(self.conn, resource_type, new_id):
             raise FhirError([Issue(
                 code="duplicate",
-                details_text=f"Id collision: {resource_type}/{new_id}"
-                             " already exists (refusing to overwrite)")], 409)
+                details_text=f"Id bentrok: {resource_type}/{new_id}"
+                             " sudah ada (tidak ditimpa)")], 409)
         res.put(self.conn, resource_type, new_id, doc)
+        self._after_entry_write(resource_type, doc)
         return new_id, res.get(self.conn, resource_type, new_id), 1
+
+    @staticmethod
+    def _visit_entry(principal, resource_type, doc):
+        """D20: the lock covers what people write on a visit; a board's
+        chunks (and the firmware heart rate) keep their device rules."""
+        return principal.kind != "device" and \
+            authz.is_doctor_entry(resource_type, doc)
+
+    def _after_entry_write(self, resource_type, doc):
+        if resource_type == "Condition":
+            enc = (doc.get("encounter") or {}).get("reference", "")
+            if enc.startswith("Encounter/"):
+                visits.refresh_diagnosis(self.conn, enc.split("/", 1)[1])
 
     @staticmethod
     def _parse_if_none_exist(header):
@@ -170,12 +207,12 @@ class FhirService:
                                     expression="If-None-Exist")], 400)
         parts = (header or "").split("&")
         if len(parts) != 1 or not parts[0].startswith("identifier="):
-            raise bad("If-None-Exist must be exactly one identifier=value"
-                      " parameter")
+            raise bad("If-None-Exist harus berisi tepat satu parameter"
+                      " identifier=value")
         raw = parts[0][len("identifier="):]
         value = raw.partition("|")[2] if "|" in raw else raw
         if not value:
-            raise bad("If-None-Exist identifier value is empty")
+            raise bad("Nilai identifier di If-None-Exist kosong")
         return value
 
     def conditional_create(self, principal, resource_type, payload,
@@ -186,16 +223,16 @@ class FhirService:
         if resource_type != "Observation":
             raise FhirError([Issue(
                 code="not-supported",
-                details_text="Conditional create is supported for Observation"
-                             " only", expression="If-None-Exist")], 400)
+                details_text="Conditional create hanya untuk"
+                             " Observation", expression="If-None-Exist")], 400)
         idents = payload.get("identifier") if isinstance(payload, dict) else None
         if not isinstance(idents, list) or not any(
                 isinstance(i, dict) and i.get("value") == value
                 for i in idents):
             raise FhirError([Issue(
                 code="value",
-                details_text="If-None-Exist identifier value must equal an"
-                             " identifier.value in the payload",
+                details_text="Nilai identifier di If-None-Exist harus sama dengan"
+                             " salah satu identifier.value di isi permintaan",
                 expression="If-None-Exist")], 400)
         row = self.conn.execute(
             "SELECT resource_id FROM conditional_keys"
@@ -227,7 +264,7 @@ class FhirService:
         doc = res.get(self.conn, resource_type, id_)
         if doc is None:
             raise FhirError([Issue(code="not-found",
-                                   details_text=f"{resource_type}/{id_} not found")],
+                                   details_text=f"{resource_type}/{id_} tidak ditemukan")],
                             404)
         try:
             authz.check(principal, "read", resource_type, doc, conn=self.conn)
@@ -235,12 +272,18 @@ class FhirService:
             raise _as_fhir_error(exc) from exc
         return doc
 
-    def update(self, principal, resource_type, id_, payload):
+    def update(self, principal, resource_type, id_, payload, *, if_match=None):
         existing = res.get(self.conn, resource_type, id_)
         if existing is None:
             raise FhirError([Issue(code="not-found",
-                                   details_text=f"{resource_type}/{id_} not found")],
+                                   details_text=f"{resource_type}/{id_} tidak ditemukan")],
                             404)
+        if if_match is not None and if_match != res.get_version(
+                self.conn, resource_type, id_):
+            # D14: the page saved over a version it never saw
+            raise FhirError([Issue(code="conflict",
+                                   details_text="Data sudah berubah, muat ulang"
+                                                " lalu ulangi")], 409)
         try:
             # (final review issue 3) participation is a fact the server holds,
             # not a claim in the payload: authorize against the stored row
@@ -254,8 +297,40 @@ class FhirService:
         doc["id"] = id_
         if resource_type == "Encounter":
             doc = _ensure_participant(doc, principal)
+            visits.check_encounter_update(self.conn, principal, existing, doc)
+            doc = visits.before_encounter_update(self.conn, existing, doc)
+        elif self._visit_entry(principal, resource_type, existing) or \
+                self._visit_entry(principal, resource_type, doc):
+            # review C-1: classify both rows, so an entry cannot leave the
+            # lock by turning into a raw chunk (or the reverse)
+            if authz.is_doctor_entry(resource_type, existing) != \
+                    authz.is_doctor_entry(resource_type, doc):
+                raise FhirError([Issue(
+                    code="value", details_text="Jenis entri tidak boleh diubah",
+                    expression=f"{resource_type}.code")], 400)
+            if principal.kind == "doctor":
+                try:
+                    authz.check(principal, "update", resource_type, doc,
+                                conn=self.conn)
+                except AuthzError as exc:
+                    raise _as_fhir_error(exc) from exc
+            visits.check_entry_write(self.conn, resource_type, doc, existing)
         version = res.put(self.conn, resource_type, id_, doc)
+        self._after_entry_write(resource_type, doc)
         return id_, res.get(self.conn, resource_type, id_), version
+
+    def history(self, principal, resource_type, id_):
+        """D13: all versions, under the read rules of the current one."""
+        self.read(principal, resource_type, id_)
+        rows = res.history(self.conn, resource_type, id_)
+        return {"resourceType": "Bundle", "type": "history", "total": len(rows),
+                "entry": [{"fullUrl": f"{resource_type}/{id_}/_history/"
+                                      f"{h['version']}",
+                           "resource": h["resource"],
+                           "response": {"status": "200",
+                                        "etag": f'W/"{h["version"]}"',
+                                        "lastModified": h["recorded"]}}
+                          for h in rows]}
 
     def delete(self, principal, resource_type, id_):
         try:
@@ -264,21 +339,21 @@ class FhirService:
             raise _as_fhir_error(exc) from exc
         if not res.delete(self.conn, resource_type, id_):
             raise FhirError([Issue(code="not-found",
-                                   details_text=f"{resource_type}/{id_} not found")],
+                                   details_text=f"{resource_type}/{id_} tidak ditemukan")],
                             404)
 
     def provision_device(self, principal, device_id, patient_ref):
         if principal.kind != "admin":
             raise FhirError([Issue(code="forbidden",
-                                   details_text="Only admins may provision devices",
+                                   details_text="Hanya admin yang boleh mendaftarkan perangkat",
                                    rule_number=20007)], 403)
         if not res.exists(self.conn, "Device", device_id):
             raise FhirError([Issue(code="not-found",
-                                   details_text="Device not found")], 404)
+                                   details_text="Perangkat tidak ditemukan")], 404)
         pid = patient_ref.split("/", 1)[-1] if "/" in patient_ref else patient_ref
         if not res.exists(self.conn, "Patient", pid):
             raise FhirError([Issue(code="not-found",
-                                   details_text="Patient not found")], 404)
+                                   details_text="Pasien tidak ditemukan")], 404)
         token = secrets.token_urlsafe(32)
         devices_repo.create_token(self.conn, device_id, patient_ref, token)
         return token
@@ -291,8 +366,12 @@ SUPPORTED_PARAMS = {
     "Organization": {"name", "id"},
     "Location": {"name", "organization", "id"},
     "Encounter": {"subject", "patient", "status", "participant", "id"},
-    "Observation": {"subject", "encounter", "code", "date", "id"},
+    "Observation": {"subject", "encounter", "code", "date", "id", "category"},
     "Device": {"identifier", "patient", "id"},
+    "ValueSet": {"id"},
+    "Condition": {"subject", "patient", "encounter", "id"},
+    "CarePlan": {"subject", "patient", "encounter", "id"},
+    "ClinicalImpression": {"subject", "patient", "encounter", "id"},
 }
 
 
@@ -336,14 +415,14 @@ def _search_impl(self, principal, resource_type, params):
     supported = SUPPORTED_PARAMS.get(resource_type)
     if supported is None:
         raise FhirError([Issue(code="not-found",
-                               details_text=f"Unsupported resource type"
+                               details_text=f"Jenis resource tidak didukung:"
                                             f" {resource_type}")], 404)
     unknown = [k for k in params if k not in supported and k != "_count"]
     if unknown:
-        raise bad_param(f"Unknown search parameter: {unknown[0]}",
+        raise bad_param(f"Parameter pencarian tidak dikenal: {unknown[0]}",
                         f"{resource_type}.{unknown[0]}")
     if "name" in params and len(params["name"]) < 3:
-        raise bad_param("name needs >= 3 characters", f"{resource_type}.name")
+        raise bad_param("name minimal 3 karakter", f"{resource_type}.name")
     try:
         effective = authz.filter_search(principal, resource_type, params,
                                         self.conn)
@@ -357,8 +436,12 @@ def _search_impl(self, principal, resource_type, params):
                           for k, v in effective.items())]
     except _BadParam as exc:
         raise bad_param(str(exc), resource_type) from exc
+    if principal.kind == "patient":
+        # D18: a salah input entry leaves the patient's view
+        matched = [d for d in matched
+                   if not authz.is_entered_in_error(resource_type, d)]
     if principal.kind == "doctor":
-        if resource_type in ("Encounter", "Observation"):
+        if resource_type in authz.CLINICAL_TYPES:
             matched = [d for d in matched
                        if authz.doctor_reads_clinical(self.conn, principal,
                                                       resource_type, d)]
@@ -369,7 +452,7 @@ def _search_impl(self, principal, resource_type, params):
     try:
         count = int(effective.get("_count", 50))
     except (TypeError, ValueError):
-        raise bad_param("_count must be an integer", f"{resource_type}._count")
+        raise bad_param("_count harus bilangan bulat", f"{resource_type}._count")
     count = max(0, min(count, 100))
     bundle = {"resourceType": "Bundle", "type": "searchset",
               "total": len(matched)}
@@ -406,11 +489,17 @@ def _param_match(self, resource_type, doc, key, value):
         codings = (doc.get("code") or {}).get("coding") or []
         return any((not want_system or c.get("system") == want_system)
                    and c.get("code") == want_code for c in codings)
+    if key == "category":
+        system, _, code = str(value).rpartition("|")
+        return any((not system or c.get("system") == system)
+                   and c.get("code") == code
+                   for cat in doc.get("category") or []
+                   for c in cat.get("coding") or [])
     if key == "encounter":
         return (doc.get("encounter") or {}).get("reference") == value
     if key == "active":
         if value not in ("true", "false"):
-            raise _BadParam("active must be true or false")
+            raise _BadParam("active harus true atau false")
         return (doc.get("active") is not False) == (value == "true")
     if key == "general-practitioner":
         return any((gp or {}).get("reference") == value
@@ -430,7 +519,7 @@ def _param_match(self, resource_type, doc, key, value):
         if resource_type == "Location":
             return (doc.get("managingOrganization") or {}).get("reference") == value
         return False
-    raise _BadParam(f"Unsupported search parameter: {key}")
+    raise _BadParam(f"Parameter pencarian tidak didukung: {key}")
 
 
 FhirService.search = _search_impl

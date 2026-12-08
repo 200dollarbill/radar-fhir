@@ -1,0 +1,15 @@
+{
+  "resourceType": "ClinicalImpression",
+  "status": "completed",
+  "summary": "Berdebar sejak seminggu.",
+  "subject": {
+    "reference": "Patient/{patient}"
+  },
+  "encounter": {
+    "reference": "Encounter/{encounter}"
+  },
+  "date": "2026-11-30T03:00:00+00:00",
+  "assessor": {
+    "reference": "Practitioner/{practitioner}"
+  }
+}

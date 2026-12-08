@@ -81,6 +81,10 @@ doctor's clinical notes.
 
 ## Outline: project 4, patient portal
 
+**Amended 2026-12-02:** prescriptions are removed from the system (spec
+`2026-12-02-remove-resep-and-indonesian-ui-design.md`). Read "prescriptions" and
+"MedicationRequest" below as struck out.
+
 - *Rekam saya*: active prescriptions, advice and notes for the patient, past visits (date,
   doctor, location, status) and past measurement sessions (date only).
 - Read-only; the server's patient rules extend to MedicationRequest and the advice

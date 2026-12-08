@@ -3,7 +3,7 @@ from .issues import Issue
 
 def to_outcome(issue_list: list[Issue]) -> dict:
     if not issue_list:
-        issue_list = [Issue(code="processing", details_text="Internal error")]
+        issue_list = [Issue(code="processing", details_text="Terjadi kesalahan di server")]
     out = []
     for i in issue_list:
         text = i.details_text

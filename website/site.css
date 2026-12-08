@@ -96,3 +96,16 @@ fieldset { border: 1px solid var(--border); border-radius: var(--radius); paddin
 legend { color: var(--muted); font-size: .9rem; }
 td button + button { margin-left: .35rem; }
 tr.inactive td { color: var(--muted); }
+
+/* Doctor workspace: patient page tabs, struck-through salah input, pickers */
+nav.tabs ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; padding: 0; margin: 1rem 0 0; }
+nav.tabs a { display: block; padding: .5rem .75rem; border: 1px solid var(--border); border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0; background: var(--bg); text-decoration: none; }
+nav.tabs a[aria-current="page"] { background: var(--panel); font-weight: 600; color: var(--fg); }
+.tab { border-top-left-radius: 0; }
+tr.salah-input td:not(:last-child) { text-decoration: line-through; color: var(--muted); }
+ul.picker { list-style: none; padding: 0; margin: 0; max-height: 14rem; overflow-y: auto; }
+ul.picker li { margin: .15rem 0; }
+ul.picker button.link { color: var(--accent); text-align: left; font: inherit; text-decoration: none; }
+.table-wrap { overflow-x: auto; }
+section.visit { border-top: 1px solid var(--border); padding-top: .5rem; margin-top: .75rem; }

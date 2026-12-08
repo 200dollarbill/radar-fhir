@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="453.6pt" height="464.4pt" viewBox="0 0 453.6 464.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>figures.py</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 464.4 
+L 453.6 464.4 
+L 453.6 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 226.8 82.08 
+L 226.8 96.48 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 82.8 96.48 
+L 370.8 96.48 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 82.8 148.32 
+L 82.8 162.72 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 226.8 148.32 
+L 226.8 162.72 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 370.8 148.32 
+L 370.8 162.72 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 82.8 162.72 
+L 370.8 162.72 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 226.8 210.24 
+L 226.8 221.76 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 226.8 367.2 
+L 226.8 381.6 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 115.2 381.6 
+L 338.4 381.6 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 10.8 449.28 
+L 54 449.28 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke: #000000"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 212.4 449.28 
+L 255.6 449.28 
+" clip-path="url(#p8af45dd095)" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000"/>
+   </g>
+   <g id="patch_2">
+    <path d="M 7.2 7.2 
+L 446.4 7.2 
+L 446.4 33.12 
+L 7.2 33.12 
+z
+" clip-path="url(#p8af45dd095)" style="stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 82.8 46.08 
+L 370.8 46.08 
+L 370.8 82.08 
+L 82.8 82.08 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 16.2 110.88 
+L 149.4 110.88 
+L 149.4 148.32 
+L 16.2 148.32 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 160.2 110.88 
+L 293.4 110.88 
+L 293.4 148.32 
+L 160.2 148.32 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 304.2 110.88 
+L 437.4 110.88 
+L 437.4 148.32 
+L 304.2 148.32 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 68.4 177.12 
+L 385.2 177.12 
+L 385.2 210.24 
+L 68.4 210.24 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 7.2 221.76 
+L 446.4 221.76 
+L 446.4 247.68 
+L 7.2 247.68 
+z
+" clip-path="url(#p8af45dd095)" style="stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 82.8 260.64 
+L 370.8 260.64 
+L 370.8 298.08 
+L 82.8 298.08 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 226.8 313.92 
+L 298.8 340.56 
+L 226.8 367.2 
+L 154.8 340.56 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 334.8 321.84 
+L 442.8 321.84 
+L 442.8 359.28 
+L 334.8 359.28 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 7.2 396 
+L 223.2 396 
+L 223.2 433.44 
+L 7.2 433.44 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 234 396 
+L 442.8 396 
+L 442.8 433.44 
+L 234 433.44 
+z
+" clip-path="url(#p8af45dd095)" style="fill: #ffffff; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 82.8 96.48 
+Q 82.8 103.68 82.8 109.761966 
+" style="fill: none; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 84.4 106.561966 
+L 82.8 109.761966 
+L 81.2 106.561966 
+L 84.4 106.561966 
+z
+" style="stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 226.8 96.48 
+Q 226.8 103.68 226.8 109.761966 
+" style="fill: none; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 228.4 106.561966 
+L 226.8 109.761966 
+L 225.2 106.561966 
+L 228.4 106.561966 
+z
+" style="stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 370.8 96.48 
+Q 370.8 103.68 370.8 109.761966 
+" style="fill: none; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 372.4 106.561966 
+L 370.8 109.761966 
+L 369.2 106.561966 
+L 372.4 106.561966 
+z
+" style="stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 226.8 162.72 
+Q 226.8 169.92 226.8 176.001966 
+" style="fill: none; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 228.4 172.801966 
+L 226.8 176.001966 
+L 225.2 172.801966 
+L 228.4 172.801966 
+z
+" style="stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 226.8 247.68 
+Q 226.8 254.16 226.8 259.521966 
+" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 228.4 256.321966 
+L 226.8 259.521966 
+L 225.2 256.321966 
+L 228.4 256.321966 
+z
+" style="stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 226.8 298.08 
+Q 226.8 306 226.8 312.801966 
+" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 228.4 309.601966 
+L 226.8 312.801966 
+L 225.2 309.601966 
+L 228.4 309.601966 
+z
+" style="stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 298.8 340.56 
+Q 316.8 340.56 333.681966 340.56 
+" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 330.481966 338.96 
+L 333.681966 340.56 
+L 330.481966 342.16 
+L 330.481966 338.96 
+z
+" style="stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 115.2 381.6 
+Q 115.2 388.8 115.2 394.881966 
+" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 116.8 391.681966 
+L 115.2 394.881966 
+L 113.6 391.681966 
+L 116.8 391.681966 
+z
+" style="stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 338.4 381.6 
+Q 338.4 388.8 338.4 394.881966 
+" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+    <path d="M 340 391.681966 
+L 338.4 394.881966 
+L 336.8 391.681966 
+L 340 391.681966 
+z
+" style="stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #000000; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #ffffff; font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="226.8" y="22.21125" transform="rotate(-0 226.8 22.21125)">Tim cabang A sampai C (protokol etik bersama)</text>
+   </g>
+   <g id="text_2">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(180.334375 61.84025)">Persetujuan etik bersama,</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(166.324375 70.45725)">rekrutmen dan persetujuan subjek</text>
+   </g>
+   <g id="text_3">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(65.23 127.36025)">Cabang A</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(51.454375 135.97725)">RADAR dan EKG</text>
+   </g>
+   <g id="text_4">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(209.01 127.36025)">Cabang B</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(212.7975 135.97725)">RADAR</text>
+   </g>
+   <g id="text_5">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(352.789375 127.36025)">Cabang C</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(324.558125 135.97725)">RADAR dan USG mode A</text>
+   </g>
+   <g id="text_6">
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="226.8" y="195.74875" transform="rotate(-0 226.8 195.74875)">Anonimkan data dan serahkan berkas</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #ffffff; font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="226.8" y="236.78875" transform="rotate(-0 226.8 236.78875)">Sistem ini (direncanakan)</text>
+   </g>
+   <g id="text_8">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(162.773125 277.12025)">Terima berkas, periksa kelengkapan</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(177.88 285.73725)">sampel dan penanda waktu</text>
+   </g>
+   <g id="text_9">
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="226.8" y="342.62875" transform="rotate(-0 226.8 342.62875)">Lengkap?</text>
+   </g>
+   <g id="text_10">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(362.565 338.32025)">Kembalikan ke</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(369.235 346.93725)">tim cabang</text>
+   </g>
+   <g id="text_11">
+    <g id="patch_23">
+     <path d="M 307.95125 334.60875 
+L 325.64875 334.60875 
+L 325.64875 326.35125 
+L 307.95125 326.35125 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="316.8" y="332.54875" transform="rotate(-0 316.8 332.54875)">tidak</text>
+   </g>
+   <g id="text_12">
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: middle" x="242.64" y="376.46875" transform="rotate(-0 242.64 376.46875)">ya</text>
+   </g>
+   <g id="text_13">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(35.82375 412.48025)">Cabang A: selaraskan RADAR dengan EKG;</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(36.943125 421.09725)">bila tidak selaras, kembalikan ke tim cabang</text>
+   </g>
+   <g id="text_14">
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(289.485 412.48025)">Cabang B dan C: tampilkan</text>
+    <text style="font: 8px 'Arial', 'Liberation Sans'" transform="translate(306.82375 421.09725)">tanpa acuan EKG</text>
+   </g>
+   <g id="text_15">
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="64.8" y="451.34875" transform="rotate(-0 64.8 451.34875)">dikerjakan tim cabang</text>
+   </g>
+   <g id="text_16">
+    <text style="font: 8px Arial, 'Liberation Sans', sans-serif; text-anchor: start" x="266.4" y="451.34875" transform="rotate(-0 266.4 451.34875)">direncanakan pada sistem ini</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p8af45dd095">
+   <rect x="0" y="0" width="453.6" height="464.4"/>
+  </clipPath>
+ </defs>
+</svg>
