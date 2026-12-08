@@ -380,4 +380,4 @@ def test_equations_in_built_docx(built):
     subs = [r for r in root.iter(W + "r")
             if r.find(f"{W}rPr/{W}vertAlign") is not None
             and r.find(f"{W}rPr/{W}vertAlign").get(W + "val") == "subscript"]
-    assert len(subs) == 9      # running text only; the equations carry their own
+    assert len(subs) == 10     # running text only (V_wajib in the 3.3 target sentence, 8 Dec); the equations carry their own
